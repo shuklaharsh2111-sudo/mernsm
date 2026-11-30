@@ -5,7 +5,7 @@ import { createMeetingLink } from '../meeting/googleCalendar.js';
 import { resolveAccount } from '../meeting/accounts.js';
 import Creative from '../sme/Creative.js';
 import { notifyUsers } from '../notifications/notify.js';
-import { deliveryInfo } from '../sme/dueInfo.js';
+import { deliveryInfo, versionDue } from '../sme/dueInfo.js';
 
 // Shared by the admin panel and the reporting manager panel.
 // `scope` is an extra Mongo filter (the reporting manager passes { user: { $in: teamSmeIds } }); the admin passes {}.
@@ -76,7 +76,7 @@ export const reviewMom = async (req, res, action, scope = {}) => {
 };
 // What the designer delivered for an approved creative, and where the SME's review of it stands
 // (submitted / approved / redo). Read-only for the admin.
-const designOutputView = (d) => (d ? {
+const designOutputView = (d, c) => (d ? {
   url: d.url,
   name: d.originalName,
   mimeType: d.mimeType,
@@ -87,6 +87,8 @@ const designOutputView = (d) => (d ? {
   reviewedAt: d.reviewedAt,
   version: d.version || 1,
   redoCount: d.redoCount || 0,
+  ...versionDue(d, c),
+  redoDueDate: d.status === 'redo' ? (d.redoDueDate || '') : '',
   history: [...(d.history || [])].reverse().map((h) => ({
     url: h.url,
     name: h.originalName,
@@ -96,6 +98,7 @@ const designOutputView = (d) => (d ? {
     note: h.note || '',
     reviewedAt: h.reviewedAt,
     version: h.version || 1,
+    ...versionDue(h, c),
   })),
 } : null);
 export const creativeItemView = (c) => ({
@@ -113,7 +116,7 @@ export const creativeItemView = (c) => ({
     ? { id: String(c.assignedDesigner._id), name: c.assignedDesigner.name, email: c.assignedDesigner.email }
     : null,
   assignedAt: c.status === 'approved' ? c.assignedAt || null : null,
-  designOutput: c.status === 'approved' ? designOutputView(c.designOutput) : null,
+  designOutput: c.status === 'approved' ? designOutputView(c.designOutput, c) : null,
   contentPillar: {
     title: c.contentPillar?.title || '',
     caption: c.contentPillar?.caption || '',

@@ -2,7 +2,8 @@ import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { X, CheckCircle2, RotateCcw, ExternalLink, FileText, MessageSquare, Send } from 'lucide-react';
 import api from '../api';
-import { errMsg, fmtDay, fmtDateTime } from '../sopUtils';
+import { errMsg, fmtDay, fmtDateTime, todayStr } from '../sopUtils';
+import VersionDue from './VersionDue';
 import '../styles/designfeedback.css';
 
 const STATUS = {
@@ -35,6 +36,9 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
   const out = creative.designOutput;
   const [redoing, setRedoing] = useState(false);
   const [note, setNote] = useState('');
+  // due date for the redo version (defaults to tomorrow)
+  const tomorrow = () => { const d = new Date(`${todayStr()}T00:00:00`); d.setDate(d.getDate() + 1); const q = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${q(d.getMonth() + 1)}-${q(d.getDate())}`; };
+  const [redoDue, setRedoDue] = useState(tomorrow);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // client improvements (pins) on a final design, and sending it back to the designer
@@ -73,6 +77,7 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
       const { data } = await api.put(`/sme/creatives/${creative.id}/design-review`, {
         action,
         note: action === 'redo' ? note.trim() : '',
+        ...(action === 'redo' && redoDue ? { dueDate: redoDue } : {}),
       });
       onUpdated(data.creative);
       onClose();
@@ -93,6 +98,7 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
       const { data } = await api.put(`/sme/creatives/${creative.id}/send-to-designer`, {
         designerId,
         note: fbNote.trim(),
+        ...(redoDue ? { dueDate: redoDue } : {}),
       });
       onUpdated(data.creative);
       onClose();
@@ -173,6 +179,8 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
               <div><span>Company</span><b>{creative.companyName || 'Brand'}</b></div>
               <div><span>Designer</span><b>{creative.assignedDesigner?.name || '—'}</b></div>
               <div><span>For date</span><b>{fmtDay(creative.date)}</b></div>
+              <div><span>Due (v{out.version})</span><b><VersionDue v={out} /></b></div>
+              {out.status === 'redo' && out.redoDueDate && <div><span>Redo due (v{out.version + 1})</span><b>{fmtDay(out.redoDueDate)}</b></div>}
               <div><span>Uploaded</span><b>{fmtDateTime(out.uploadedAt)}</b></div>
               <div><span>File</span><b>{out.name || '—'} · {formatSize(out.size)}</b></div>
               <div><span>Version</span><b>v{out.version}{out.redoCount ? ` · ${out.redoCount} redo${out.redoCount > 1 ? 's' : ''} asked` : ''}</b></div>
@@ -216,6 +224,10 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
                       </select>
                     </label>
                     <label className="x-field">
+                      <span>Due date for the new version</span>
+                      <input type="date" value={redoDue} min={todayStr()} disabled={busy} onChange={(e) => setRedoDue(e.target.value)} />
+                    </label>
+                    <label className="x-field">
                       <span>Note for the designer (optional)</span>
                       <textarea
                         rows={3}
@@ -244,6 +256,12 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
                 />
               </label>
             )}
+            {redoing && out.status === 'submitted' && (
+              <label className="x-field">
+                <span>Due date for the new version (v{out.version + 1})</span>
+                <input type="date" value={redoDue} min={todayStr()} disabled={busy} onChange={(e) => setRedoDue(e.target.value)} />
+              </label>
+            )}
 
             {out.history?.length > 0 && (
               <section className="design-history">
@@ -258,6 +276,7 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
                         <b>Version {h.version}</b>
                         <span className="status-pill rejected">Redo</span>
                       </div>
+                      <p style={{ margin: '2px 0' }}><VersionDue v={h} /></p>
                       <p className="muted">Uploaded {fmtDateTime(h.uploadedAt)}{h.reviewedAt ? ` · sent back ${fmtDateTime(h.reviewedAt)}` : ''}</p>
                       {h.note && <p className="mom-note sent_back">Your redo note: {h.note}</p>}
                       <a className="design-history-open" href={h.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> Open file</a>

@@ -1,5 +1,6 @@
+import VersionDue from './VersionDue';
 import { Palette, FileText, ExternalLink, Clock, UserX, CheckCircle2, RotateCcw, Hourglass, UserCheck, Upload, Eye, BadgeCheck, Layers } from 'lucide-react';
-import { fmtDateTime } from '../sopUtils';
+import { fmtDateTime, fmtDay } from '../sopUtils';
 import '../styles/admincreatives.css';
 
 // Where the designer's work on an approved creative stands. The SME reviews the designer's file,
@@ -110,6 +111,8 @@ export default function DesignerOutputPanel({ creative }) {
             <div className="dso-file-info">
               <b>{out.name || 'Design file'}</b>
               <small>{[formatSize(out.size), `Delivered ${fmtDateTime(out.uploadedAt)}`].filter(Boolean).join(' · ')}</small>
+              <VersionDue v={out} />
+              {out.status === 'redo' && out.redoDueDate && <small>Redo due {fmtDay(out.redoDueDate)}</small>}
               <a className="dso-open" href={out.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={12} /> Open full file</a>
               {out.status === 'redo' && out.note && <p className="dso-note redo"><b>SME’s redo note</b>{out.note}</p>}
               {out.status === 'approved' && out.reviewedAt && <p className="dso-note approved"><b>Approved</b>{fmtDateTime(out.reviewedAt)}</p>}
@@ -125,6 +128,7 @@ export default function DesignerOutputPanel({ creative }) {
                   <div className="dso-file-info">
                     <b>Version {h.version}</b>
                     <small>{h.name || 'Design file'}{h.size ? ` · ${formatSize(h.size)}` : ''}</small>
+                    <VersionDue v={h} />
                     {h.note && <p className="dso-note redo"><b>Redo note</b>{h.note}</p>}
                   </div>
                 </div>

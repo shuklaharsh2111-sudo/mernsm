@@ -10,6 +10,7 @@ import Meeting from '../meeting/Meeting.js';
 import Creative from '../sme/Creative.js';
 import CreativeComment from './CreativeComment.js';
 import { notifyUsers } from '../notifications/notify.js';
+import { redoDueFrom } from '../sme/dueInfo.js';
 import { periodKey, resolveToday } from '../sop/period.js';
 
 const router = express.Router();
@@ -248,7 +249,7 @@ router.post('/creatives/:id/revision', async (req, res) => {
     const note = `Client feedback: ${pins.map((p) => `#${p.n} ${p.text}`).join(' | ')}`.slice(0, 500);
     const updated = await Creative.findOneAndUpdate(
       { _id: ctx.creative._id, 'designOutput.status': 'approved' },
-      { $set: { 'designOutput.status': 'redo', 'designOutput.note': note, 'designOutput.redoBy': 'client', 'designOutput.reviewedAt': new Date() }, $inc: { 'designOutput.redoCount': 1 } },
+      { $set: { 'designOutput.status': 'redo', 'designOutput.note': note, 'designOutput.redoBy': 'client', 'designOutput.reviewedAt': new Date(), 'designOutput.redoDueDate': redoDueFrom(), ...(ctx.creative.designOutput.dueDate || version !== 1 ? {} : { 'designOutput.dueDate': ctx.creative.date }) }, $inc: { 'designOutput.redoCount': 1 } },
       { new: true }
     ).select('_id').lean();
     if (!updated) return res.status(409).json({ message: 'Your revision was already sent.' });

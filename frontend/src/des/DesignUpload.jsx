@@ -1,10 +1,11 @@
+import VersionDue from '../components/VersionDue';
 import { useEffect, useRef, useState } from 'react';
 import {
   Palette, UploadCloud, FileText, ExternalLink, CheckCircle2, Clock3, RotateCcw, UserCheck, Eye,
   BadgeCheck, X, LoaderCircle, AlertCircle, Layers, CalendarClock, Hourglass, Info, ChevronDown, MessageSquare
 } from 'lucide-react';
 import api from '../api';
-import { fmtDateTime } from '../sopUtils';
+import { fmtDateTime, fmtDay } from '../sopUtils';
 import { workflowOf } from './desWorkflow';
 import '../styles/desupload.css';
 import '../styles/designfeedback.css';
@@ -26,9 +27,11 @@ const formatSize = (bytes) => {
 };
 
 // How close the scheduled date is. Only matters while the designer still owes a file.
-const dueInfo = (creative, flowKey) => {
-  if (!creative.date || !['todo', 'redo'].includes(flowKey)) return null;
-  const [y, m, d] = creative.date.split('-').map(Number);
+const dueInfo = (creative, flowKey, output) => {
+  // a redo has its own due date (set by the SME with the redo); the first upload is due on the creative's date
+  const dueDate = flowKey === 'redo' && output?.redoDueDate ? output.redoDueDate : creative.date;
+  if (!dueDate || !['todo', 'redo'].includes(flowKey)) return null;
+  const [y, m, d] = dueDate.split('-').map(Number);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const days = Math.round((new Date(y, m - 1, d) - today) / 86400000);
@@ -73,7 +76,7 @@ export default function DesignUpload({ creative, onChange }) {
   const banner = BANNER[flow.key];
   const BannerIcon = banner.icon;
   const steps = STEP_STATES[flow.key];
-  const due = dueInfo(creative, flow.key);
+  const due = dueInfo(creative, flow.key, output);
   // the client's pinned improvements, shown while this design is sent back
   const pins = flow.key === 'redo' ? (creative.clientFeedback?.pins || []) : [];
   const openPins = pins.filter((p) => p.status === 'open');
@@ -210,6 +213,8 @@ export default function DesignUpload({ creative, onChange }) {
               {output.size ? <span>{formatSize(output.size)}</span> : null}
               <span>Delivered {fmtDateTime(output.uploadedAt)}</span>
             </div>
+            <VersionDue v={output} />
+            {flow.key === 'redo' && output.redoDueDate && <small>Redo due {fmtDay(output.redoDueDate)}</small>}
             <a className="dsu-open" href={output.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> Open full file</a>
           </div>
         </div>
@@ -338,6 +343,7 @@ export default function DesignUpload({ creative, onChange }) {
                     {h.size ? <span>{formatSize(h.size)}</span> : null}
                     {h.uploadedAt ? <span>Delivered {fmtDateTime(h.uploadedAt)}</span> : null}
                   </div>
+                  <VersionDue v={h} />
                   {h.note && <p className="dsu-quote"><b>SME’s redo note</b>{h.note}</p>}
                 </div>
               </div>
