@@ -1,0 +1,77 @@
+/* Workflow Automation Builder */
+.wf-page { display: flex; flex-direction: column; gap: 20px; }
+.wf-h-icon { vertical-align: -3px; margin-right: 6px; color: var(--orange-light, #ffb04d); }
+.wf-head-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.wf-ok { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(52, 211, 153, .12); font-size: 13px; color: #a8f1d4; }
+.wf-empty { margin: 0; padding: 28px 10px; text-align: center; color: var(--ink-3); font-size: 13px; }
+
+/* rule cards */
+.wf-rules { display: flex; flex-direction: column; gap: 12px; }
+.wf-rule { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.wf-rule.off { opacity: .6; }
+.wf-rule-main { min-width: 0; }
+.wf-rule-main h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.wf-sentence { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--ink-2, var(--ink)); }
+.wf-meta { font-size: 11.5px; color: var(--ink-3); }
+.wf-rule-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.wf-tag { display: inline-grid; place-items: center; padding: 4px 9px; border-radius: 7px; background: rgba(var(--accent-rgb), .16); color: var(--orange-light, #ffb04d); font-size: 10.5px; font-weight: 800; letter-spacing: .08em; }
+.wf-tag.small { padding: 2px 7px; font-size: 9.5px; }
+
+.wf-icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--ink-2, var(--ink)); cursor: pointer; }
+.wf-icon-btn:hover:not(:disabled) { background: var(--surface-2); }
+.wf-icon-btn.danger { color: #ff9d8a; }
+.wf-icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.wf-switch { position: relative; width: 42px; height: 24px; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: background .15s; padding: 0; }
+.wf-switch i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.wf-switch.on { background: var(--orange-light, #ffb04d); }
+.wf-switch.on i { transform: translateX(18px); }
+.wf-switch:disabled { opacity: .5; cursor: not-allowed; }
+
+/* builder */
+.wf-editor { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 760px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-sizing: border-box; }
+.wf-editor-head { display: flex; align-items: center; justify-content: space-between; }
+.wf-editor-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.wf-field { display: flex; flex-direction: column; gap: 6px; }
+.wf-field > span { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.wf-field input, .wf-field textarea, .wf-inline input {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); color: var(--ink); font: inherit; font-size: 13.5px;
+}
+.wf-field textarea { resize: vertical; line-height: 1.5; }
+.wf-field input:focus, .wf-field textarea:focus, .wf-inline input:focus { outline: none; border-color: var(--orange-light, #ffb04d); }
+.wf-hint { font-size: 11.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wf-hint code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink); font-size: 11.5px; }
+
+.wf-block { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.wf-block .wf-tag { flex: none; margin-top: 2px; }
+.wf-block-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; flex: 1; }
+.wf-fixed { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.wf-fixed svg { color: var(--orange-light, #ffb04d); }
+.wf-arrow { display: grid; place-items: center; color: var(--ink-3); margin: -6px 0; }
+.wf-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+.wf-inline input { width: 80px; }
+.wf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wf-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-2, var(--ink)); font: inherit; font-size: 13px; cursor: pointer; }
+.wf-chip.on { border-color: var(--orange-light, #ffb04d); background: rgba(var(--accent-rgb), .16); color: var(--ink); }
+.wf-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--ink-3); cursor: pointer; }
+.wf-check input { margin-top: 2px; }
+.wf-editor-foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px; }
+.wf-editor .error-message { margin: 0; }
+
+/* activity */
+.wf-activity { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 16px 18px; }
+.wf-activity h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.wf-activity ul { list-style: none; margin: 0; padding: 0; }
+.wf-activity li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line-soft, var(--line)); font-size: 13px; color: var(--ink); }
+.wf-activity li:first-child { border-top: 0; }
+.wf-activity li > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.wf-activity li small { font-size: 11.5px; color: var(--ink-3); }
+.wf-run-side { text-align: right; flex: none; }
+
+@media (max-width: 640px) {
+  .wf-rule { flex-direction: column; align-items: stretch; }
+  .wf-rule-actions { justify-content: flex-end; }
+  .wf-block { flex-direction: column; gap: 8px; }
+  .wf-editor { padding: 16px; }
+}
