@@ -15,6 +15,7 @@ import AdminAttendance from './admin/AdminAttendance';
 // ON HOLD (device tracking): import AdminDevices from './admin/AdminDevices';
 // ON HOLD (device tracking): import DeviceTracker from './DeviceTracker';
 import AdminCalendar from './admin/AdminCalendar';
+import WorkflowBuilder from './admin/WorkflowBuilder';
 import RmDashboard from './rm/RmDashboard';
 import RmTeam from './rm/RmTeam';
 import SmeDashboard from './sme/SmeDashboard';
@@ -161,6 +162,7 @@ const AppRoutes = () => {
           <Route path="/admin/attendance" element={<AdminAttendance />} />
           {/* ON HOLD: <Route path="/admin/devices" element={<AdminDevices />} /> */}
           <Route path="/admin/calendar" element={<AdminCalendar />} />
+          <Route path="/admin/workflows" element={<WorkflowBuilder />} />
           <Route path="/admin/playlist" element={<PlaylistPage workspace="ADMIN WORKSPACE" />} />
           <Route path="/admin/suggestions" element={<SuggestionsPage />} />
           <Route path="/admin/settings" element={<ProfileSettings workspace="ADMIN WORKSPACE" />} />
@@ -175,6 +177,7 @@ const AppRoutes = () => {
           <Route path="/om/attendance" element={<AdminAttendance label="OPERATION MANAGER" />} />
           {/* ON HOLD: <Route path="/om/devices" element={<AdminDevices canEdit={false} label="OPERATION MANAGER" />} /> */}
           <Route path="/om/calendar" element={<AdminCalendar />} />
+          <Route path="/om/workflows" element={<WorkflowBuilder />} />
           <Route path="/om/playlist" element={<PlaylistPage workspace="OPERATION MANAGER WORKSPACE" />} />
           <Route path="/om/suggestions" element={<SuggestionsPage />} />
           <Route path="/om/settings" element={<ProfileSettings workspace="OPERATION MANAGER WORKSPACE" />} />
