@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext';
 import { titleFor } from './navConfig';
 import NotificationBell from './notifications/NotificationBell';
 import { useTheme } from './theme/ThemeContext';
+import TopbarQuote from './TopbarQuote';
 
 const Topbar = ({ onMenu }) => {
   const { user } = useAuth();
@@ -34,6 +35,7 @@ const Topbar = ({ onMenu }) => {
         <span>{user?.isSuperAdmin ? 'Super Admin' : { admin: 'Administration', operation_manager: 'Operations Workspace', reporting_manager: 'Manager Workspace', sme: 'SME Workspace', des: 'Designer Workspace', smi: 'SMI Workspace', clients: 'Client Workspace' }[user?.role] || 'Workspace'} · {section}</span>
         <h1>{title}</h1>
       </div>
+      <TopbarQuote />
       <div className="top-meta">
         <span className="top-chip"><CalendarDays size={15} /> {date}</span>
         <span className="top-chip"><Clock3 size={15} /> {time}</span>

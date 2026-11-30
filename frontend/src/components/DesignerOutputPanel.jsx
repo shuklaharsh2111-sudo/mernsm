@@ -1,3 +1,4 @@
+import RedoNote, { noteLabel } from './RedoNote';
 import VersionDue from './VersionDue';
 import { Palette, FileText, ExternalLink, Clock, UserX, CheckCircle2, RotateCcw, Hourglass, UserCheck, Upload, Eye, BadgeCheck, Layers } from 'lucide-react';
 import { fmtDateTime, fmtDay } from '../sopUtils';
@@ -114,8 +115,8 @@ export default function DesignerOutputPanel({ creative }) {
               <VersionDue v={out} />
               {out.status === 'redo' && out.redoDueDate && <small>Redo due {fmtDay(out.redoDueDate)}</small>}
               <a className="dso-open" href={out.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={12} /> Open full file</a>
-              {out.status === 'redo' && out.note && <p className="dso-note redo"><b>SME’s redo note</b>{out.note}</p>}
-              {out.status === 'approved' && out.reviewedAt && <p className="dso-note approved"><b>Approved</b>{fmtDateTime(out.reviewedAt)}</p>}
+              {out.status === 'redo' && out.note && <RedoNote label={noteLabel(out.redoBy, 'admin')} version={out.version} at={out.reviewedAt}>{out.note}</RedoNote>}
+              {out.status === 'approved' && out.reviewedAt && <RedoNote tone="approved" label="Approved" version={out.version} at={out.reviewedAt} />}
             </div>
           </div>
 
@@ -129,7 +130,7 @@ export default function DesignerOutputPanel({ creative }) {
                     <b>Version {h.version}</b>
                     <small>{h.name || 'Design file'}{h.size ? ` · ${formatSize(h.size)}` : ''}</small>
                     <VersionDue v={h} />
-                    {h.note && <p className="dso-note redo"><b>Redo note</b>{h.note}</p>}
+                    {h.note && <RedoNote label="SME’s redo note" version={h.version} at={h.reviewedAt}>{h.note}</RedoNote>}
                   </div>
                 </div>
               ))}
