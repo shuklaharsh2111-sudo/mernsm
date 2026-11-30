@@ -40,6 +40,7 @@ const SmeCalendar = () => {
   const [igView, setIgView] = useState('calendar'); // 'calendar' | 'grid' | 'story'
   const [creatives, setCreatives] = useState([]);
   const [notice, setNotice] = useState('');
+  const [pastMsg, setPastMsg] = useState(''); // pop-up error when someone tries to add a creative on a past day
   const [viewing, setViewing] = useState(null); // saved creative open in the preview
   const [modalDate, setModalDate] = useState(''); // day the 'reference creative' modal is open for
   const [editing, setEditing] = useState(null); // creative sent back for a redo, open in the edit form
@@ -117,6 +118,19 @@ const SmeCalendar = () => {
 
   const grid = buildGrid(cursor.y, cursor.m);
   const today = todayStr();
+  // A new creative can't be planned for a day that has already passed: show the error instead of opening the form.
+  const PAST_MSG = 'You cannot add a creative for a past date. Choose today or a future date.';
+  const openAdd = (key) => {
+    if (key < todayStr()) {
+      setPastMsg(PAST_MSG);
+      window.clearTimeout(openAdd.t);
+      openAdd.t = window.setTimeout(() => setPastMsg(''), 4500);
+      return;
+    }
+    setPastMsg('');
+    setError('');
+    setModalDate(key);
+  };
   const monthLabel = new Date(cursor.y, cursor.m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const shift = (delta) => {
     const d = new Date(cursor.y, cursor.m + delta, 1);
@@ -168,6 +182,11 @@ const SmeCalendar = () => {
 
       {error && <p className="error-message" role="alert">{error}</p>}
       {notice && <p className="success-message" role="status">{notice}</p>}
+      {pastMsg && (
+        <div role="alert" onClick={() => setPastMsg('')} style={{ position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 10000, maxWidth: 'min(92vw, 460px)', padding: '12px 18px', borderRadius: 12, background: '#7f1d1d', color: '#fff', fontSize: 14, fontWeight: 600, boxShadow: '0 10px 30px rgba(0,0,0,.4)', cursor: 'pointer' }}>
+          {pastMsg}
+        </div>
+      )}
 
       {/* 2 · Platform calendars of the selected brand, one line, fixed order */}
       {active && (
@@ -261,10 +280,10 @@ const SmeCalendar = () => {
                       {active && (
                         <button
                           type="button"
-                          className="cal-add"
+                          className="cal-add" style={key < today ? { opacity: 0.35 } : undefined}
                           title={`Add ${activePlatformMeta.label} creative`}
                           aria-label={`Add reference creative on ${key}`}
-                          onClick={(e) => { e.stopPropagation(); setModalDate(key); }}
+                          onClick={(e) => { e.stopPropagation(); openAdd(key); }}
                         >
                           <Plus size={14} />
                         </button>
@@ -306,7 +325,8 @@ const SmeCalendar = () => {
           paused={!!viewing}
           onOpen={setViewing}
           onEdit={(c) => { setDayOpen(''); setEditing(c); }}
-          onAdd={() => { setModalDate(dayOpen); setDayOpen(''); }}
+          addBlocked={dayOpen < todayStr() ? PAST_MSG : ''}
+          onAdd={() => { openAdd(dayOpen); setDayOpen(''); }}
           onDelete={removeCreative}
           onClose={() => setDayOpen('')}
         />

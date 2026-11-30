@@ -4,7 +4,7 @@ import { X, Upload, Plus, Eye, EyeOff } from 'lucide-react';
 import api from '../api';
 import PlatformPreviewSwitcher from './PlatformPreviewSwitcher';
 import TagInput from './TagInput';
-import { errMsg, fmtDay } from '../sopUtils';
+import { errMsg, fmtDay, todayStr } from '../sopUtils';
 
 const MAX_FILES = 5;
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -107,6 +107,11 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
   const submit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
+    // a new creative can't be planned for a day that has already passed
+    if (!editing && date < todayStr()) {
+      setError('You cannot add a creative for a past date. Choose today or a future date.');
+      return;
+    }
     if (!valid) return;
     setBusy(true);
     setError('');
@@ -114,6 +119,7 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
       const fd = new FormData();
       fd.append('companyId', company.id);
       fd.append('date', date);
+      fd.append('today', todayStr());
       fd.append('title', title.trim());
       fd.append('caption', caption.trim());
       fd.append('hashtags', JSON.stringify(hashtags));

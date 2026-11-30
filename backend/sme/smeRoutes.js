@@ -622,7 +622,11 @@ router.post('/creatives', (req, res) => {
     try {
       const { companyId, date } = req.body;
       if (!mongoose.Types.ObjectId.isValid(companyId)) return res.status(400).json({ message: 'Please select a brand' });
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return res.status(400).json({ message: 'Invalid date' });
+      if (!isRealDate(date || '')) return res.status(400).json({ message: 'Invalid date' });
+      // a creative can only be planned for today or a later day (the browser sends its own local "today")
+      if (date < resolveToday(req.body.today)) {
+        return res.status(400).json({ message: 'You cannot add a creative for a past date. Choose today or a future date.' });
+      }
       const { error, fields } = readCreativeFields(req.body);
       if (error) return res.status(400).json({ message: error });
       // the brand must be one assigned to this SME
