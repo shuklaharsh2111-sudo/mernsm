@@ -20,7 +20,7 @@ import { momItemView, creativeItemView, reviewMom, reviewCreative } from '../rev
 const router = express.Router();
 router.use(protect(['reporting_manager']));
 
-const TEAM_ROLES = [
+export const TEAM_ROLES = [
   { role: 'sme', collection: 'smes', Model: Sme },
   { role: 'smi', collection: 'smis', Model: Smi },
   { role: 'des', collection: 'des', Model: Des },
@@ -37,7 +37,7 @@ const loadTeam = async (managerId) => {
   return groups.flat();
 };
 
-const memberView = (u, companyById = {}) => ({
+export const memberView = (u, companyById = {}) => ({
   id: String(u._id),
   name: u.name || u.fullname || u.email,
   email: u.email,
@@ -166,13 +166,9 @@ const dayKey = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/
 const countBy = (list, fn) => list.reduce((acc, x) => { const k = fn(x); acc[k] = (acc[k] || 0) + 1; return acc; }, {});
 const tile = (label, value, tone = '') => ({ label, value, tone });
 
-router.get('/team/:collection/:id/work', async (req, res) => {
-  const entry = TEAM_ROLES.find((r) => r.collection === req.params.collection);
-  if (!entry || !mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid team member' });
-  const member = await entry.Model.findOne({ _id: req.params.id, reportingManagerId: req.user.id }).lean();
-  if (!member) return res.status(404).json({ message: 'That person does not report to you' });
-
-  const range = Object.hasOwn(RANGES, req.query.range) ? req.query.range : 'month';
+// Shared by the reporting manager (their own team) and the super admin (every employee).
+export const buildMemberWork = async (entry, member, rangeKey) => {
+  const range = Object.hasOwn(RANGES, rangeKey) ? rangeKey : 'month';
   const days = RANGES[range];
   const start = days ? new Date(Date.now() - days * 86400000) : null;
   const since = (field) => (start ? { [field]: { $gte: start } } : {});
@@ -282,13 +278,21 @@ router.get('/team/:collection/:id/work', async (req, res) => {
   });
 
   recent.sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0));
-  res.json({
+  return {
     member: memberView({ ...member, _role: entry.role, _collection: entry.collection }),
     range,
     sections,
     tasks: taskList,
     recent: recent.slice(0, 12),
-  });
+  };
+};
+
+router.get('/team/:collection/:id/work', async (req, res) => {
+  const entry = TEAM_ROLES.find((r) => r.collection === req.params.collection);
+  if (!entry || !mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid team member' });
+  const member = await entry.Model.findOne({ _id: req.params.id, reportingManagerId: req.user.id }).lean();
+  if (!member) return res.status(404).json({ message: 'That person does not report to you' });
+  res.json(await buildMemberWork(entry, member, req.query.range));
 });
 
 // Numbers for the dashboard.
