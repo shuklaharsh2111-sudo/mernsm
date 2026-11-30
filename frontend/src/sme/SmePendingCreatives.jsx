@@ -7,6 +7,7 @@ import ReferenceCreativeModal from '../components/ReferenceCreativeModal';
 import DesignOutputModal from '../components/DesignOutputModal';
 import { PLATFORMS } from '../components/creativePlatforms';
 import { errMsg, fmtDay, fmtDateTime } from '../sopUtils';
+import DueDateBadge from '../components/DueDateBadge';
 import '../style.css';
 import '../styles/mom.css';
 import '../styles/calendar.css';
@@ -214,7 +215,7 @@ const SmePendingCreatives = () => {
                   </div>
                   <h3 className="sc-title">{c.contentPillar.title}</h3>
                   <p className="sc-meta">
-                    <span>For {fmtDay(c.date)}</span>
+                    <span><DueDateBadge creative={c} /></span>
                     <span>Sent {fmtDateTime(c.createdAt)}</span>
                     <span className="sc-platforms">
                       {c.contentPillar.platforms.map((pk) => {

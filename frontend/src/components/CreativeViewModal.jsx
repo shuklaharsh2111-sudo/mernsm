@@ -5,7 +5,7 @@ import CreativeDetails from './CreativeDetails';
 import CreativeStatusBadge from './CreativeStatusBadge';
 import DesignerOutputPanel from './DesignerOutputPanel';
 import PlatformPreviewSwitcher from './PlatformPreviewSwitcher';
-import { fmtDay } from '../sopUtils';
+import DueDateBadge from './DueDateBadge';
 // Read-only view of a saved creative: its image in every chosen platform's shape.
 export default function CreativeViewModal({ creative, company, platforms, onEdit, onClose, showDesigner = false }) {
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function CreativeViewModal({ creative, company, platforms, onEdit
         <div className="modal-head">
           <div>
             <h2 id="creative-view-title">{title}</h2>
-            <p className="creative-sub">{company?.name} · {fmtDay(creative.date)} <CreativeStatusBadge status={creative.status} /></p>
+            <p className="creative-sub">{company?.name} · <DueDateBadge creative={creative} /> <CreativeStatusBadge status={creative.status} /></p>
           </div>
           <button type="button" className="modal-close" aria-label="Close" onClick={onClose}><X size={16} /></button>
         </div>

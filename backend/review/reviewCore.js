@@ -5,6 +5,7 @@ import { createMeetingLink } from '../meeting/googleCalendar.js';
 import { resolveAccount } from '../meeting/accounts.js';
 import Creative from '../sme/Creative.js';
 import { notifyUsers } from '../notifications/notify.js';
+import { deliveryInfo } from '../sme/dueInfo.js';
 
 // Shared by the admin panel and the reporting manager panel.
 // `scope` is an extra Mongo filter (the reporting manager passes { user: { $in: teamSmeIds } }); the admin passes {}.
@@ -104,6 +105,7 @@ export const creativeItemView = (c) => ({
   reviewedAt: c.reviewedAt,
   submittedAt: c.createdAt,
   date: c.date,
+  delivery: c.status === 'approved' ? deliveryInfo(c) : { delivered: false, at: null, late: false, daysLate: 0 },
   referenceLinks: c.referenceLinks || [],
   uploads: (c.uploads || []).map((u) => ({ url: u.url, name: u.originalName })),
   // Only an approved creative can have a designer, so these stay empty for pending / rejected ones.
