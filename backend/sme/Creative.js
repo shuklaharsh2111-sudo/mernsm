@@ -34,7 +34,9 @@ const creativeSchema = new mongoose.Schema({
           uploadedAt: { type: Date, default: null },
           note: { type: String, default: '' },
           reviewedAt: { type: Date, default: null },
-          version: { type: Number, default: 1 }
+          version: { type: Number, default: 1 },
+          // the due date this version had (v1: the creative's date, redo versions: the date set with the redo)
+          dueDate: { type: String, default: '' }
         }, { _id: false })],
         default: []
       },
@@ -50,6 +52,9 @@ const creativeSchema = new mongoose.Schema({
       reviewedAt: { type: Date, default: null },
       version: { type: Number, default: 1 },
       redoCount: { type: Number, default: 0 },
+      // due date of THIS version, and the due date set for the NEXT version when a redo is requested
+      dueDate: { type: String, default: '' },
+      redoDueDate: { type: String, default: '' },
       // who sent it back for a redo: the SME ('sme') or the client's pinpoint revision ('client')
       redoBy: { type: String, enum: ['', 'sme', 'client'], default: '' }
     }, { _id: false }),

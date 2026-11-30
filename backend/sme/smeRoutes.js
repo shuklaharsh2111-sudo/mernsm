@@ -15,7 +15,7 @@ import { createMeetingLink } from '../meeting/googleCalendar.js';
 import { resolveAccount } from '../meeting/accounts.js';
 import { mountIntegrationRoutes } from '../meeting/integrationRoutes.js';
 import { isRealDate, periodKey, resolveToday } from '../sop/period.js';
-import { deliveryInfo } from './dueInfo.js';
+import { deliveryInfo, versionDue, redoDueFrom, DUE_RE } from './dueInfo.js';
 import TaskAttachment from './TaskAttachment.js';
 import Task from './Tasks.js';
 import Creative, { CREATIVE_PLATFORMS, CREATIVE_STATUSES } from './Creative.js';
@@ -493,7 +493,7 @@ router.patch('/tasks/:id/end', async (req, res) => {
   }
 });
 // The one file a designer delivered for a creative, plus where it stands (submitted / approved / redo).
-const designOutputView = (d) => (d ? {
+const designOutputView = (d, c) => (d ? {
   url: d.url,
   name: d.originalName,
   mimeType: d.mimeType,
@@ -505,6 +505,9 @@ const designOutputView = (d) => (d ? {
   version: d.version || 1,
   redoCount: d.redoCount || 0,
   redoBy: d.redoBy || '',
+  ...versionDue(d, c),
+  // due date set for the next version when a redo was requested
+  redoDueDate: d.status === 'redo' ? (d.redoDueDate || '') : '',
   // earlier versions that were sent back for a redo, newest first
   history: [...(d.history || [])].reverse().map((h) => ({
     url: h.url,
@@ -515,6 +518,7 @@ const designOutputView = (d) => (d ? {
     note: h.note || '',
     reviewedAt: h.reviewedAt,
     version: h.version || 1,
+    ...versionDue(h, c),
   })),
 } : null);
 const creativeView = (c) => ({
@@ -531,7 +535,7 @@ const creativeView = (c) => ({
     : null,
   date: c.date,
   delivery: deliveryInfo(c),
-  designOutput: designOutputView(c.designOutput),
+  designOutput: designOutputView(c.designOutput, c),
   referenceLinks: c.referenceLinks || [],
   uploads: (c.uploads || []).map((u) => ({ url: u.url, name: u.originalName })),
   contentPillar: {
@@ -1481,6 +1485,9 @@ router.put('/creatives/:id/design-review', async (req, res) => {
     if (note.length > 500) {
       return res.status(400).json({ message: 'Note can be at most 500 characters' });
     }
+    if (action === 'redo' && req.body?.dueDate && !DUE_RE.test(String(req.body.dueDate))) {
+      return res.status(400).json({ message: 'Please choose a valid due date for the redo' });
+    }
     const creative = await Creative.findOne({ _id: id, user: req.user.id })
       .populate('company', 'name')
       .populate('assignedDesigner', 'name email');
@@ -1494,7 +1501,11 @@ router.put('/creatives/:id/design-review', async (req, res) => {
     out.note = action === 'redo' ? note : '';
     out.redoBy = action === 'redo' ? 'sme' : '';
     out.reviewedAt = new Date();
-    if (action === 'redo') out.redoCount = (out.redoCount || 0) + 1;
+    if (action === 'redo') {
+      out.redoCount = (out.redoCount || 0) + 1;
+      out.redoDueDate = redoDueFrom(req.body?.dueDate);
+    }
+    if (!out.dueDate && (out.version || 1) === 1) out.dueDate = creative.date;
     creative.markModified('designOutput');
     await creative.save();
     if (creative.assignedDesigner?._id) {
@@ -1535,6 +1546,7 @@ router.put('/creatives/:id/send-to-designer', async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: 'Invalid creative ID' });
     if (designerId && !mongoose.Types.ObjectId.isValid(designerId)) return res.status(400).json({ message: 'Please select a valid designer' });
     if (note.length > 500) return res.status(400).json({ message: 'Note can be at most 500 characters' });
+    if (req.body?.dueDate && !DUE_RE.test(String(req.body.dueDate))) return res.status(400).json({ message: 'Please choose a valid due date for the redo' });
     const creative = await Creative.findOne({ _id: id, user: req.user.id })
       .populate('company', 'name')
       .populate('assignedDesigner', 'name email');
@@ -1571,6 +1583,8 @@ router.put('/creatives/:id/send-to-designer', async (req, res) => {
     out.redoBy = 'client';
     out.reviewedAt = new Date();
     out.redoCount = (out.redoCount || 0) + 1;
+    out.redoDueDate = redoDueFrom(req.body?.dueDate);
+    if (!out.dueDate && (out.version || 1) === 1) out.dueDate = creative.date;
     creative.markModified('designOutput');
     await creative.save();
     await creative.populate('assignedDesigner', 'name email');

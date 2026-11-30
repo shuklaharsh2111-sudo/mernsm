@@ -8,7 +8,7 @@ import cloudinary from '../config/cloudinary.js';
 import Admin from '../admin/Admin.js';
 import { Des, ReportingManager } from '../admin/UserModels.js';
 import { notifyUsers } from '../notifications/notify.js';
-import { deliveryInfo } from '../sme/dueInfo.js';
+import { deliveryInfo, versionDue } from '../sme/dueInfo.js';
 const router = express.Router();
 const MAX_FILE_MB = 10;
 const ALLOWED_TYPES = [
@@ -43,7 +43,7 @@ const uploadBuffer = (file) => new Promise((resolve, reject) => {
   );
   stream.end(file.buffer);
 });
-export const designView = (d) => (d ? {
+export const designView = (d, c) => (d ? {
   url: d.url,
   originalName: d.originalName,
   mimeType: d.mimeType,
@@ -55,6 +55,9 @@ export const designView = (d) => (d ? {
   version: d.version || 1,
   redoCount: d.redoCount || 0,
   redoBy: d.redoBy || '',
+  ...versionDue(d, c),
+  // due date the SME set for the next version (shown while a redo is pending)
+  redoDueDate: d.status === 'redo' ? (d.redoDueDate || '') : '',
   // earlier versions the SME sent back, newest first
   history: (d.history || [])
     .map((h) => ({
@@ -65,7 +68,8 @@ export const designView = (d) => (d ? {
       uploadedAt: h.uploadedAt,
       note: h.note || '',
       reviewedAt: h.reviewedAt,
-      version: h.version || 1
+      version: h.version || 1,
+      ...versionDue(h, c)
     }))
     .sort((a, b) => b.version - a.version)
 } : null);
@@ -142,7 +146,7 @@ router.get('/creatives', async (req, res) => {
       creatives: creatives.map((c) => ({
         ...c,
         delivery: deliveryInfo(c),
-        designOutput: designView(c.designOutput),
+        designOutput: designView(c.designOutput, c),
         clientFeedback: { version: c.designOutput?.version || 1, pins: pinsByCreative[String(c._id)] || [] }
       }))
     });
@@ -188,6 +192,8 @@ router.post('/creatives/:id/design', (req, res) => {
           reviewedAt: cur.reviewedAt,
           version: cur.version || 1,
           redoCount: cur.redoCount || 0,
+          dueDate: cur.dueDate || (((cur.version || 1) === 1) ? creative.date : ''),
+          redoDueDate: cur.redoDueDate || '',
           history: (cur.history || []).map((h) => h.toObject())
         }
         : null;
@@ -207,7 +213,8 @@ router.post('/creatives/:id/design', (req, res) => {
           uploadedAt: prev.uploadedAt,
           note: prev.note,
           reviewedAt: prev.reviewedAt,
-          version: prev.version
+          version: prev.version,
+          dueDate: prev.dueDate
         });
       }
       creative.designOutput = {
@@ -223,14 +230,17 @@ router.post('/creatives/:id/design', (req, res) => {
         note: '',
         reviewedAt: null,
         version: (prev?.version || 0) + 1,
-        redoCount: prev?.redoCount || 0
+        redoCount: prev?.redoCount || 0,
+        // v1 is due on the creative's date; a redo is due on the date set with the redo request
+        dueDate: keepPrev ? (prev.redoDueDate || creative.date) : (prev?.dueDate || creative.date),
+        redoDueDate: ''
       };
       await creative.save();
       notifyUsers([{ id: creative.user, role: 'sme' }], { topic: 'creatives', tone: 'info', title: creative.designOutput.version > 1 ? 'Updated design uploaded' : 'Design uploaded', message: `{actor} uploaded the design for "${creative.contentPillar?.title || 'your creative'}". Please review it.` }, req.user);
       if (prev && !keepPrev && prev.publicId) {
         await cloudinary.uploader.destroy(prev.publicId, { resource_type: prev.resourceType || 'image' }).catch(() => null);
       }
-      return res.status(201).json({ message: 'Design uploaded.', designOutput: designView(creative.designOutput) });
+      return res.status(201).json({ message: 'Design uploaded.', designOutput: designView(creative.designOutput, creative) });
     } catch (error) {
       if (uploaded) await cloudinary.uploader.destroy(uploaded.publicId, { resource_type: uploaded.resourceType }).catch(() => null);
       console.error('DES upload error:', error);
