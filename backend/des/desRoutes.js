@@ -8,6 +8,7 @@ import cloudinary from '../config/cloudinary.js';
 import Admin from '../admin/Admin.js';
 import { Des, ReportingManager } from '../admin/UserModels.js';
 import { notifyUsers } from '../notifications/notify.js';
+import { deliveryInfo } from '../sme/dueInfo.js';
 const router = express.Router();
 const MAX_FILE_MB = 10;
 const ALLOWED_TYPES = [
@@ -140,6 +141,7 @@ router.get('/creatives', async (req, res) => {
       count: creatives.length,
       creatives: creatives.map((c) => ({
         ...c,
+        delivery: deliveryInfo(c),
         designOutput: designView(c.designOutput),
         clientFeedback: { version: c.designOutput?.version || 1, pins: pinsByCreative[String(c._id)] || [] }
       }))

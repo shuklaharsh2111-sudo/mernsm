@@ -4,7 +4,8 @@ import { X, Upload, Plus, Eye, EyeOff } from 'lucide-react';
 import api from '../api';
 import PlatformPreviewSwitcher from './PlatformPreviewSwitcher';
 import TagInput from './TagInput';
-import { errMsg, fmtDay, todayStr } from '../sopUtils';
+import DueDateBadge from './DueDateBadge';
+import { errMsg, todayStr } from '../sopUtils';
 
 const MAX_FILES = 5;
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -146,7 +147,8 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
         <div className="modal-head">
           <div>
             <h2 id="creative-title">{editing ? 'Edit Creative' : 'Reference Creative'}</h2>
-            <p className="creative-sub">{company.name} · {fmtDay(date)}</p>
+            <p className="creative-sub">{company.name} · <DueDateBadge date={date} status={editing?.status || 'pending'} /></p>
+            <p className="creative-sub" style={{ opacity: 0.8 }}>The output must be completed by this due date. If it is late, it is marked as overdue / delivered late.</p>
           </div>
           <div className="creative-head-actions">
             <button

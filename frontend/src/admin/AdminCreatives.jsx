@@ -9,6 +9,7 @@ import api from '../api';
 import PlatformPreviewSwitcher from '../components/PlatformPreviewSwitcher';
 import { PLATFORMS } from '../components/creativePlatforms';
 import { errMsg, fmtDay, fmtDateTime } from '../sopUtils';
+import DueDateBadge from '../components/DueDateBadge';
 import '../style.css';
 import '../styles/mom.css';
 import '../styles/calendar.css';
@@ -173,7 +174,7 @@ const AdminCreatives = ({ base = '/admin', label = 'ADMINISTRATION', scopeText =
             <div className="acq-meta">
               <span><Building2 size={13} /> {c.company.name}</span>
               <span><User size={13} /> {c.sme.name}</span>
-              <span><CalendarDays size={13} /> For {fmtDay(dayKey(c))}</span>
+              <span><CalendarDays size={13} /> Due <DueDateBadge creative={c} showLabel={false} /></span>
               <span className="acq-sub">Submitted {fmtDateTime(c.submittedAt)}</span>
             </div>
 

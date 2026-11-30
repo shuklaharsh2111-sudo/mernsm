@@ -15,6 +15,7 @@ import { createMeetingLink } from '../meeting/googleCalendar.js';
 import { resolveAccount } from '../meeting/accounts.js';
 import { mountIntegrationRoutes } from '../meeting/integrationRoutes.js';
 import { isRealDate, periodKey, resolveToday } from '../sop/period.js';
+import { deliveryInfo } from './dueInfo.js';
 import TaskAttachment from './TaskAttachment.js';
 import Task from './Tasks.js';
 import Creative, { CREATIVE_PLATFORMS, CREATIVE_STATUSES } from './Creative.js';
@@ -529,6 +530,7 @@ const creativeView = (c) => ({
     ? { id: String(c.assignedDesigner._id), name: c.assignedDesigner.name, email: c.assignedDesigner.email }
     : null,
   date: c.date,
+  delivery: deliveryInfo(c),
   designOutput: designOutputView(c.designOutput),
   referenceLinks: c.referenceLinks || [],
   uploads: (c.uploads || []).map((u) => ({ url: u.url, name: u.originalName })),

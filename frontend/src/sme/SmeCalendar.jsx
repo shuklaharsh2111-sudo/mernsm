@@ -325,6 +325,7 @@ const SmeCalendar = () => {
           paused={!!viewing}
           onOpen={setViewing}
           onEdit={(c) => { setDayOpen(''); setEditing(c); }}
+          showDue
           addBlocked={dayOpen < todayStr() ? PAST_MSG : ''}
           onAdd={() => { openAdd(dayOpen); setDayOpen(''); }}
           onDelete={removeCreative}
