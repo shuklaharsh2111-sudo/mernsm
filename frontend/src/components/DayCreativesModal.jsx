@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { X, Plus, Image as ImageIcon, Trash2, Pencil } from 'lucide-react';
 import CreativeStatusBadge from './CreativeStatusBadge';
 import { fmtDay } from '../sopUtils';
+import DueDateBadge from './DueDateBadge';
 
 // Opens when a calendar day box is clicked: every creative planned that day.
 // Click one to see its full details (onOpen). `paused` while the detail window is on top of this one.
-export default function DayCreativesModal({ company, platformLabel, date, creatives, platforms, paused, onOpen, onEdit, onAdd, addBlocked = '', onDelete, onClose, renderStatus, itemClass }) {
+export default function DayCreativesModal({ company, platformLabel, date, creatives, platforms, paused, onOpen, onEdit, onAdd, addBlocked = '', showDue = false, onDelete, onClose, renderStatus, itemClass }) {
   useEffect(() => {
     if (paused) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -47,6 +48,7 @@ export default function DayCreativesModal({ company, platformLabel, date, creati
                         <b>{title}</b>
                         <span className="day-item-meta">
                           {renderStatus ? renderStatus(c) : <CreativeStatusBadge status={c.status} />}
+                          {showDue && <DueDateBadge creative={c} />}
                           {keys.map((pk) => {
                             const P = platforms.find((p) => p.key === pk);
                             return P ? <P.icon key={pk} size={14} /> : null;

@@ -7,6 +7,7 @@ import {
 import api from '../api';
 import { workflowOf, byPriority, countByWorkflow } from './desWorkflow';
 import DesignUpload from './DesignUpload';
+import DueDateBadge, { dueState } from '../components/DueDateBadge';
 import '../style.css';
 import '../styles/dashboard-glass.css';
 import '../styles/desdashboard.css';
@@ -75,6 +76,9 @@ function Brief({ creative }) {
     <div className="dcc-brief">
       <dl className="dcc-facts">
         <div><dt><CalendarDays size={13} /> Post date</dt><dd>{formatDate(creative.date)}</dd></div>
+        {dueState({ ...creative, assignedDesigner: true }) && (
+          <div><dt><Clock3 size={13} /> Delivery</dt><dd><DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly detail /></dd></div>
+        )}
         <div><dt><UserRound size={13} /> Assigned by</dt><dd>{by}</dd></div>
         <div><dt><Clock3 size={13} /> Assigned on</dt><dd>{creative.assignedAt ? formatDate(creative.assignedAt) : 'Not specified'}</dd></div>
       </dl>
@@ -154,6 +158,7 @@ function CreativeCard({ creative, onChange }) {
           <div>
             <b>{creative.company?.name || 'Company'}</b>
             <small>Post date {formatDate(creative.date)}</small>
+            <small style={{ display: 'block', marginTop: 3 }}><DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly /></small>
           </div>
         </div>
         <span className={`des-status ${flow.badge}`}>{flow.label}</span>

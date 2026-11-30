@@ -5,6 +5,7 @@ import {
   LoaderCircle, FileImage, Layers
 } from 'lucide-react';
 import api from '../api';
+import DueDateBadge from '../components/DueDateBadge';
 import '../styles/descreativemodal.css';
 const formatDate = (date) => {
   if (!date) return 'Not specified';
@@ -87,7 +88,8 @@ const CreativeDetailsModal = ({ creative, onClose, onUpdate }) => {
           <div className="creative-detail-grid">
             <div className="creative-detail-item">
               <CalendarDays size={17} />
-              <div><span>Creative Date</span><strong>{formatDate(creative.date)}</strong></div>
+              <div><span>Creative Date</span><strong>{formatDate(creative.date)}</strong>
+                <div style={{ marginTop: 4 }}><DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly detail /></div></div>
             </div>
             <div className="creative-detail-item">
               <UserRound size={17} />
