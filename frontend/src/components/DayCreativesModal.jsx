@@ -6,7 +6,7 @@ import { fmtDay } from '../sopUtils';
 
 // Opens when a calendar day box is clicked: every creative planned that day.
 // Click one to see its full details (onOpen). `paused` while the detail window is on top of this one.
-export default function DayCreativesModal({ company, platformLabel, date, creatives, platforms, paused, onOpen, onEdit, onAdd, onDelete, onClose, renderStatus, itemClass }) {
+export default function DayCreativesModal({ company, platformLabel, date, creatives, platforms, paused, onOpen, onEdit, onAdd, addBlocked = '', onDelete, onClose, renderStatus, itemClass }) {
   useEffect(() => {
     if (paused) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -68,7 +68,9 @@ export default function DayCreativesModal({ company, platformLabel, date, creati
 
         <div className="modal-foot">
           <button type="button" className="btn-ghost" onClick={onClose}>Close</button>
-          {onAdd && <button type="button" className="btn-primary" onClick={onAdd}><Plus size={15} /> Add {platformLabel} creative</button>}
+          {onAdd && (addBlocked
+            ? <button type="button" className="btn-primary" disabled title={addBlocked} style={{ opacity: 0.45, cursor: 'not-allowed' }}><Plus size={15} /> Past date: can't add</button>
+            : <button type="button" className="btn-primary" onClick={onAdd}><Plus size={15} /> Add {platformLabel} creative</button>)}
         </div>
       </div>
     </div>,
