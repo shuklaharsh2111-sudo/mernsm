@@ -396,3 +396,11 @@ html[data-mode='light']:has(.app-shell) .app-content { scrollbar-color: #c9c9d0 
 
 /* super admin */
 .side-role.super_admin { background: linear-gradient(135deg, rgba(251, 191, 36, .22), rgba(var(--accent2-rgb), .22)); color: #fde68a; border-color: rgba(251, 191, 36, .55); }
+
+/* ---------------- top bar quote (centre) ---------------- */
+.top-quote { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; padding: 0 12px; }
+.top-quote p { margin: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; line-height: 1.25; text-align: center; transition: opacity .35s ease; }
+.top-quote p.out { opacity: 0; }
+.top-quote-text { max-width: 100%; font-size: 13px; font-style: italic; font-weight: 500; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-quote-by { font-size: 10.5px; letter-spacing: .6px; color: var(--orange-light); }
+@media (max-width: 1200px) { .top-quote { display: none; } }

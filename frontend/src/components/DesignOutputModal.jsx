@@ -1,3 +1,4 @@
+import RedoNote, { noteLabel } from './RedoNote';
 import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { X, CheckCircle2, RotateCcw, ExternalLink, FileText, MessageSquare, Send } from 'lucide-react';
@@ -188,10 +189,10 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
             </div>
 
             {out.status === 'redo' && out.note && (
-              <p className="mom-note sent_back">{out.redoBy === 'client' ? 'Client feedback' : 'Your redo note'}: {out.note}</p>
+              <RedoNote label={noteLabel(out.redoBy, 'sme')} version={out.version} at={out.reviewedAt}>{out.note}</RedoNote>
             )}
             {out.status === 'approved' && (
-              <p className="mom-note approved"><CheckCircle2 size={15} /> Approved {fmtDateTime(out.reviewedAt)}.</p>
+              <RedoNote tone="approved" label="Approved" version={out.version} at={out.reviewedAt} />
             )}
 
             {['approved', 'redo'].includes(out.status) && pins.length > 0 && (
@@ -278,7 +279,7 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
                       </div>
                       <p style={{ margin: '2px 0' }}><VersionDue v={h} /></p>
                       <p className="muted">Uploaded {fmtDateTime(h.uploadedAt)}{h.reviewedAt ? ` · sent back ${fmtDateTime(h.reviewedAt)}` : ''}</p>
-                      {h.note && <p className="mom-note sent_back">Your redo note: {h.note}</p>}
+                      {h.note && <RedoNote label="Your redo note" version={h.version} at={h.reviewedAt}>{h.note}</RedoNote>}
                       <a className="design-history-open" href={h.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} /> Open file</a>
                     </div>
                   </div>

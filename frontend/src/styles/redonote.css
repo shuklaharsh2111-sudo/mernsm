@@ -1,0 +1,21 @@
+.rnote {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink, #e8e8f0);
+  background: rgba(239, 68, 68, 0.1);
+  border: 0;
+  border-left: 3px solid #f87171;
+  border-radius: 0 8px 8px 0;
+  min-width: 0;
+}
+.rnote.approved { background: rgba(52, 211, 153, 0.08); border-left-color: #34d399; }
+.rnote-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rnote-label { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #ffc2d0; }
+.rnote.approved .rnote-label { color: #9cf0cf; }
+.rnote-meta { font-size: 11px; color: var(--ink-3, #9a9ab0); white-space: nowrap; }
+.rnote-body { margin: 0; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

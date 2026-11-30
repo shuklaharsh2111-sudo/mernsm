@@ -1,3 +1,4 @@
+import RedoNote, { noteLabel } from '../components/RedoNote';
 import VersionDue from '../components/VersionDue';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -174,10 +175,9 @@ export default function DesignUpload({ creative, onChange }) {
           <strong>{banner.title}</strong>
           <span>{banner.text}</span>
           {flow.key === 'redo' && (
-            <p className="dsu-quote">
-              <b>{output?.redoBy === 'client' ? 'Client’s feedback' : 'SME’s note'}</b>
+            <RedoNote label={noteLabel(output?.redoBy, 'des')} version={output?.version} at={output?.reviewedAt}>
               {output?.note || 'No note was added.'}
-            </p>
+            </RedoNote>
           )}
           {flow.key === 'approved' && output?.reviewedAt && <small>Approved {fmtDateTime(output.reviewedAt)}</small>}
         </div>
@@ -344,7 +344,7 @@ export default function DesignUpload({ creative, onChange }) {
                     {h.uploadedAt ? <span>Delivered {fmtDateTime(h.uploadedAt)}</span> : null}
                   </div>
                   <VersionDue v={h} />
-                  {h.note && <p className="dsu-quote"><b>SME’s redo note</b>{h.note}</p>}
+                  {h.note && <RedoNote label="SME’s redo note" version={h.version} at={h.reviewedAt}>{h.note}</RedoNote>}
                 </div>
               </div>
             ))}
