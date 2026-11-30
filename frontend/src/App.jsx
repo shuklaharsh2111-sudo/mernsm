@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import Login from './Login';
 import BannedScreen from './BannedScreen';
@@ -50,7 +50,6 @@ import ClientDashboard from './client/ClientDashboard';
 import ClientCalendar from './client/ClientCalendar';
 import ClientForms from './client/ClientForms';
 import CompanyForms from './components/CompanyForms';
-
 const getDashboardPath = (role) => {
   if (role === 'admin') return '/admin';
   if (role === 'operation_manager') return '/om';
@@ -68,6 +67,45 @@ const ProtectedRoute = ({ role }) => {
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== role) return <Navigate to={getDashboardPath(user.role)} replace />;
   return <Outlet />;
+};
+const ImpersonationBanner = () => {
+  const { isImpersonating, impersonator, user, stopImpersonation } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  if (!isImpersonating) return null;
+  const handleReturn = async () => {
+    try {
+      setBusy(true);
+      await stopImpersonation();
+      navigate('/superadmin', { replace: true });
+    } catch (err) {
+      window.alert(
+        err.response?.data?.message ||
+        err.message ||
+        'Unable to return to Superadmin.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="impersonation-banner">
+      <div className="impersonation-info">
+        <strong>Viewing as {user?.name || 'Employee'}</strong>
+        <span>
+          You are currently using this employee's account.
+          {impersonator?.name ? ` Original Superadmin: ${impersonator.name}` : ''}
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={handleReturn}
+        disabled={busy}
+      >
+        {busy ? 'Returning...' : '← Return to Superadmin'}
+      </button>
+    </div>
+  );
 };
 const DashboardLayout = () => {
   const [collapsed, setCollapsed] = useState(() => {
@@ -91,18 +129,19 @@ const DashboardLayout = () => {
   return (
     <MusicProvider>
       <NotificationProvider>
-      <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
-        <Sidebar collapsed={collapsed} onToggle={toggleSidebar} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-        {mobileOpen && <div className="app-scrim" onClick={() => setMobileOpen(false)} />}
-        <div className="app-main">
-          <Topbar onMenu={() => setMobileOpen(true)} />
-          <main className="app-content">
-            <Outlet />
-          </main>
-          <MiniPlayer />
-          <AskAI />
+        <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
+          <Sidebar collapsed={collapsed} onToggle={toggleSidebar} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+          {mobileOpen && <div className="app-scrim" onClick={() => setMobileOpen(false)} />}
+<div className="app-main">
+  <ImpersonationBanner />
+  <Topbar onMenu={() => setMobileOpen(true)} />
+  <main className="app-content">
+              <Outlet />
+            </main>
+            <MiniPlayer />
+            <AskAI />
+          </div>
         </div>
-      </div>
       </NotificationProvider>
     </MusicProvider>
   );
@@ -120,9 +159,10 @@ const ClientLayout = () => {
       <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
         {mobileOpen && <div className="app-scrim" onClick={() => setMobileOpen(false)} />}
-        <div className="app-main">
-          <Topbar onMenu={() => setMobileOpen(true)} />
-          <main className="app-content">
+<div className="app-main">
+  <ImpersonationBanner />
+  <Topbar onMenu={() => setMobileOpen(true)} />
+  <main className="app-content">
             <Outlet />
           </main>
         </div>

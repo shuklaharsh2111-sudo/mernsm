@@ -347,7 +347,6 @@
         padding: 18px;
     }
 }
-
 /* card header keeps one line; delete sits top-right; Assign / Manage get their own equal-width row */
 .au-card-top { flex-wrap: nowrap; }
 .au-id h3 { display: flex; align-items: center; gap: 8px; }
@@ -356,7 +355,6 @@
 .au-card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .au-card-actions .btn-ghost { padding: 10px 12px; font-size: 13px; white-space: nowrap; }
 @media (max-width: 480px) { .au-card-actions { grid-template-columns: 1fr; } }
-
 /* ---------- ban system ---------- */
 .au-card.banned { border-color: rgba(217, 45, 10, .55) !important; }
 .au-banned-tag { flex: none; padding: 2px 8px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #d92d0a; border-radius: 999px; }
@@ -373,11 +371,9 @@
 .au-ban-count { display: block; margin-top: 4px; font-size: 11px; opacity: .7; }
 .au-ban-confirm { background: #d92d0a !important; }
 .au-ban-confirm:disabled { opacity: .5; cursor: not-allowed; }
-
 /* super admin */
 .au-role.admin.super, .au-card .au-super-on { color: #f59e0b; }
 .au-super-on { border-color: rgba(245, 158, 11, .6) !important; background: rgba(245, 158, 11, .12) !important; }
-
 /* super admin: department-wise sections */
 .au-depts { display: flex; flex-direction: column; gap: 22px; }
 .au-dept-head {
@@ -399,3 +395,63 @@
     font-weight: 700;
 }
 .au-dept .au-list { padding-bottom: 0; }
+.impersonation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 22px;
+  background: linear-gradient(110deg, #29204d, #3949ab);
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  position: relative;
+  z-index: 20;
+}
+.impersonation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.impersonation-info strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.impersonation-info span {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.impersonation-banner button {
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.13);
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.impersonation-banner button:hover:not(:disabled) {
+  background: #fff;
+  color: #29204d;
+}
+.impersonation-banner button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.au-login-loading {
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .impersonation-banner {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px 15px;
+  }
+  .impersonation-banner button {
+    width: 100%;
+  }
+}

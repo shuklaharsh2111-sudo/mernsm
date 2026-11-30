@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import express from 'express';
 import { protect } from '../auth.js';
 import Admin from '../admin/Admin.js';
@@ -15,12 +16,70 @@ import { getOfficeConfig } from '../attendance/geo.js';
 import { getStoredSettings, getLateAfter, saveAttendanceSettings } from '../attendance/settings.js';
 import Sme from '../sme/Sme.js';
 import { Smi } from '../admin/UserModels.js';
-
 // SUPER ADMIN ONLY routes, mounted at /api/superadmin. Every route here is blocked for normal admins.
 const router = express.Router();
 router.use(protect(['admin']), (req, res, next) => (
   req.user?.isSuperAdmin ? next() : res.status(403).json({ message: 'Only a super admin can access this.' })
 ));
+const IMPERSONATION_COOKIE = 'impersonation';
+router.post('/impersonate', async (req, res) => {
+  try {
+    const actorId = String(req.user?.id || '');
+    const targetId = String(req.body?.id || '');
+    const targetRole = String(req.body?.role || '').toLowerCase();
+    if (!req.user?.isSuperAdmin || req.user?.isImpersonating) {
+      return res.status(403).json({ message: 'Only the original Super Admin can impersonate an employee.' });
+    }
+    if (!validId(targetId) || !targetRole || targetRole === 'admin') {
+      return res.status(400).json({ message: 'Invalid employee selection.' });
+    }
+    const TargetModel = roleModels[targetRole];
+    if (!TargetModel) {
+      return res.status(400).json({ message: 'Invalid employee role.' });
+    }
+    const target = await TargetModel.findById(targetId).lean();
+    if (!target) return res.status(404).json({ message: 'Employee not found.' });
+    if (target.isBanned) {
+      return res.status(403).json({
+        message: target.banReason
+          ? `This employee is banned: ${target.banReason}`
+          : 'A banned employee cannot be impersonated.'
+      });
+    }
+    const token = jwt.sign(
+      {
+        type: 'impersonation',
+        actorId,
+        targetId: String(target._id),
+        targetRole
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: '2h' }
+    );
+    res.cookie(IMPERSONATION_COOKIE, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 2 * 60 * 60 * 1000,
+      path: '/'
+    });
+    console.info(
+      `[IMPERSONATION START] actor=${actorId} target=${target._id} role=${targetRole} at=${new Date().toISOString()}`
+    );
+    return res.json({
+      message: 'Employee session started',
+      user: {
+        id: String(target._id),
+        name: target.name || target.fullname || target.email,
+        email: target.email,
+        role: targetRole
+      }
+    });
+  } catch (error) {
+    console.error('Impersonation start error:', error);
+    return res.status(500).json({ message: 'Unable to start employee session.' });
+  }
+});
 // GET /api/superadmin/overall  -> system-wide numbers for the super admin's overall dashboard
 router.get('/overall', async (req, res) => {
   try {

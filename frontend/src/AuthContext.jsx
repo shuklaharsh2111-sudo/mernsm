@@ -9,14 +9,24 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [banned, setBanned] = useState(null); // { message, reason } when the admin has banned this account
+  const [banned, setBanned] = useState(null);
+  const [isImpersonating, setIsImpersonating] = useState(false);
+  const [impersonator, setImpersonator] = useState(null);
   const fetchUser = async () => {
     try {
       const response = await api.get('/auth/me');
       setUser(response.data.user);
+      setIsImpersonating(Boolean(response.data.isImpersonating));
+      setImpersonator(response.data.impersonator || null);
+      return response.data.user;
     } catch (err) {
       setUser(null);
-      if (err.response?.data?.code === 'ACCOUNT_BANNED') setBanned(err.response.data);
+      setIsImpersonating(false);
+      setImpersonator(null);
+      if (err.response?.data?.code === 'ACCOUNT_BANNED') {
+        setBanned(err.response.data);
+      }
+      return null;
     } finally {
       setLoading(false);
     }
@@ -24,13 +34,20 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     fetchUser();
   }, []);
-  // a ban can happen while someone is signed in: the next request is refused and we land here
   useEffect(() => {
-    const onBanned = (e) => { setUser(null); setBanned(e.detail || { message: 'Your account has been banned.' }); };
+    const onBanned = (e) => {
+      setUser(null);
+      setIsImpersonating(false);
+      setImpersonator(null);
+      setBanned(
+        e.detail || { message: 'Your account has been banned.' }
+      );
+    };
     window.addEventListener('account-banned', onBanned);
-    return () => window.removeEventListener('account-banned', onBanned);
+    return () => {
+      window.removeEventListener('account-banned', onBanned);
+    };
   }, []);
-  // Ask the browser for the current position (used for the office-only login)
   const getPosition = () =>
     new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
@@ -56,8 +73,6 @@ export const AuthProvider = ({ children }) => {
       );
     });
   const login = async (email, password) => {
-    // If location is unavailable we still send the login; the server decides
-    // whether this user's role actually needs it (admins are exempt by default).
     let position = {};
     let positionError = null;
     try {
@@ -73,19 +88,47 @@ export const AuthProvider = ({ children }) => {
         ...position
       });
     } catch (err) {
-      if (err.response?.data?.code === 'LOCATION_REQUIRED' && positionError) {
+      if (
+        err.response?.data?.code === 'LOCATION_REQUIRED' &&
+        positionError
+      ) {
         err.response.data.message = positionError.message;
       }
       throw err;
     }
     setUser(response.data.user);
+    setIsImpersonating(false);
+    setImpersonator(null);
+    setBanned(null);
     return response.data.user;
+  };
+  const startImpersonation = async (employee) => {
+    const response = await api.post('/superadmin/impersonate', {
+      id: employee.id,
+      role: String(employee.role).toLowerCase()
+    });
+    const updatedUser = await fetchUser();
+    if (!updatedUser) {
+      throw new Error('Unable to load the employee session.');
+    }
+    return updatedUser;
+  };
+  const stopImpersonation = async () => {
+    await api.post('/auth/impersonation/stop');
+    const restoredUser = await fetchUser();
+    if (!restoredUser) {
+      throw new Error('Unable to restore the Superadmin session.');
+    }
+    return restoredUser;
   };
   const logout = async () => {
     try {
       await api.post('/auth/logout');
     } finally {
       setUser(null);
+      setIsImpersonating(false);
+      setImpersonator(null);
+      setBanned(null);
     }
   };
   return (
@@ -94,10 +137,14 @@ export const AuthProvider = ({ children }) => {
         user,
         loading,
         banned,
+        isImpersonating,
+        impersonator,
         clearBanned: () => setBanned(null),
         login,
         logout,
-        fetchUser
+        fetchUser,
+        startImpersonation,
+        stopImpersonation
       }}
     >
       {children}

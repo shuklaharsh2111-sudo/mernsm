@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { UserPlus, Building2, ClipboardList, Trash2, Mail, Phone, UserCheck, CalendarDays, ImagePlus, Eye, EyeOff, X, Users, Ban, ShieldCheck, KeyRound, Crown } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { UserPlus, Building2, ClipboardList, Trash2, Mail, Phone, UserCheck, CalendarDays, ImagePlus, Eye, EyeOff, X, Users, Ban, ShieldCheck, KeyRound, Crown, LogIn } from 'lucide-react';
 import api from '../api';
 import { useAuth } from '../AuthContext';
 import { errMsg } from '../sopUtils';
@@ -9,7 +9,7 @@ import ManageSopsModal from '../components/ManageSopsModal';
 import "../styles/adminusers.css";
 import { roleName } from '../roleNames';
 const ROLES = ['ADMIN', 'OPERATION_MANAGER', 'REPORTING_MANAGER', 'SME', 'SMI', 'DES', 'HR',
-   'CLIENTS'];
+  'CLIENTS'];
 const roleLabel = roleName; // full role name, e.g. SME -> Social Media Executive
 const emptyForm = { name: '', contact: '', email: '', password: '', reportingManagerId: '', role: 'SME', profileImage: null };
 const initialsOf = (name = '') => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'U';
@@ -27,7 +27,9 @@ const COPY = {
   admins: { label: 'SUPER ADMIN', title: 'Manage Admins', text: 'Make or remove super admins, change passwords or delete admin accounts.', button: '', formTitle: '', submit: '' },
 };
 const AdminUsers = ({ mode = 'all' }) => {
-  const { user: me } = useAuth();
+  const { user: me, startImpersonation } = useAuth();
+  const navigate = useNavigate();
+  const [impersonatingId, setImpersonatingId] = useState(null);
   const copy = mode === 'all' && me?.isSuperAdmin ? { ...COPY.all, label: 'SUPER ADMIN', title: 'Manage Employee' } : (COPY[mode] || COPY.all);
   const [users, setUsers] = useState([]);
   const [companies, setCompanies] = useState([]);
@@ -105,6 +107,35 @@ const AdminUsers = ({ mode = 'all' }) => {
       setError(err.response?.data?.message || errMsg(err));
     } finally {
       setBusy(false);
+    }
+  };
+  const loginAsEmployee = async (u) => {
+    if (!me?.isSuperAdmin || u.collection === 'admins' || u.isBanned) return;
+    const role = String(u.role).toLowerCase();
+    const rolePaths = {
+      operation_manager: '/om',
+      reporting_manager: '/rm',
+      sme: '/sme',
+      smi: '/smi',
+      des: '/des',
+      hr: '/hr/recruitment',
+      clients: '/client'
+    };
+    const targetPath = rolePaths[role];
+    if (!targetPath) {
+      setError('Dashboard route not found for this employee role.');
+      return;
+    }
+    try {
+      setError('');
+      setCreated('');
+      setImpersonatingId(u.id);
+      await startImpersonation(u);
+      navigate(targetPath, { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Unable to login as this employee.');
+    } finally {
+      setImpersonatingId(null);
     }
   };
   const removeUser = async (u) => {
@@ -186,7 +217,7 @@ const AdminUsers = ({ mode = 'all' }) => {
   };
   // which people this page lists
   const list = mode === 'admins' ? users.filter((u) => u.collection === 'admins')
-      : users;
+    : users;
   const showList = mode !== 'create-admin';
   const formRoles = mode === 'create-admin' ? ['ADMIN'] : ROLES.filter((r) => r !== 'ADMIN' || (me?.isSuperAdmin && mode === 'all'));
   const counts = list.reduce((acc, u) => ({ ...acc, [u.role]: (acc[u.role] || 0) + 1 }), {});
@@ -199,104 +230,120 @@ const AdminUsers = ({ mode = 'all' }) => {
     { role: 'OTHER', members: list.filter((u) => !ROLES.includes(u.role)) },
   ].filter((d) => d.members.length);
   const renderCard = (u) => {
-            const assigned = (u.companies || []).map((id) => byId[id?._id || id]).filter(Boolean);
-            const manager = managerById[u.reportingManagerId];
-            // For a reporting manager: the people who report to them, with their roles.
-            const reports = String(u.role).toUpperCase() === 'REPORTING_MANAGER'
-              ? users.filter((x) => String(x.reportingManagerId || '') === String(u.id))
-              : [];
-            // Admin can assign companies and SOPs to Social Media Executives (SME) and Social Media Interns (SMI).
-            const canAssign = u.collection === 'smes' || u.collection === 'smis';
-            const isMe = String(u.id) === String(me?.id); // your own account can't be deleted
-            return (
-              <div key={`${u.collection}-${u.id}`} className={`au-card${u.isBanned ? ' banned' : ''}`}>
-                <div className="au-card-top">
-                  <div className="au-avatar">
-                    {u.profileImage ? <img src={u.profileImage} alt={u.name} /> : <span>{initialsOf(u.name)}</span>}
-                  </div>
-                  <div className="au-id">
-                    <h3>{u.name}{isMe && <span className="au-you">You</span>}{u.isBanned && <span className="au-banned-tag">Banned</span>}</h3>
-                    <span className={`au-role ${String(u.role).toLowerCase()}`}>{u.isSuperAdmin ? 'Super Admin' : roleLabel(u.role)}</span>
-                  </div>
-                  {me?.isSuperAdmin && u.collection === 'admins' && !isMe && (
-                    <button type="button" className={`btn-ghost au-ban-btn${u.isSuperAdmin ? ' au-super-on' : ''}`} aria-label={u.isSuperAdmin ? `Remove super admin from ${u.name}` : `Make ${u.name} a super admin`} title={u.isSuperAdmin ? 'Remove super admin' : 'Make super admin'} onClick={() => toggleSuper(u)}>
-                      <Crown size={15} />
-                    </button>
-                  )}
-                  {(u.collection !== 'admins' || isMe || (me?.isSuperAdmin && !u.isSuperAdmin)) && (
-                    <button type="button" className="btn-ghost au-ban-btn" aria-label={`Change password for ${u.name}`} title="Change password" onClick={() => openPw(u)}>
-                      <KeyRound size={15} />
-                    </button>
-                  )}
-                  {!isMe && u.collection !== 'admins' && (
-                    u.isBanned ? (
-                      <button type="button" className="btn-ghost au-ban-btn" aria-label={`Unban ${u.name}`} title="Unban user" onClick={() => unbanUser(u)}>
-                        <ShieldCheck size={15} />
-                      </button>
-                    ) : (
-                      <button type="button" className="btn-ghost danger au-ban-btn" aria-label={`Ban ${u.name}`} title="Ban user" onClick={() => openBan(u)}>
-                        <Ban size={15} />
-                      </button>
-                    )
-                  )}
-                  {!isMe && (u.collection !== 'admins' || me?.isSuperAdmin) && (
-                    <button type="button" className="btn-ghost danger au-delete" aria-label={`Delete ${u.name}`} title="Delete user" onClick={() => removeUser(u)}>
-                      <Trash2 size={15} />
-                    </button>
-                  )}
-                </div>
-                <dl className="au-meta">
-                  <div><dt><Mail size={14} /> Email</dt><dd>{u.email}</dd></div>
-                  <div><dt><Phone size={14} /> Contact</dt><dd>{u.contact || '—'}</dd></div>
-                  {u.collection !== 'admins' && <div><dt><UserCheck size={14} /> Reporting Manager</dt><dd>{manager ? manager.name : '—'}</dd></div>}
-                  <div><dt><CalendarDays size={14} /> Joined</dt><dd>{fmtJoined(u.createdAt)}</dd></div>
-                </dl>
-                {u.isBanned && (
-                  <div className="au-ban-note">
-                    <small>Ban message{u.bannedAt ? ` · ${fmtJoined(u.bannedAt)}` : ''}</small>
-                    <p>{u.banReason || 'No message'}</p>
-                  </div>
-                )}
-                {String(u.role).toUpperCase() === 'REPORTING_MANAGER' && (
-                  <div className="au-companies">
-                    <span>Team ({reports.length})</span>
-                    <div>
-                      {reports.length === 0 ? (
-                        <em>No one reports to this manager</em>
-                      ) : (
-                        reports.map((r) => (
-                          <span key={`${r.collection}-${r.id}`} className="au-chip" title={`${r.name} (${r.email})`}>
-                            {r.name} · {roleLabel(r.role)}
-                          </span>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                )}
-                {canAssign && (
-                  <div className="au-card-actions">
-                    <button type="button" className="btn-ghost" onClick={() => setAssignUser(u)}>
-                      <Building2 size={15} /> Assign Companies
-                    </button>
-                    <button type="button" className="btn-ghost" onClick={() => setSopUser(u)}>
-                      <ClipboardList size={15} /> Manage SOPs
-                    </button>
-                  </div>
-                )}
-                {canAssign && (
-                  <div className="au-companies">
-                    <span>Companies ({assigned.length}/{max})</span>
-                    <div>
-                      {assigned.length === 0 ? (
-                        <em>No companies assigned</em>
-                      ) : (
-                        assigned.map((c) => <span key={c.id || c._id} className="au-chip" title={c.name}>{c.name}</span>)
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
+    const assigned = (u.companies || []).map((id) => byId[id?._id || id]).filter(Boolean);
+    const manager = managerById[u.reportingManagerId];
+    // For a reporting manager: the people who report to them, with their roles.
+    const reports = String(u.role).toUpperCase() === 'REPORTING_MANAGER'
+      ? users.filter((x) => String(x.reportingManagerId || '') === String(u.id))
+      : [];
+    // Admin can assign companies and SOPs to Social Media Executives (SME) and Social Media Interns (SMI).
+    const canAssign = u.collection === 'smes' || u.collection === 'smis';
+    const isMe = String(u.id) === String(me?.id); // your own account can't be deleted
+    return (
+      <div key={`${u.collection}-${u.id}`} className={`au-card${u.isBanned ? ' banned' : ''}`}>
+        <div className="au-card-top">
+          <div className="au-avatar">
+            {u.profileImage ? <img src={u.profileImage} alt={u.name} /> : <span>{initialsOf(u.name)}</span>}
+          </div>
+          <div className="au-id">
+            <h3>{u.name}{isMe && <span className="au-you">You</span>}{u.isBanned && <span className="au-banned-tag">Banned</span>}</h3>
+            <span className={`au-role ${String(u.role).toLowerCase()}`}>{u.isSuperAdmin ? 'Super Admin' : roleLabel(u.role)}</span>
+          </div>
+          {me?.isSuperAdmin && u.collection !== 'admins' && !isMe && !u.isBanned && (
+            <button
+              type="button"
+              className="btn-ghost au-ban-btn"
+              aria-label={`Login as ${u.name}`}
+              title="Login as employee"
+              onClick={() => loginAsEmployee(u)}
+              disabled={impersonatingId !== null}
+            >
+              {impersonatingId === u.id ? (
+                <span className="au-login-loading">...</span>
+              ) : (
+                <LogIn size={15} />
+              )}
+            </button>
+          )}
+          {me?.isSuperAdmin && u.collection === 'admins' && !isMe && (
+            <button type="button" className={`btn-ghost au-ban-btn${u.isSuperAdmin ? ' au-super-on' : ''}`} aria-label={u.isSuperAdmin ? `Remove super admin from ${u.name}` : `Make ${u.name} a super admin`} title={u.isSuperAdmin ? 'Remove super admin' : 'Make super admin'} onClick={() => toggleSuper(u)}>
+              <Crown size={15} />
+            </button>
+          )}
+          {(u.collection !== 'admins' || isMe || (me?.isSuperAdmin && !u.isSuperAdmin)) && (
+            <button type="button" className="btn-ghost au-ban-btn" aria-label={`Change password for ${u.name}`} title="Change password" onClick={() => openPw(u)}>
+              <KeyRound size={15} />
+            </button>
+          )}
+          {!isMe && u.collection !== 'admins' && (
+            u.isBanned ? (
+              <button type="button" className="btn-ghost au-ban-btn" aria-label={`Unban ${u.name}`} title="Unban user" onClick={() => unbanUser(u)}>
+                <ShieldCheck size={15} />
+              </button>
+            ) : (
+              <button type="button" className="btn-ghost danger au-ban-btn" aria-label={`Ban ${u.name}`} title="Ban user" onClick={() => openBan(u)}>
+                <Ban size={15} />
+              </button>
+            )
+          )}
+          {!isMe && (u.collection !== 'admins' || me?.isSuperAdmin) && (
+            <button type="button" className="btn-ghost danger au-delete" aria-label={`Delete ${u.name}`} title="Delete user" onClick={() => removeUser(u)}>
+              <Trash2 size={15} />
+            </button>
+          )}
+        </div>
+        <dl className="au-meta">
+          <div><dt><Mail size={14} /> Email</dt><dd>{u.email}</dd></div>
+          <div><dt><Phone size={14} /> Contact</dt><dd>{u.contact || '—'}</dd></div>
+          {u.collection !== 'admins' && <div><dt><UserCheck size={14} /> Reporting Manager</dt><dd>{manager ? manager.name : '—'}</dd></div>}
+          <div><dt><CalendarDays size={14} /> Joined</dt><dd>{fmtJoined(u.createdAt)}</dd></div>
+        </dl>
+        {u.isBanned && (
+          <div className="au-ban-note">
+            <small>Ban message{u.bannedAt ? ` · ${fmtJoined(u.bannedAt)}` : ''}</small>
+            <p>{u.banReason || 'No message'}</p>
+          </div>
+        )}
+        {String(u.role).toUpperCase() === 'REPORTING_MANAGER' && (
+          <div className="au-companies">
+            <span>Team ({reports.length})</span>
+            <div>
+              {reports.length === 0 ? (
+                <em>No one reports to this manager</em>
+              ) : (
+                reports.map((r) => (
+                  <span key={`${r.collection}-${r.id}`} className="au-chip" title={`${r.name} (${r.email})`}>
+                    {r.name} · {roleLabel(r.role)}
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+        {canAssign && (
+          <div className="au-card-actions">
+            <button type="button" className="btn-ghost" onClick={() => setAssignUser(u)}>
+              <Building2 size={15} /> Assign Companies
+            </button>
+            <button type="button" className="btn-ghost" onClick={() => setSopUser(u)}>
+              <ClipboardList size={15} /> Manage SOPs
+            </button>
+          </div>
+        )}
+        {canAssign && (
+          <div className="au-companies">
+            <span>Companies ({assigned.length}/{max})</span>
+            <div>
+              {assigned.length === 0 ? (
+                <em>No companies assigned</em>
+              ) : (
+                assigned.map((c) => <span key={c.id || c._id} className="au-chip" title={c.name}>{c.name}</span>)
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
   };
   return (
     <div className="dashboard-content scrollable au-page">
@@ -375,17 +422,17 @@ const AdminUsers = ({ mode = 'all' }) => {
             </div>
           </div>
           {mode !== 'create-admin' && (
-          <div className="au-roles">
-            <span>Assign Primary Role *</span>
-            <div className="au-role-pills">
-              {formRoles.map((role) => (
-                <label key={role} className={form.role === role ? 'active' : ''}>
-                  <input type="radio" name="role" value={role} checked={form.role === role} onChange={handleChange} required />
-                  {roleLabel(role)}
-                </label>
-              ))}
+            <div className="au-roles">
+              <span>Assign Primary Role *</span>
+              <div className="au-role-pills">
+                {formRoles.map((role) => (
+                  <label key={role} className={form.role === role ? 'active' : ''}>
+                    <input type="radio" name="role" value={role} checked={form.role === role} onChange={handleChange} required />
+                    {roleLabel(role)}
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
           )}
           <div className="au-form-actions">
             <button type="button" className="btn-ghost" onClick={closeForm} disabled={busy}>Cancel</button>

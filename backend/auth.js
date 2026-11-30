@@ -6,11 +6,8 @@ import { roleModels } from './admin/UserModels.js';
 import Attendance from './attendance/Attendance.js';
 import { checkLocation } from './attendance/geo.js';
 const router = express.Router();
-const createToken = (user, role, sessionId) => jwt.sign(
-  { id: user._id.toString(), role, sid: sessionId },
-  process.env.JWT_SECRET,
-  { expiresIn: '7d' }
-);
+const IMPERSONATION_COOKIE = 'impersonation';
+const IMPERSONATION_MAX_AGE = 2 * 60 * 60 * 1000;
 const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
@@ -18,6 +15,23 @@ const cookieOptions = {
   maxAge: 7 * 24 * 60 * 60 * 1000,
   path: '/'
 };
+const impersonationCookieOptions = {
+  ...cookieOptions,
+  maxAge: IMPERSONATION_MAX_AGE
+};
+const clearImpersonationCookie = (res) => {
+  res.clearCookie(IMPERSONATION_COOKIE, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/'
+  });
+};
+const createToken = (user, role, sessionId) => jwt.sign(
+  { id: user._id.toString(), role, sid: sessionId },
+  process.env.JWT_SECRET,
+  { expiresIn: '7d' }
+);
 const bannedPayload = (user) => ({
   code: 'ACCOUNT_BANNED',
   message: user.banReason
@@ -26,13 +40,72 @@ const bannedPayload = (user) => ({
   reason: user.banReason || ''
 });
 const getUserDetails = (user, role) => ({
-  id: user._id,
+  id: String(user._id),
   name: user.name || user.fullname || user.email,
   email: user.email,
   avatar: user.avatar || user.profileImage || '',
   role: role.toLowerCase(),
   isSuperAdmin: role === 'admin' && !!user.isSuperAdmin
 });
+const getAuthenticatedIdentity = async (req) => {
+  const token = req.cookies?.token;
+  if (!token) throw new Error('Authentication required');
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  const BaseModel = roleModels[decoded.role];
+  if (!BaseModel) throw new Error('Invalid role');
+  const baseAccount = await BaseModel.findById(decoded.id).lean();
+  if (!baseAccount) throw new Error('Account not found');
+  if (baseAccount.isBanned) {
+    const error = new Error('ACCOUNT_BANNED');
+    error.payload = bannedPayload(baseAccount);
+    throw error;
+  }
+  const baseUser = {
+    ...decoded,
+    id: String(baseAccount._id),
+    name: baseAccount.name || baseAccount.fullname || baseAccount.email,
+    email: baseAccount.email,
+    isSuperAdmin: decoded.role === 'admin' && !!baseAccount.isSuperAdmin
+  };
+  const impersonationToken = req.cookies?.[IMPERSONATION_COOKIE];
+  if (!impersonationToken) return { user: baseUser, impersonator: null };
+  const impersonation = jwt.verify(impersonationToken, process.env.JWT_SECRET);
+  if (
+    impersonation.type !== 'impersonation' ||
+    decoded.role !== 'admin' ||
+    !baseUser.isSuperAdmin ||
+    String(impersonation.actorId) !== String(baseAccount._id)
+  ) {
+    throw new Error('Invalid impersonation session');
+  }
+  const targetRole = String(impersonation.targetRole || '').toLowerCase();
+  const TargetModel = roleModels[targetRole];
+  if (!TargetModel || targetRole === 'admin') {
+    throw new Error('Invalid impersonation target');
+  }
+  const target = await TargetModel.findById(impersonation.targetId).lean();
+  if (!target) throw new Error('Impersonated account not found');
+  if (target.isBanned) {
+    const error = new Error('ACCOUNT_BANNED');
+    error.payload = bannedPayload(target);
+    throw error;
+  }
+  return {
+    user: {
+      id: String(target._id),
+      role: targetRole,
+      name: target.name || target.fullname || target.email,
+      email: target.email,
+      isSuperAdmin: false,
+      isImpersonating: true
+    },
+    impersonator: {
+      id: String(baseAccount._id),
+      name: baseAccount.name || baseAccount.fullname || baseAccount.email,
+      email: baseAccount.email
+    }
+  };
+};
 // LOGIN
 router.post('/login', async (req, res) => {
   try {
@@ -50,19 +123,11 @@ router.post('/login', async (req, res) => {
         break;
       }
     }
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password' });
-    }
-    if (!user.password) {
-      return res.status(401).json({ message: 'Account password is not configured' });
-    }
+    if (!user) return res.status(401).json({ message: 'Invalid email or password' });
+    if (!user.password) return res.status(401).json({ message: 'Account password is not configured' });
     const passwordMatch = await bcrypt.compare(password, user.password);
-    if (!passwordMatch) {
-      return res.status(401).json({ message: 'Invalid email or password' });
-    }
-    if (user.isBanned) {
-      return res.status(403).json(bannedPayload(user));
-    }
+    if (!passwordMatch) return res.status(401).json({ message: 'Invalid email or password' });
+    if (user.isBanned) return res.status(403).json(bannedPayload(user));
     const geo = checkLocation(role, req.body);
     if (!geo.ok) {
       return res.status(geo.status).json({ message: geo.message, code: geo.code });
@@ -80,6 +145,7 @@ router.post('/login', async (req, res) => {
     });
     const token = createToken(user, role, sessionId);
     res.cookie('token', token, cookieOptions);
+    clearImpersonationCookie(res);
     return res.status(200).json({
       message: 'Login successful',
       user: getUserDetails(user, role)
@@ -92,23 +158,48 @@ router.post('/login', async (req, res) => {
 // AUTHENTICATED USER
 router.get('/me', async (req, res) => {
   try {
-    const token = req.cookies.token;
-    if (!token) return res.status(401).json({ message: 'Not authenticated' });
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const Model = roleModels[decoded.role];
-    if (!Model) return res.status(403).json({ message: 'Invalid role' });
-    const user = await Model.findById(decoded.id);
-    if (!user) return res.status(401).json({ message: 'User not found' });
-    if (user.isBanned) return res.status(403).json(bannedPayload(user));
-    return res.json({ user: getUserDetails(user, decoded.role) });
+    const { user, impersonator } = await getAuthenticatedIdentity(req);
+    const Model = roleModels[user.role];
+    const account = await Model.findById(user.id).lean();
+    return res.json({
+      user: getUserDetails(account, user.role),
+      isImpersonating: !!impersonator,
+      impersonator
+    });
   } catch (error) {
+    if (error.message === 'ACCOUNT_BANNED') {
+      return res.status(403).json(error.payload);
+    }
     return res.status(401).json({ message: 'Session expired or invalid' });
+  }
+});
+// STOP IMPERSONATION - original superadmin cookie remains untouched
+router.post('/impersonation/stop', async (req, res) => {
+  try {
+    const token = req.cookies?.token;
+    if (!token) return res.status(401).json({ message: 'Authentication required' });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (decoded.role !== 'admin') {
+      return res.status(403).json({ message: 'Only the original admin can restore this session' });
+    }
+    const AdminModel = roleModels.admin;
+    const admin = await AdminModel.findById(decoded.id).lean();
+    if (!admin || admin.isBanned || !admin.isSuperAdmin) {
+      clearImpersonationCookie(res);
+      return res.status(403).json({ message: 'Super admin access is no longer available' });
+    }
+    clearImpersonationCookie(res);
+    console.info(`[IMPERSONATION END] actor=${decoded.id} at=${new Date().toISOString()}`);
+    return res.json({ message: 'Returned to Super Admin account' });
+  } catch {
+    clearImpersonationCookie(res);
+    return res.status(401).json({ message: 'Original Super Admin session is invalid' });
   }
 });
 // LOGOUT
 router.post('/logout', async (req, res) => {
   try {
-    const token = req.cookies.token;
+    const token = req.cookies?.token;
     if (token) {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       if (decoded.sid) {
@@ -125,28 +216,27 @@ router.post('/logout', async (req, res) => {
     sameSite: 'lax',
     path: '/'
   });
+  clearImpersonationCookie(res);
   return res.json({ message: 'Logged out successfully' });
 });
 // ROLE PROTECTION
 export const protect = (allowedRoles = []) => {
   return async (req, res, next) => {
     try {
-      const token = req.cookies.token;
-      if (!token) return res.status(401).json({ message: 'Authentication required' });
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      if (allowedRoles.length && !allowedRoles.includes(decoded.role)) {
+      const { user, impersonator } = await getAuthenticatedIdentity(req);
+      if (allowedRoles.length && !allowedRoles.includes(user.role)) {
         return res.status(403).json({ message: 'Access denied' });
       }
-      // a ban takes effect on the very next request, even for people who are already signed in
-      const Model = roleModels[decoded.role];
-      if (Model) {
-        const account = await Model.findById(decoded.id).select('isBanned banReason isSuperAdmin').lean();
-        if (account?.isBanned) return res.status(403).json(bannedPayload(account));
-        decoded.isSuperAdmin = decoded.role === 'admin' && !!account?.isSuperAdmin;
-      }
-      req.user = decoded;
+      req.user = {
+        ...user,
+        isImpersonating: !!impersonator,
+        impersonator
+      };
       next();
-    } catch {
+    } catch (error) {
+      if (error.message === 'ACCOUNT_BANNED') {
+        return res.status(403).json(error.payload);
+      }
       return res.status(401).json({ message: 'Invalid or expired session' });
     }
   };
