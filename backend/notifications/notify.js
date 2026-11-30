@@ -6,7 +6,7 @@ import { roleModels, Client } from '../admin/UserModels.js';
 const LINKS = {
   creatives: { admin: '/admin/creatives', operation_manager: '/om/creatives', reporting_manager: '/rm/creatives', sme: '/sme/pending-creatives', des: '/des/creatives', clients: '/client/calendar' },
   meetings: { admin: '/admin/meetings', operation_manager: '/om/meetings', reporting_manager: '/rm/meetings', sme: '/sme' },
-  tasks: { sme: '/sme', smi: '/smi' },
+  tasks: { admin: '/admin', operation_manager: '/om', reporting_manager: '/rm/team', sme: '/sme', smi: '/smi' },
   sops: { sme: '/sme', smi: '/smi' },
   invoices: { admin: '/admin/invoices', operation_manager: '/om/invoices' },
   team: { reporting_manager: '/rm/team' },

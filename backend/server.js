@@ -25,6 +25,8 @@ import { googleCallback } from './meeting/integrationRoutes.js';
 import aiRoutes from './ai/aiRoutes.js';
 import clientRoutes from './client/clientRoutes.js';
 import formRoutes from './forms/formRoutes.js';
+import workflowRoutes from './workflow/workflowRoutes.js';
+import { ensureDefaultRule, startWorkflowScheduler } from './workflow/engine.js';
 // ON HOLD (device tracking): import deviceRoutes, { publicRouter as devicePublicRoutes } from './attendance/deviceRoutes.js';
 dotenv.config();
 const app = express();
@@ -39,6 +41,7 @@ app.use('/api/ai', aiRoutes);
 await connectDB();
 await ensureSuperAdmin();
 await loadAttendanceSettings();
+await ensureDefaultRule();
 app.get('/api/health', (req, res) => {
     res.json({
         status: 'success',
@@ -62,6 +65,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/suggestions', suggestionRoutes);
 app.use('/api/client', clientRoutes);
 app.use('/api/forms', formRoutes);
+app.use('/api/workflows', workflowRoutes);
 // ON HOLD (device tracking): app.use('/api/device', devicePublicRoutes);
 // ON HOLD (device tracking): app.use('/api/devices', deviceRoutes);
 app.get('/api/admin/dashboard', protect(['admin', 'operation_manager']), (req, res) => {
@@ -94,4 +98,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
     startGrainPoller();
+    startWorkflowScheduler();
 });

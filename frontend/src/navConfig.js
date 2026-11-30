@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Users, Settings, CalendarDays, FolderOpen, Bookmark,
   ChartNoAxesCombined, FileBarChart, Clock, Building2, Receipt,
   CalendarCheck, Palette, UserCheck, Briefcase, Wifi, MapPin, Music, Megaphone, ListChecks, Lightbulb, FileText,
-  ShieldCheck, UserPlus, Crown, Layers, Ban
+  ShieldCheck, UserPlus, Crown, Layers, Ban, Workflow
 } from 'lucide-react';
 export const RM_NAV = [
   {
@@ -54,7 +54,8 @@ export const ADMIN_NAV = [
       { title: 'Creatives', path: '/admin/creatives', icon: Palette },
       { title: 'Attendance', path: '/admin/attendance', icon: UserCheck },
       // ON HOLD: { title: 'Devices & Locations', path: '/admin/devices', icon: MapPin },
-      { title: 'Calendar', path: '/admin/calendar', icon: CalendarDays }
+      { title: 'Calendar', path: '/admin/calendar', icon: CalendarDays },
+      { title: 'Automations', path: '/admin/workflows', icon: Workflow }
     ]
   },
   {
