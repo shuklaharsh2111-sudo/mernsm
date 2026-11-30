@@ -8,6 +8,8 @@ import Task from '../sme/Tasks.js';
 import Attendance from '../attendance/Attendance.js';
 import { roleModels, ReportingManager } from '../admin/UserModels.js';
 import { userView, getRoleCollection, validId } from '../admin/adminRoutes.js';
+import { TEAM_ROLES, memberView, buildMemberWork } from '../rm/rmRoutes.js';
+import mongoose from 'mongoose';
 
 // SUPER ADMIN ONLY routes, mounted at /api/superadmin. Every route here is blocked for normal admins.
 const router = express.Router();
@@ -119,4 +121,56 @@ router.put('/departments/:role/:id/manager', async (req, res) => {
     res.status(500).json({ message: 'Unable to update this person' });
   }
 });
+
+// ---------------- Employee overview (same as the reporting manager's team page, but for everyone) ----------------
+// GET /api/superadmin/employees -> every SME / SMI / designer / HR with their companies, reporting manager and open work
+router.get('/employees', async (req, res) => {
+  try {
+    const groups = await Promise.all(TEAM_ROLES.map(async ({ role, collection, Model }) => (
+      (await Model.find().sort({ name: 1 }).lean()).map((u) => ({ ...u, _role: role, _collection: collection }))
+    )));
+    const all = groups.flat();
+    const smeIds = all.filter((u) => u._role === 'sme').map((u) => u._id);
+    const companyIds = [...new Set(all.flatMap((u) => (u.companies || []).map(String)))];
+    const [companies, managers, pendingCreatives, pendingMoms, openTasks] = await Promise.all([
+      Company.find({ _id: { $in: companyIds } }).lean(),
+      ReportingManager.find().select('name fullname email').lean(),
+      Creative.aggregate([{ $match: { user: { $in: smeIds }, status: 'pending' } }, { $group: { _id: '$user', n: { $sum: 1 } } }]),
+      Meeting.aggregate([{ $match: { user: { $in: smeIds }, 'mom.status': 'pending', 'mom.submittedAt': { $exists: true } } }, { $group: { _id: '$user', n: { $sum: 1 } } }]),
+      Task.aggregate([{ $match: { user: { $in: smeIds }, status: { $ne: 'completed' } } }, { $group: { _id: '$user', n: { $sum: 1 } } }]),
+    ]);
+    const companyById = Object.fromEntries(companies.map((c) => [String(c._id), { id: String(c._id), name: c.name, logo: c.logo || '' }]));
+    const managerName = Object.fromEntries(managers.map((m) => [String(m._id), m.name || m.fullname || m.email]));
+    const toMap = (rows) => Object.fromEntries(rows.map((r) => [String(r._id), r.n]));
+    const pc = toMap(pendingCreatives);
+    const pm = toMap(pendingMoms);
+    const ot = toMap(openTasks);
+    res.json({
+      members: all.map((u) => ({
+        ...memberView(u, companyById),
+        isBanned: !!u.isBanned,
+        reportsTo: u.reportingManagerId ? (managerName[String(u.reportingManagerId)] || 'Unknown manager') : '',
+        pendingCreatives: pc[String(u._id)] || 0,
+        pendingMoms: pm[String(u._id)] || 0,
+        openTasks: ot[String(u._id)] || 0,
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message || 'Could not load employees' });
+  }
+});
+
+// GET /api/superadmin/employees/:collection/:id/work?range=week|month|all -> same work breakdown the manager sees
+router.get('/employees/:collection/:id/work', async (req, res) => {
+  try {
+    const entry = TEAM_ROLES.find((r) => r.collection === req.params.collection);
+    if (!entry || !mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid employee' });
+    const member = await entry.Model.findById(req.params.id).lean();
+    if (!member) return res.status(404).json({ message: 'Employee not found' });
+    res.json(await buildMemberWork(entry, member, req.query.range));
+  } catch (err) {
+    res.status(500).json({ message: err.message || 'Could not load work details' });
+  }
+});
+
 export default router;

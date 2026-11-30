@@ -18,7 +18,11 @@ const fmtJoined = (d) => {
 };
 
 // Read-only list of the people who report to this manager.
-const RmTeam = () => {
+// scope 'rm'    -> the people who report to this manager (can add team members)
+// scope 'super' -> every employee in the company, read-only (super admin Employee Overview)
+const RmTeam = ({ scope = 'rm' }) => {
+  const isSuper = scope === 'super';
+  const teamPath = isSuper ? '/superadmin/employees' : '/rm/team';
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -36,7 +40,7 @@ const RmTeam = () => {
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState('');
 
-  const loadTeam = () => api.get('/rm/team')
+  const loadTeam = () => api.get(teamPath)
     .then((r) => setMembers(r.data.members))
     .catch((err) => setError(errMsg(err)))
     .finally(() => setLoading(false));
@@ -57,7 +61,7 @@ const RmTeam = () => {
     let cancelled = false;
     setWorkLoading(true);
     setWorkError('');
-    api.get(`/rm/team/${workFor.collection}/${workFor.id}/work`, { params: { range: workRange } })
+    api.get(isSuper ? `/superadmin/employees/${workFor.collection}/${workFor.id}/work` : `/rm/team/${workFor.collection}/${workFor.id}/work`, { params: { range: workRange } })
       .then((r) => !cancelled && setWork(r.data))
       .catch((err) => !cancelled && setWorkError(errMsg(err)))
       .finally(() => !cancelled && setWorkLoading(false));
@@ -162,7 +166,7 @@ const RmTeam = () => {
     return members.filter((m) => {
       if (filter !== 'ALL' && m.role !== filter) return false;
       if (!words.length) return true;
-      const hay = [m.name, m.email, m.contact, ...m.companies.map((c) => c.name)].join(' ').toLowerCase();
+      const hay = [m.name, m.email, m.contact, m.reportsTo, ...m.companies.map((c) => c.name)].join(' ').toLowerCase();
       return words.every((w) => hay.includes(w));
     });
   }, [members, filter, q]);
@@ -171,13 +175,17 @@ const RmTeam = () => {
     <div className="dashboard-content scrollable au-page">
       <div className="page-header">
         <div>
-          <span className="page-label">REPORTING MANAGER</span>
-          <h1>My Team</h1>
-          <p>The people who report to you, the companies they handle and what is waiting for your review.</p>
+          <span className="page-label">{isSuper ? 'SUPER ADMIN' : 'REPORTING MANAGER'}</span>
+          <h1>{isSuper ? 'Employee Overview' : 'My Team'}</h1>
+          <p>{isSuper
+            ? 'Every employee across all departments, who they report to, the companies they handle and the work they have done.'
+            : 'The people who report to you, the companies they handle and what is waiting for your review.'}</p>
         </div>
-        <button type="button" className="btn-primary" onClick={openAdd}>
-          <UserPlus size={16} /> Add team
-        </button>
+        {!isSuper && (
+          <button type="button" className="btn-primary" onClick={openAdd}>
+            <UserPlus size={16} /> Add team
+          </button>
+        )}
       </div>
 
       {notice && <p className="rm-add-notice" role="status"><Check size={14} /> {notice}</p>}
@@ -209,7 +217,7 @@ const RmTeam = () => {
       ) : members.length === 0 ? (
         <div className="au-empty">
           <Users size={30} />
-          <p>Nobody reports to you yet. Use “Add team” to bring people from any department into your team.</p>
+          <p>{isSuper ? 'There are no employees yet.' : 'Nobody reports to you yet. Use “Add team” to bring people from any department into your team.'}</p>
         </div>
       ) : shown.length === 0 ? (
         <div className="au-empty"><Search size={26} /><p>No team member matches this search.</p></div>
@@ -224,12 +232,14 @@ const RmTeam = () => {
                 <div className="au-id">
                   <h3>{m.name}</h3>
                   <span className={`au-role ${m.role.toLowerCase()}`}>{roleName(m.role)}</span>
+                  {isSuper && m.isBanned && <span className="au-role" style={{ marginLeft: 6, color: '#ff8a8a' }}>Banned</span>}
                 </div>
               </div>
               <dl className="au-meta">
                 <div><dt><Mail size={14} /> Email</dt><dd>{m.email}</dd></div>
                 <div><dt><Phone size={14} /> Contact</dt><dd>{m.contact || '—'}</dd></div>
                 <div><dt><CalendarDays size={14} /> Joined</dt><dd>{fmtJoined(m.createdAt)}</dd></div>
+                {isSuper && <div><dt><Users size={14} /> Reports to</dt><dd>{m.reportsTo || 'Not assigned'}</dd></div>}
               </dl>
 
               <button type="button" className="btn-ghost rm-work-btn" onClick={() => openWork(m)}>
@@ -238,12 +248,18 @@ const RmTeam = () => {
 
               {m.role === 'SME' && (
                 <div className="au-card-actions">
-                  <Link to="/rm/creatives" className="btn-ghost" title="Creatives waiting for review">
+                  <Link to={isSuper ? '/superadmin/pending-creatives' : '/rm/creatives'} className="btn-ghost" title="Creatives waiting for review">
                     <Palette size={15} /> {m.pendingCreatives} creative{m.pendingCreatives === 1 ? '' : 's'}
                   </Link>
-                  <Link to="/rm/meetings" className="btn-ghost" title="MOMs waiting for review">
-                    <CalendarCheck size={15} /> {m.pendingMoms} MOM{m.pendingMoms === 1 ? '' : 's'}
-                  </Link>
+                  {isSuper ? (
+                    <span className="btn-ghost" title="MOMs waiting for review" style={{ cursor: 'default' }}>
+                      <CalendarCheck size={15} /> {m.pendingMoms} MOM{m.pendingMoms === 1 ? '' : 's'}
+                    </span>
+                  ) : (
+                    <Link to="/rm/meetings" className="btn-ghost" title="MOMs waiting for review">
+                      <CalendarCheck size={15} /> {m.pendingMoms} MOM{m.pendingMoms === 1 ? '' : 's'}
+                    </Link>
+                  )}
                 </div>
               )}
 
