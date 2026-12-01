@@ -109,3 +109,8 @@
   .rm-add-toolbar { flex-direction: column; align-items: stretch; }
   .rm-add-select { max-width: none; }
 }
+
+/* ---------- RM dashboard: six KPI cards in the shared admin-dash layout ---------- */
+.rm-dash .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1101px) { .rm-dash .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .rm-dash .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

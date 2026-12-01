@@ -1,23 +1,43 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Users, Building2, Palette, CalendarCheck, UserCheck, ArrowRight, ClipboardCheck, ListChecks
+  Users, Building2, Palette, CalendarCheck, ArrowRight, ClipboardCheck, ListChecks
 } from 'lucide-react';
 import api from '../api';
 import { errMsg, fmtDay } from '../sopUtils';
 import { roleName } from '../roleNames';
+import { C, Empty, Legend, Donut, Bars, Rows } from '../components/DashCharts';
 import '../style.css';
 import '../styles/dashboard-glass.css';
+import '../styles/admindash.css';
 import '../styles/rmteam.css';
+
+/* Reporting manager dashboard. One screen, same layout as the admin dashboard (styles/admindash.css):
+   KPI strip -> one row of three charts -> one row of work lists. Data: /rm/overview. */
 
 const initialsOf = (name = '') => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'U';
 
-const QUICK = [
-  { title: 'Team', text: 'People who report to you', path: '/rm/team', icon: Users },
-  { title: 'Creatives', text: 'Approve submissions', path: '/rm/creatives', icon: Palette },
-  { title: 'Meetings', text: 'MOM approvals', path: '/rm/meetings', icon: CalendarCheck },
-  { title: 'Attendance', text: 'Team login sessions', path: '/rm/attendance', icon: UserCheck }
+const creativeParts = [
+  { key: 'approved', label: 'Approved', color: C.approved },
+  { key: 'pending', label: 'Pending', color: C.pending },
+  { key: 'rejected', label: 'Rejected', color: C.rejected }
 ];
+
+const ChartCard = ({ title, sub, children }) => (
+  <div className="glass-panel sc-card">
+    <h3>{title}</h3>
+    {sub && <p className="sc-sub">{sub}</p>}
+    {children}
+  </div>
+);
+
+const PanelHead = ({ title, count, to, loading }) => (
+  <div className="ad-attn-head">
+    <h2>{title}</h2>
+    <span className={`ad-count ${count ? '' : 'zero'}`}>{loading ? '–' : count}</span>
+    <Link to={to} className="ad-link">View all <ArrowRight size={13} /></Link>
+  </div>
+);
 
 const RmDashboard = () => {
   const [data, setData] = useState(null);
@@ -33,12 +53,20 @@ const RmDashboard = () => {
 
   const loading = data === null && !error;
   const c = data?.counts || {};
+  const charts = data?.charts;
   const val = (n) => (loading ? '–' : (n ?? 0));
   const approvalPct = c.creativesTotal ? Math.round((c.creativesApproved / c.creativesTotal) * 100) : 0;
   const tasksTotal = (c.tasksNew || 0) + (c.tasksInProgress || 0) + (c.tasksCompleted || 0);
 
+  const ct = charts?.creativeTotals || { approved: 0, pending: 0, rejected: 0, redo: 0 };
+  const creativeTotal = ct.approved + ct.pending + ct.rejected;
+  const smeRows = charts?.creativesBySme || [];
+  const team = data?.team || [];
+  const pendingCreatives = data?.pendingCreatives || [];
+  const pendingMoms = data?.pendingMoms || [];
+
   return (
-    <div className="dashboard-content dash-glass">
+    <div className="dashboard-content dash-glass admin-dash rm-dash">
       {error && <p className="error-message" role="alert">{error}</p>}
 
       <div className="kpi-grid">
@@ -65,6 +93,7 @@ const RmDashboard = () => {
         <div className="kpi-card green">
           <div className="kpi-top"><span className="kpi-label">Approval rate</span><span className="kpi-icon"><ClipboardCheck size={17} /></span></div>
           <strong className="kpi-value">{loading ? '–' : `${approvalPct}%`}</strong>
+          <span className="kpi-sub">{loading ? '' : `${c.creativesApproved || 0} of ${c.creativesTotal || 0} approved`}</span>
           <div className="kpi-bar"><i style={{ width: `${approvalPct}%` }} /></div>
         </div>
         <div className="kpi-card">
@@ -74,97 +103,99 @@ const RmDashboard = () => {
         </div>
       </div>
 
-      <div className="dash-section-title">My team</div>
-      <div className="glass-panel rm-team-panel">
-        {loading ? <p className="muted">Loading…</p> : data.team.length === 0 ? (
-          <p className="muted">Nobody reports to you yet. The admin can set you as the Reporting Manager when adding a user.</p>
+      <div className="ad-analytics">
+        {!charts ? (
+          <div className="ad-grid">
+            <div className="glass-panel sc-card"><p className="muted">{loading ? 'Loading charts…' : 'Charts unavailable.'}</p></div>
+          </div>
         ) : (
-          <>
-            <div className="rm-team-summary">
-              {Object.entries(data.team.reduce((acc, m) => ({ ...acc, [m.role]: (acc[m.role] || 0) + 1 }), {})).map(([role, n]) => (
-                <span key={role} className="rm-team-count">{n} {roleName(role)}{n === 1 ? '' : 's'}</span>
-              ))}
-            </div>
-            <div className="rm-team-list">
-              {data.team.map((m) => (
-                <Link to="/rm/team" className="rm-team-member" key={`${m.role}-${m.id}`} title={m.email}>
-                  <span className="rm-team-avatar">
-                    {m.profileImage ? <img src={m.profileImage} alt="" /> : initialsOf(m.name)}
-                  </span>
-                  <span className="rm-team-text">
-                    <strong>{m.name}</strong>
-                    <small className={`rm-team-role ${m.role.toLowerCase()}`}>{roleName(m.role)}</small>
-                  </span>
-                </Link>
-              ))}
-            </div>
-            <Link to="/rm/team" className="dash-btn" style={{ marginTop: 14 }}>Open team <ArrowRight size={15} /></Link>
-          </>
+          <div className="ad-grid">
+            <ChartCard title="Creatives by month" sub="Last 6 months, by planned date">
+              {creativeTotal === 0 ? <Empty /> : (
+                <>
+                  <Bars groups={charts.creativesByMonth} parts={creativeParts} />
+                  <Legend items={creativeParts.map((p) => ({ label: p.label, color: p.color }))} />
+                </>
+              )}
+            </ChartCard>
+
+            <ChartCard title="Creative status" sub="Your team's creatives">
+              {creativeTotal === 0 ? <Empty /> : (
+                <div className="sc-donut-row">
+                  <Donut slices={creativeParts.map((p) => ({ label: p.label, color: p.color, value: ct[p.key] }))} center={creativeTotal} sub="creatives" />
+                  <Legend items={[...creativeParts.map((p) => ({ label: p.label, color: p.color, value: ct[p.key] })), { label: 'Waiting for redo', color: C.redo, value: ct.redo }]} />
+                </div>
+              )}
+            </ChartCard>
+
+            <ChartCard title="Creatives per SME" sub="Top 5 by volume">
+              {smeRows.length === 0 ? <Empty /> : <Rows rows={smeRows} parts={creativeParts} />}
+            </ChartCard>
+          </div>
         )}
       </div>
 
-      <div className="dash-section-title">Waiting for you</div>
-      <div className="sop-meeting-row">
-        <div className="glass-panel">
-          <h2>Creatives awaiting approval</h2>
-          {loading ? <p className="muted">Loading…</p> : data.pendingCreatives.length === 0 ? (
-            <p className="muted">Nothing pending. You are all caught up.</p>
+      <div className="ad-bottom three">
+        <div className="glass-panel ad-panel">
+          <PanelHead title="Creatives to approve" count={pendingCreatives.length} to="/rm/creatives" loading={loading} />
+          {loading ? <p className="ad-empty">Loading…</p> : pendingCreatives.length === 0 ? (
+            <p className="ad-empty">Nothing pending. You are all caught up.</p>
           ) : (
-            <div className="meeting-list">
-              {data.pendingCreatives.map((cr) => (
-                <Link to="/rm/creatives" className="meeting-item clickable" key={cr.id} style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <div className="meeting-item-top">
-                    <div className="meeting-item-main">
-                      <span className="meeting-company">{cr.company.name}</span>
-                      <h3 className="meeting-title">{cr.contentPillar?.title || 'Untitled creative'}</h3>
-                    </div>
-                    <div className="meeting-item-when">
-                      <span>{cr.sme.name}</span>
-                      <span>{cr.date ? fmtDay(String(cr.date).slice(0, 10)) : ''}</span>
-                    </div>
+            <div className="ad-rows">
+              {pendingCreatives.map((cr) => (
+                <Link to="/rm/creatives" className="ad-row" key={cr.id}>
+                  <div className="ad-row-main">
+                    <span className="ad-row-co">{cr.company.name}</span>
+                    <span className="ad-row-title">{cr.contentPillar?.title || 'Untitled creative'}</span>
+                  </div>
+                  <div className="ad-row-meta">
+                    <span>{cr.sme.name}</span>
+                    <span>{cr.date ? fmtDay(String(cr.date).slice(0, 10)) : ''}</span>
                   </div>
                 </Link>
               ))}
             </div>
           )}
-          <Link to="/rm/creatives" className="dash-btn" style={{ marginTop: 14 }}>Open creatives <ArrowRight size={15} /></Link>
         </div>
 
-        <div className="glass-panel">
-          <h2>MOMs awaiting review</h2>
-          {loading ? <p className="muted">Loading…</p> : data.pendingMoms.length === 0 ? (
-            <p className="muted">No minutes of meeting are waiting.</p>
+        <div className="glass-panel ad-panel">
+          <PanelHead title="MOMs to review" count={pendingMoms.length} to="/rm/meetings" loading={loading} />
+          {loading ? <p className="ad-empty">Loading…</p> : pendingMoms.length === 0 ? (
+            <p className="ad-empty">No minutes of meeting are waiting.</p>
           ) : (
-            <div className="meeting-list">
-              {data.pendingMoms.map((m) => (
-                <Link to="/rm/meetings" className="meeting-item clickable" key={m.id} style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <div className="meeting-item-top">
-                    <div className="meeting-item-main">
-                      <span className="meeting-company">{m.company.name}</span>
-                      <h3 className="meeting-title">{m.subject}</h3>
-                    </div>
-                    <div className="meeting-item-when">
-                      <span>{m.sme.name}</span>
-                      <span>{m.date ? fmtDay(m.date) : ''}</span>
-                    </div>
+            <div className="ad-rows">
+              {pendingMoms.map((m) => (
+                <Link to="/rm/meetings" className="ad-row" key={m.id}>
+                  <div className="ad-row-main">
+                    <span className="ad-row-co">{m.company.name}</span>
+                    <span className="ad-row-title">{m.subject}</span>
+                  </div>
+                  <div className="ad-row-meta">
+                    <span>{m.sme.name}</span>
+                    <span>{m.date ? fmtDay(m.date) : ''}</span>
                   </div>
                 </Link>
               ))}
             </div>
           )}
-          <Link to="/rm/meetings" className="dash-btn" style={{ marginTop: 14 }}>Open meetings <ArrowRight size={15} /></Link>
         </div>
-      </div>
 
-      <div className="dash-section-title">Quick access</div>
-      <div className="quick-grid">
-        {QUICK.map(({ title, text, path, icon: Icon }) => (
-          <Link to={path} className="quick-card" key={path}>
-            <span className="kpi-icon"><Icon size={19} /></span>
-            <div><strong>{title}</strong><span>{text}</span></div>
-            <ArrowRight size={16} />
-          </Link>
-        ))}
+        <div className="glass-panel ad-panel">
+          <PanelHead title="My team" count={team.length} to="/rm/team" loading={loading} />
+          {loading ? <p className="ad-empty">Loading…</p> : team.length === 0 ? (
+            <p className="ad-empty">Nobody reports to you yet. The admin can set you as the Reporting Manager when adding a user.</p>
+          ) : (
+            <div className="ad-rows">
+              {team.map((m) => (
+                <Link to="/rm/team" className="ad-row" key={`${m.role}-${m.id}`} title={m.email}>
+                  <span className="ad-avatar">{m.profileImage ? <img src={m.profileImage} alt="" /> : initialsOf(m.name)}</span>
+                  <div className="ad-row-main"><span className="ad-row-title">{m.name}</span></div>
+                  <div className="ad-row-meta"><span>{roleName(m.role)}</span></div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
