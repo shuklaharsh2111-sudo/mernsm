@@ -718,6 +718,78 @@ router.delete('/creatives/:id', async (req, res) => {
   }
 });
 // =========================================
+// DASHBOARD STATS (charts on the SME dashboard)
+// =========================================
+// Last 6 months of creatives (by planned date), creatives per company, tasks by status / priority and meetings per month.
+router.get('/dashboard-stats', async (req, res) => {
+  try {
+    const me = await Sme.findById(req.user.id);
+    if (!me) return res.status(401).json({ message: 'User not found' });
+    const companyIds = (me.companies || []).map(String);
+    const companies = await Company.find({ _id: { $in: companyIds } }).select('name').lean();
+    const nameOf = Object.fromEntries(companies.map((c) => [String(c._id), c.name]));
+
+    // the last 6 calendar months, oldest first: [{ key: '2026-07', label: 'Jul' }, ...]
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+      return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('en-IN', { month: 'short' }) };
+    });
+    const monthIdx = Object.fromEntries(months.map((m, i) => [m.key, i]));
+    const startKey = months[0].key;
+
+    const [creatives, tasks, meetings] = await Promise.all([
+      Creative.find({ user: req.user.id }).select('company date status rejectionCount designOutput.status').lean(),
+      Task.find({ user: req.user.id }).select('status priority category').lean(),
+      Meeting.find({ user: req.user.id, date: { $gte: `${startKey}-01` } }).select('date mom.status').lean()
+    ]);
+
+    const byMonth = months.map((m) => ({ label: m.label, approved: 0, pending: 0, rejected: 0 }));
+    const byCompany = {};
+    const totals = { approved: 0, pending: 0, rejected: 0, redo: 0 };
+    for (const c of creatives) {
+      totals[c.status] = (totals[c.status] || 0) + 1;
+      if (c.designOutput?.status === 'redo') totals.redo += 1;
+      const mi = monthIdx[String(c.date).slice(0, 7)];
+      if (mi !== undefined) byMonth[mi][c.status] += 1;
+      const cid = String(c.company);
+      if (nameOf[cid]) {
+        byCompany[cid] = byCompany[cid] || { label: nameOf[cid], approved: 0, pending: 0, rejected: 0 };
+        byCompany[cid][c.status] += 1;
+      }
+    }
+
+    const taskStatus = { new: 0, 'in-progress': 0, completed: 0 };
+    const taskPriority = { Critical: 0, High: 0, Low: 0 };
+    for (const t of tasks) {
+      if (t.status in taskStatus) taskStatus[t.status] += 1;
+      if (t.status !== 'completed' && t.priority in taskPriority) taskPriority[t.priority] += 1; // open work only
+    }
+
+    const meetingsByMonth = months.map((m) => ({ label: m.label, value: 0 }));
+    const momStatus = { none: 0, pending: 0, approved: 0, sent_back: 0, rejected: 0 };
+    for (const m of meetings) {
+      const mi = monthIdx[String(m.date).slice(0, 7)];
+      if (mi !== undefined) meetingsByMonth[mi].value += 1;
+      momStatus[m.mom?.status && m.mom.status in momStatus ? m.mom.status : 'none'] += 1;
+    }
+
+    res.json({
+      creativesByMonth: byMonth,
+      creativesByCompany: Object.values(byCompany),
+      creativeTotals: totals,
+      taskStatus,
+      taskPriority,
+      meetingsByMonth,
+      momStatus
+    });
+  } catch (error) {
+    console.error('Dashboard stats error:', error);
+    res.status(500).json({ message: 'Unable to load dashboard stats' });
+  }
+});
+
+// =========================================
 // COMPANY HEALTH
 // =========================================
 // Per assigned company: total, approved, pending, redo (waiting for the SME to redo), rejected (times the admin

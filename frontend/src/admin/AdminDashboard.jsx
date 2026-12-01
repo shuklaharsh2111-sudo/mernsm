@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import api from '../api';
 import { errMsg, fmtDay } from '../sopUtils';
+import AdminDashboardCharts from './AdminDashboardCharts';
 import '../style.css';
 import '../styles/dashboard-glass.css';
 
@@ -84,6 +85,8 @@ const AdminDashboard = ({ base = '/admin' }) => {
           <div className="kpi-bar"><i style={{ width: `${approvalPct}%` }} /></div>
         </div>
       </div>
+
+      <AdminDashboardCharts />
 
       <div className="dash-section-title">Waiting for you</div>
       <div className="sop-meeting-row">
