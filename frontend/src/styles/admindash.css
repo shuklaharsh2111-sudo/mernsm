@@ -200,3 +200,19 @@ button.ad-link:disabled { opacity: .6; cursor: default; }
 @media (min-width: 801px) {
   .admin-dash .ad-cos { max-height: 118px; }
 }
+
+/* SMI dashboard extras: tab bar, three-column bottom row, tickable rows, scrolling tab content */
+.ad-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; margin-bottom: 10px; }
+.ad-bottom.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ad-tick { cursor: pointer; }
+.ad-tick input { flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--orange, #f26b0f); cursor: pointer; }
+.ad-tick .ad-row-main { flex: 1; }
+.admin-dash .ad-scroll { padding-right: 4px; }
+@media (min-width: 801px) {
+  .admin-dash .ad-topbar { margin-bottom: 0; }
+  .admin-dash .ad-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .admin-dash.dash-glass .ad-scroll .glass-panel { padding: 22px; }
+}
+@media (max-width: 800px) {
+  .ad-bottom.three { grid-template-columns: 1fr; }
+}
