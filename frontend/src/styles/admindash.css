@@ -192,3 +192,11 @@
 @media (min-width: 801px) and (min-height: 940px) {
   .admin-dash .ad-rows .ad-row:nth-child(4) { display: flex; }
 }
+
+/* designer dashboard extras */
+button.ad-link { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+button.ad-link:disabled { opacity: .6; cursor: default; }
+.ad-cos { display: flex; flex-wrap: wrap; gap: 10px 14px; overflow-y: auto; max-height: 150px; }
+@media (min-width: 801px) {
+  .admin-dash .ad-cos { max-height: 118px; }
+}
