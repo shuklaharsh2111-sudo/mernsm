@@ -1,3 +1,4 @@
+
 .chat-page{height:calc(100vh - 110px);min-height:520px;display:flex;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:0 12px 40px rgba(0,0,0,.3);color:var(--ink);font-family:var(--app-font)}
 .chat-sidebar{width:340px;min-width:290px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--side-1)}
 .chat-sidebar-top,.chat-modal-head{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 16px}

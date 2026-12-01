@@ -311,6 +311,36 @@ router.get('/overview', async (req, res) => {
       .sort({ 'mom.submittedAt': 1 }).limit(5)
       .populate('company', 'name').populate('user', 'name fullname email'),
   ]);
+  // chart data: last 6 months, status totals and the busiest teammates (same shapes as /admin/dashboard-stats)
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+    return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('en-IN', { month: 'short' }) };
+  });
+  const monthIdx = Object.fromEntries(months.map((m, i) => [m.key, i]));
+  const creativeDocs = smeIds.length
+    ? await Creative.find({ user: { $in: smeIds } }).select('user date status designOutput.status').limit(10000).lean()
+    : [];
+  const smeName = Object.fromEntries(team.filter((u) => u._role === 'sme').map((u) => [String(u._id), u.name || u.fullname || u.email || 'SME']));
+  const creativesByMonth = months.map((m) => ({ label: m.label, approved: 0, pending: 0, rejected: 0 }));
+  const bySme = {};
+  const creativeTotals = { approved: 0, pending: 0, rejected: 0, redo: 0 };
+  for (const c of creativeDocs) {
+    if (!(c.status in creativeTotals)) continue;
+    creativeTotals[c.status] += 1;
+    if (c.designOutput?.status === 'redo') creativeTotals.redo += 1;
+    const mi = monthIdx[String(c.date).slice(0, 7)];
+    if (mi !== undefined) creativesByMonth[mi][c.status] += 1;
+    const id = String(c.user);
+    if (smeName[id]) {
+      bySme[id] = bySme[id] || { label: smeName[id], approved: 0, pending: 0, rejected: 0 };
+      bySme[id][c.status] += 1;
+    }
+  }
+  const creativesBySme = Object.values(bySme)
+    .sort((a, b) => (b.approved + b.pending + b.rejected) - (a.approved + a.pending + a.rejected))
+    .slice(0, 5);
+
   const toMap = (rows) => Object.fromEntries(rows.map((r) => [r._id, r.n]));
   const cr = toMap(creativeRows);
   const mm = toMap(momRows);
@@ -339,6 +369,7 @@ router.get('/overview', async (req, res) => {
       role: String(u.role || u._role).toUpperCase(),
       profileImage: u.profileImage || u.avatar || '',
     })),
+    charts: { creativesByMonth, creativeTotals, creativesBySme },
     pendingCreatives: recentCreatives.map(creativeItemView),
     pendingMoms: recentMoms.map(momItemView),
   });
