@@ -216,3 +216,24 @@ button.ad-link:disabled { opacity: .6; cursor: default; }
 @media (max-width: 800px) {
   .ad-bottom.three { grid-template-columns: 1fr; }
 }
+
+/* HR dashboard extras: greeting line + small avatars in list rows */
+.ad-greet { display: flex; flex-direction: column; min-width: 0; }
+.ad-greet strong { font-size: 15px; color: #fff; }
+.ad-greet span { font-size: 12px; color: var(--ink-3); }
+.ad-avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(var(--accent-rgb), .16);
+  color: var(--orange-light, #ffb04d);
+  font-size: 10px;
+  font-weight: 800;
+}
+.ad-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ad-row .ad-row-main { flex: 1; }
+.ad-row-meta .hr-pill { padding: 1px 7px; font-size: 9px; }
