@@ -118,7 +118,7 @@ const AdminUsers = ({ mode = 'all' }) => {
       sme: '/sme',
       smi: '/smi',
       des: '/des',
-      hr: '/hr/recruitment',
+      hr: '/hr',
       clients: '/client'
     };
     const targetPath = rolePaths[role];

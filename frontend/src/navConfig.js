@@ -208,6 +208,12 @@ export const SMI_NAV = [
 ];
 export const HR_NAV = [
   {
+    heading: 'Overview',
+    items: [
+      { title: 'Dashboard', path: '/hr', icon: LayoutDashboard }
+    ]
+  },
+  {
     heading: 'Hiring',
     items: [
       { title: 'Recruitment', path: '/hr/recruitment', icon: Briefcase },
