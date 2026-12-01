@@ -27,6 +27,10 @@ import clientRoutes from './client/clientRoutes.js';
 import formRoutes from './forms/formRoutes.js';
 import workflowRoutes from './workflow/workflowRoutes.js';
 import { ensureDefaultRule, startWorkflowScheduler } from './workflow/engine.js';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+import chatRoutes from './chat/chatRoutes.js';
+import { initChatSocket } from './chat/chatSocket.js';
 // ON HOLD (device tracking): import deviceRoutes, { publicRouter as devicePublicRoutes } from './attendance/deviceRoutes.js';
 dotenv.config();
 const app = express();
@@ -38,6 +42,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use('/api/des', desRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/chat', chatRoutes);
 await connectDB();
 await ensureSuperAdmin();
 await loadAttendanceSettings();
@@ -95,7 +100,10 @@ app.use((err, req, res, next) => {
         message: 'Internal server error'
     });
 });
-app.listen(PORT, () => {
+const server = createServer(app);
+const io = new Server(server);
+initChatSocket(io);
+server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
     startGrainPoller();
     startWorkflowScheduler();

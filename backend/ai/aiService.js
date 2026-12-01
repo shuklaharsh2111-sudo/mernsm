@@ -438,29 +438,21 @@ ALLOW
 or
 REJECT
 `;
-
 const isKnownNeuroSupportQuestion = (message) => {
   const text = String(message || '').toLowerCase();
-
   const neuroTerms = /\b(neuro|software|dashboard|admin panel|sme panel|smi panel|hr panel|designer panel|design panel|reporting manager|operation manager|client panel|recruitment|attendance|resume|candidate|employee|creative|creatives|designer|designers|design|sop|mom|meeting|task manager|company health|monthly reports|analytics|theme|sidebar|profile settings|notifications|invoice|calendar|brand health)\b/i;
-
   const workflowTerms = /\b(upload|download|submit|create|add|assign|approve|reject|edit|update|change|delete|manage|view|open|find|check|access|where|how|kaise|kahan|kidhar|karu|kare|karna|dikha|mil|use|fix|error|working|setting|settings)\b/i;
-
   return neuroTerms.test(text) && workflowTerms.test(text);
 };
-
 const isAllowedTopic = async (message, history = []) => {
   if (isKnownNeuroSupportQuestion(message)) {
     return true;
   }
-
   const model = process.env.OPENAI_CLASSIFIER_MODEL || process.env.OPENAI_MODEL || 'gpt-6.2-sol';
-
   const context = history.slice(-8).map(item => ({
     role: item.role,
     content: item.content.slice(0, 1500)
   }));
-
   const result = await client.responses.create({
     model,
     instructions: TOPIC_CLASSIFIER_INSTRUCTIONS,
@@ -470,12 +462,9 @@ const isAllowedTopic = async (message, history = []) => {
     }),
     max_output_tokens: 16
   });
-
   const decision = (result.output_text || '').trim().toUpperCase();
-
   return decision.startsWith('ALLOW');
 };
-
 export const generateAIResponse = async ({ message, history = [], user }) => {
   if (!process.env.OPENAI_API_KEY) {
     throw new Error('OpenAI API key is not configured.');

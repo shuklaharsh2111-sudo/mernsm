@@ -4,6 +4,8 @@ import { useAuth } from '../AuthContext';
 import api from '../api';
 import AIMessage from './AIMessage';
 import '../styles/askai.css';
+import { useLocation } from 'react-router-dom';
+
 const suggestions = [
   { icon: 'users', title: 'Team overview', prompt: 'Help me understand my team overview.' },
   { icon: 'calendar', title: 'Upcoming tasks', prompt: 'Help me plan my upcoming tasks.' },
@@ -11,6 +13,7 @@ const suggestions = [
   { icon: 'file', title: 'Generate report', prompt: 'Help me create a professional report.' }
 ];
 const AskAI = () => {
+  const location = useLocation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -95,7 +98,9 @@ const AskAI = () => {
       }));
       const { data } = await api.post('/ai/chat', {
         message,
-        history
+        history,
+        currentPath: location.pathname,
+        currentRole: user.role
       });
       const finalMessages = [
         ...updatedMessages,

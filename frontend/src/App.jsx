@@ -51,6 +51,7 @@ import ClientDashboard from './client/ClientDashboard';
 import ClientCalendar from './client/ClientCalendar';
 import ClientForms from './client/ClientForms';
 import CompanyForms from './components/CompanyForms';
+import Chat from './chat/Chat';
 const getDashboardPath = (role) => {
   if (role === 'admin') return '/admin';
   if (role === 'operation_manager') return '/om';
@@ -133,10 +134,10 @@ const DashboardLayout = () => {
         <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
           <Sidebar collapsed={collapsed} onToggle={toggleSidebar} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
           {mobileOpen && <div className="app-scrim" onClick={() => setMobileOpen(false)} />}
-<div className="app-main">
-  <ImpersonationBanner />
-  <Topbar onMenu={() => setMobileOpen(true)} />
-  <main className="app-content">
+          <div className="app-main">
+            <ImpersonationBanner />
+            <Topbar onMenu={() => setMobileOpen(true)} />
+            <main className="app-content">
               <Outlet />
             </main>
             <MiniPlayer />
@@ -160,10 +161,10 @@ const ClientLayout = () => {
       <div className={`app-shell ${collapsed ? 'collapsed' : ''}`}>
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
         {mobileOpen && <div className="app-scrim" onClick={() => setMobileOpen(false)} />}
-<div className="app-main">
-  <ImpersonationBanner />
-  <Topbar onMenu={() => setMobileOpen(true)} />
-  <main className="app-content">
+        <div className="app-main">
+          <ImpersonationBanner />
+          <Topbar onMenu={() => setMobileOpen(true)} />
+          <main className="app-content">
             <Outlet />
           </main>
         </div>
@@ -204,6 +205,7 @@ const AppRoutes = () => {
           {/* ON HOLD: <Route path="/admin/devices" element={<AdminDevices />} /> */}
           <Route path="/admin/calendar" element={<AdminCalendar />} />
           <Route path="/admin/workflows" element={<WorkflowBuilder />} />
+          <Route path="/admin/chat" element={<Chat />} />
           <Route path="/admin/playlist" element={<PlaylistPage workspace="ADMIN WORKSPACE" />} />
           <Route path="/admin/suggestions" element={<SuggestionsPage />} />
           <Route path="/admin/settings" element={<ProfileSettings workspace="ADMIN WORKSPACE" />} />
@@ -219,6 +221,7 @@ const AppRoutes = () => {
           {/* ON HOLD: <Route path="/om/devices" element={<AdminDevices canEdit={false} label="OPERATION MANAGER" />} /> */}
           <Route path="/om/calendar" element={<AdminCalendar />} />
           <Route path="/om/workflows" element={<WorkflowBuilder />} />
+          <Route path="/om/chat" element={<Chat />} />
           <Route path="/om/playlist" element={<PlaylistPage workspace="OPERATION MANAGER WORKSPACE" />} />
           <Route path="/om/suggestions" element={<SuggestionsPage />} />
           <Route path="/om/settings" element={<ProfileSettings workspace="OPERATION MANAGER WORKSPACE" />} />
@@ -231,6 +234,7 @@ const AppRoutes = () => {
           <Route path="/rm/attendance" element={<AdminAttendance base="/rm" label="REPORTING MANAGER" />} />
           <Route path="/rm/creatives" element={<AdminCreatives base="/rm" label="REPORTING MANAGER" scopeText="your team’s SMEs" />} />
           <Route path="/rm/meetings" element={<AdminMeetings base="/rm" label="REPORTING MANAGER" scopeText="your team’s SMEs" />} />
+          <Route path="/rm/chat" element={<Chat />} />
           <Route path="/rm/playlist" element={<PlaylistPage workspace="REPORTING MANAGER WORKSPACE" />} />
           <Route path="/rm/suggestions" element={<SuggestionsPage />} />
           <Route path="/rm/settings" element={<ProfileSettings workspace="REPORTING MANAGER WORKSPACE" />} />
@@ -244,6 +248,7 @@ const AppRoutes = () => {
           <Route path="/sme/saved" element={<SmeSaved />} />
           <Route path="/sme/records" element={<SmeRecords />} />
           <Route path="/sme/pending-creatives" element={<SmePendingCreatives />} />
+          <Route path="/sme/chat" element={<Chat />} />
           <Route path="/sme/suggestions" element={<SuggestionsPage />} />
           <Route path="/sme/settings" element={<SmeSettings />} />
           <Route path="/sme/analytics" element={<SmeAnalytics />} />
@@ -258,6 +263,7 @@ const AppRoutes = () => {
           <Route path="/des/creatives" element={<DesDashboard />} />
           <Route path="/des/calendar" element={<DesCalendar />} />
           <Route path="/des/monthly-reports" element={<DesMonthlyReports />} />
+          <Route path="/des/chat" element={<Chat />} />
           <Route path="/des/playlist" element={<PlaylistPage workspace="DESIGNER WORKSPACE" />} />
           <Route path="/des/suggestions" element={<SuggestionsPage />} />
           <Route path="/des/settings" element={<ProfileSettings workspace="DESIGNER WORKSPACE" />} />
@@ -269,6 +275,7 @@ const AppRoutes = () => {
           <Route path="/smi/saved" element={<SmiSaved />} />
           <Route path="/smi/companies" element={<CompanyForms workspace="SMI WORKSPACE" />} />
           <Route path="/smi/influencers" element={<InfluencerPage role="smi" />} />
+          <Route path="/smi/chat" element={<Chat />} />
           <Route path="/smi/playlist" element={<PlaylistPage workspace="SMI WORKSPACE" />} />
           <Route path="/smi/suggestions" element={<SuggestionsPage />} />
           <Route path="/smi/settings" element={<ProfileSettings workspace="SMI WORKSPACE" />} />
@@ -282,6 +289,7 @@ const AppRoutes = () => {
           <Route path="/hr/employees" element={<HrEmployees />} />
           <Route path="/hr/online" element={<HrOnline />} />
           <Route path="/hr/attendance" element={<HrAttendance />} />
+          <Route path="/hr/chat" element={<Chat />} />
           <Route path="/hr/playlist" element={<PlaylistPage workspace="HR WORKSPACE" />} />
           <Route path="/hr/suggestions" element={<SuggestionsPage />} />
           <Route path="/hr/settings" element={<ProfileSettings workspace="HR WORKSPACE" />} />
@@ -292,6 +300,7 @@ const AppRoutes = () => {
           <Route path="/client" element={<ClientDashboard />} />
           <Route path="/client/calendar" element={<ClientCalendar />} />
           <Route path="/client/forms" element={<ClientForms />} />
+          <Route path="/client/chat" element={<Chat />} />
           <Route path="/client/settings" element={<ProfileSettings workspace="CLIENT WORKSPACE" />} />
         </Route>
       </Route>
