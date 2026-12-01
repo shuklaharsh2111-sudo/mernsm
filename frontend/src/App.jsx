@@ -38,6 +38,7 @@ import HrEmployees from './hr/HrEmployees';
 import HrOnline from './hr/HrOnline';
 import HrAttendance from './hr/HrAttendance';
 import HrRecruitment from './hr/HrRecruitment';
+import HrDashboard from './hr/hrdashboard';
 import HrBaseSkills from './hr/HrBaseSkills';
 import InfluencerPage from './components/InfluencerPage';
 import SuggestionsPage from './components/SuggestionsPage';
@@ -59,7 +60,7 @@ const getDashboardPath = (role) => {
   if (role === 'sme') return '/sme';
   if (role === 'des') return '/des';
   if (role === 'smi') return '/smi';
-  if (role === 'hr') return '/hr/recruitment';
+  if (role === 'hr') return '/hr';
   if (role === 'clients') return '/client';
   return '/login';
 };
@@ -283,7 +284,7 @@ const AppRoutes = () => {
       </Route>
       <Route element={<ProtectedRoute role="hr" />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/hr" element={<Navigate to="/hr/recruitment" replace />} />
+          <Route path="/hr" element={<HrDashboard />} />
           <Route path="/hr/recruitment" element={<HrRecruitment />} />
           <Route path="/hr/base-skills" element={<HrBaseSkills />} />
           <Route path="/hr/employees" element={<HrEmployees />} />
