@@ -17,7 +17,7 @@ import Creative from '../sme/Creative.js';
 import Task from '../sme/Tasks.js';
 import Attendance from '../attendance/Attendance.js';
 import { getOfficeConfig } from '../attendance/geo.js';
-import { ReportingManager, Smi, Client, roleModels } from './UserModels.js';
+import { ReportingManager, Smi, Des, Client, roleModels } from './UserModels.js';
 import { validId, userView, getRoleCollection } from './userHelpers.js';
 import { notifyUsers } from '../notifications/notify.js';
 const router = express.Router();
@@ -598,4 +598,85 @@ router.get('/creatives', async (req, res) => {
 });
 router.put('/creatives/:id/approve', (req, res) => reviewCreative(req, res, 'approve'));
 router.put('/creatives/:id/reject', (req, res) => reviewCreative(req, res, 'reject'));
+// ---------------- Dashboard stats (graphs on the admin / operation manager dashboard) ----------------
+// Last 6 months of creatives and meetings, creatives per SME and per company, tasks by status / priority, MOM status, team size.
+router.get('/dashboard-stats', async (req, res) => {
+  try {
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+      return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('en-IN', { month: 'short' }) };
+    });
+    const monthIdx = Object.fromEntries(months.map((m, i) => [m.key, i]));
+
+    const [creatives, tasks, meetings, smes, companies, counts] = await Promise.all([
+      Creative.find({}).select('user company date status designOutput.status').limit(10000).lean(),
+      Task.find({}).select('status priority').limit(10000).lean(),
+      Meeting.find({ date: { $gte: `${months[0].key}-01` } }).select('date mom.status').limit(10000).lean(),
+      Sme.find({}).select('name fullname email').lean(),
+      Company.find({}).select('name').lean(),
+      Promise.all([Sme.countDocuments(), Smi.countDocuments(), Des.countDocuments(), ReportingManager.countDocuments(), Client.countDocuments()])
+    ]);
+    const smeName = Object.fromEntries(smes.map((u) => [String(u._id), u.name || u.fullname || u.email || 'SME']));
+    const companyName = Object.fromEntries(companies.map((c) => [String(c._id), c.name]));
+
+    const byMonth = months.map((m) => ({ label: m.label, approved: 0, pending: 0, rejected: 0 }));
+    const bySme = {};
+    const byCompany = {};
+    const totals = { approved: 0, pending: 0, rejected: 0, redo: 0 };
+    const bump = (map, id, label, status) => {
+      map[id] = map[id] || { label, approved: 0, pending: 0, rejected: 0 };
+      map[id][status] += 1;
+    };
+    for (const c of creatives) {
+      if (!(c.status in totals)) continue;
+      totals[c.status] += 1;
+      if (c.designOutput?.status === 'redo') totals.redo += 1;
+      const mi = monthIdx[String(c.date).slice(0, 7)];
+      if (mi !== undefined) byMonth[mi][c.status] += 1;
+      if (smeName[String(c.user)]) bump(bySme, String(c.user), smeName[String(c.user)], c.status);
+      if (companyName[String(c.company)]) bump(byCompany, String(c.company), companyName[String(c.company)], c.status);
+    }
+    const top = (map) => Object.values(map)
+      .sort((a, b) => (b.approved + b.pending + b.rejected) - (a.approved + a.pending + a.rejected))
+      .slice(0, 8);
+
+    const taskStatus = { new: 0, 'in-progress': 0, completed: 0 };
+    const taskPriority = { Critical: 0, High: 0, Low: 0 };
+    for (const t of tasks) {
+      if (t.status in taskStatus) taskStatus[t.status] += 1;
+      if (t.status !== 'completed' && t.priority in taskPriority) taskPriority[t.priority] += 1; // open work only
+    }
+
+    const meetingsByMonth = months.map((m) => ({ label: m.label, value: 0 }));
+    const momStatus = { none: 0, pending: 0, approved: 0, sent_back: 0, rejected: 0 };
+    for (const m of meetings) {
+      const mi = monthIdx[String(m.date).slice(0, 7)];
+      if (mi !== undefined) meetingsByMonth[mi].value += 1;
+      momStatus[m.mom?.status && m.mom.status in momStatus ? m.mom.status : 'none'] += 1;
+    }
+
+    const [sme, smi, des, rm, clients] = counts;
+    res.json({
+      creativesByMonth: byMonth,
+      creativesBySme: top(bySme),
+      creativesByCompany: top(byCompany),
+      creativeTotals: totals,
+      taskStatus,
+      taskPriority,
+      meetingsByMonth,
+      momStatus,
+      team: [
+        { label: 'SMEs', value: sme },
+        { label: 'SMIs', value: smi },
+        { label: 'Designers', value: des },
+        { label: 'Reporting mgrs', value: rm },
+        { label: 'Clients', value: clients }
+      ]
+    });
+  } catch (error) {
+    console.error('Admin dashboard stats error:', error);
+    res.status(500).json({ message: 'Unable to load dashboard stats' });
+  }
+});
 export default router;

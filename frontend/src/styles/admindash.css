@@ -1,0 +1,218 @@
+/* Admin / operation-manager dashboard: compact, fits on roughly one screen.
+   KPI strip -> tabbed analytics (one row of charts) -> one row of work lists + shortcuts. */
+
+.admin-dash.dash-glass .glass-panel { padding: 14px 16px; }
+.admin-dash .dash-section-title { margin: 2px 0 8px; }
+
+/* ---------- KPI strip ---------- */
+.admin-dash .kpi-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.admin-dash .kpi-card { padding: 10px 14px; gap: 1px; }
+.admin-dash .kpi-icon { width: 28px; height: 28px; border-radius: 8px; }
+.admin-dash .kpi-value { margin-top: 2px; font-size: 24px; letter-spacing: -.5px; }
+.admin-dash .kpi-bar { margin-top: 6px; }
+
+/* ---------- analytics (tabbed) ---------- */
+.ad-analytics { margin-bottom: 14px; }
+.ad-analytics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.ad-analytics-head .dash-section-title { flex: 1; margin: 0; }
+.ad-tabs { display: flex; gap: 6px; }
+.ad-tabs button, .ad-toggle button {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2, #cfc8c3);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.ad-tabs button:hover, .ad-toggle button:hover { border-color: rgba(var(--accent-rgb), .55); }
+.ad-tabs button.active, .ad-toggle button.active {
+  color: #fff;
+  border-color: transparent;
+  background: var(--grad);
+}
+
+.ad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.ad-span-1 { grid-column: span 1; }
+.ad-span-2 { grid-column: span 2; }
+.ad-grid .sc-card { display: flex; flex-direction: column; min-height: 220px; margin: 0; }
+.ad-grid .sc-sub { margin-bottom: 6px; }
+.ad-grid .sc-card > .sc-svg,
+.ad-grid .sc-card > .sc-donut-row,
+.ad-grid .sc-card > .sc-empty { margin-top: auto; margin-bottom: auto; }
+.ad-grid .sc-svg { max-height: 168px; }
+.ad-grid .sc-donut { width: 112px; height: 112px; }
+.ad-grid .sc-legend { margin-top: 4px; }
+.ad-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ad-toggle { display: flex; gap: 4px; }
+.ad-toggle button { padding: 3px 10px; font-size: 11px; }
+
+/* ---------- bottom row: work lists + shortcuts ---------- */
+.ad-bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ad-panel { display: flex; flex-direction: column; min-width: 0; }
+.ad-attn-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.admin-dash.dash-glass .ad-attn-head h2 { margin: 0; font-size: 14px; flex: 1; }
+.ad-count {
+  min-width: 24px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--orange);
+  background: rgba(var(--accent-rgb), .14);
+}
+.ad-count.zero { color: var(--ink-3); background: rgba(255, 255, 255, .06); }
+.ad-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--orange);
+  text-decoration: none;
+}
+.ad-link:hover { text-decoration: underline; }
+
+.ad-rows { display: flex; flex-direction: column; gap: 6px; }
+.ad-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.ad-row:hover { border-color: rgba(var(--accent-rgb), .55); background: var(--surface-2); }
+.ad-row-main { min-width: 0; display: flex; flex-direction: column; }
+.ad-row-co { font-size: 11px; font-weight: 700; color: var(--orange); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-row-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-row-meta { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; color: var(--ink-3); }
+.ad-empty { margin: 0; padding: 14px 0; font-size: 13px; color: var(--ink-3); }
+
+.ad-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ad-quick-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.ad-quick-item:hover { border-color: rgba(var(--accent-rgb), .55); background: var(--surface-2); transform: translateY(-1px); }
+.ad-quick-item .kpi-icon { width: 28px; height: 28px; border-radius: 8px; flex: 0 0 auto; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 800px) {
+  .admin-dash .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ad-grid, .ad-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-span-2 { grid-column: span 2; }
+}
+@media (max-width: 560px) {
+  .admin-dash .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-grid, .ad-bottom { grid-template-columns: 1fr; }
+  .ad-span-2 { grid-column: auto; }
+}
+
+/* ---------- screens wider than 800px: the dashboard is exactly one screen, no scrolling ----------
+   KPI strip and bottom row keep a small natural height; the analytics row takes ALL the space in
+   between and the charts scale down to fit it, so nothing can push the page past the viewport. */
+@media (min-width: 801px) {
+  .app-content:has(.admin-dash) { padding: 12px 22px; overflow: hidden; }
+  .app-content .dashboard-content.admin-dash {
+    height: 100%;
+    max-width: 1480px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .admin-dash .kpi-grid { margin-bottom: 0; gap: 10px; flex: 0 0 auto; }
+  .admin-dash .kpi-card { padding: 8px 12px; }
+  .admin-dash .kpi-icon { width: 24px; height: 24px; }
+  .admin-dash .kpi-value { font-size: 22px; margin-top: 0; }
+  .admin-dash .kpi-sub { display: none; }
+  .admin-dash .kpi-bar { margin-top: 4px; height: 4px; }
+  .admin-dash .ad-analytics { margin-bottom: 0; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .admin-dash .ad-analytics-head { margin-bottom: 6px; }
+  .admin-dash .ad-analytics > .ad-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); gap: 10px; }
+  .admin-dash .ad-bottom { flex: 0 0 auto; gap: 10px; }
+  .admin-dash.dash-glass .glass-panel { padding: 10px 14px; }
+  .admin-dash .ad-attn-head { margin-bottom: 6px; }
+  .admin-dash .ad-rows { gap: 5px; }
+  .admin-dash .ad-row { padding: 4px 10px; }
+  .admin-dash .ad-empty { padding: 8px 0; }
+  .admin-dash .ad-quick { gap: 5px; }
+  .admin-dash .ad-quick-item { padding: 6px 8px; }
+  /* show only the top 2 items; the 3rd appears on tall screens */
+  .admin-dash .ad-rows .ad-row:nth-child(n + 3) { display: none; }
+  .admin-dash .ad-grid .sc-card { min-height: 0; overflow: hidden; }
+  .admin-dash .ad-grid .sc-card > .sc-svg { flex: 1 1 0; min-height: 0; height: 100%; max-height: none; margin: 0; }
+  .admin-dash .ad-grid .sc-card > .sc-donut-row,
+  .admin-dash .ad-grid .sc-card > .sc-empty { flex: 1 1 0; min-height: 0; margin: 0; }
+  .admin-dash .ad-grid .sc-donut-row { flex-wrap: nowrap; justify-content: center; }
+  .admin-dash .ad-grid .sc-donut { width: clamp(80px, 16vh, 150px); height: auto; aspect-ratio: 1; }
+}
+@media (min-width: 801px) and (min-height: 760px) {
+  .admin-dash .ad-rows .ad-row:nth-child(3) { display: flex; }
+}
+@media (min-width: 801px) and (min-height: 940px) {
+  .admin-dash .ad-rows .ad-row:nth-child(4) { display: flex; }
+}
+
+/* designer dashboard extras */
+button.ad-link { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+button.ad-link:disabled { opacity: .6; cursor: default; }
+.ad-cos { display: flex; flex-wrap: wrap; gap: 10px 14px; overflow-y: auto; max-height: 150px; }
+@media (min-width: 801px) {
+  .admin-dash .ad-cos { max-height: 118px; }
+}
+
+/* SMI dashboard extras: tab bar, three-column bottom row, tickable rows, scrolling tab content */
+.ad-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; margin-bottom: 10px; }
+.ad-bottom.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ad-tick { cursor: pointer; }
+.ad-tick input { flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--orange, #f26b0f); cursor: pointer; }
+.ad-tick .ad-row-main { flex: 1; }
+.admin-dash .ad-scroll { padding-right: 4px; }
+@media (min-width: 801px) {
+  .admin-dash .ad-topbar { margin-bottom: 0; }
+  .admin-dash .ad-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .admin-dash.dash-glass .ad-scroll .glass-panel { padding: 22px; }
+}
+@media (max-width: 800px) {
+  .ad-bottom.three { grid-template-columns: 1fr; }
+}
