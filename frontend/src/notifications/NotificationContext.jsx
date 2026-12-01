@@ -10,6 +10,15 @@ const loudestTone = (list) => [...list].sort((a, b) => TONE_ORDER.indexOf(a.tone
 const POLL_MS = 3000;
 const TOAST_MS = 7000;
 
+// ids of notifications the person has already been alerted about (sound/toast), remembered per user in this browser
+const alertKey = (uid) => `notifAlerted_${uid || 'guest'}`;
+const getAlerted = (uid) => {
+  try { return new Set(JSON.parse(localStorage.getItem(alertKey(uid)) || '[]')); } catch { return new Set(); }
+};
+const saveAlerted = (uid, set) => {
+  try { localStorage.setItem(alertKey(uid), JSON.stringify([...set].slice(-200))); } catch { /* ignore */ }
+};
+
 export const NotificationProvider = ({ children }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -33,21 +42,22 @@ export const NotificationProvider = ({ children }) => {
       const list = data.notifications || [];
       if (known.current === null) {
         known.current = new Set(list.map((n) => n.id));
-        // First load (login or page refresh): if there are unread notifications, ring once.
-        // Remembered per tab, so a refresh does not ring again for the same notifications.
-        const unreadList = list.filter((n) => !n.read);
-        if (unreadList.length) {
-          let last = '';
-          try { last = sessionStorage.getItem('notifRung') || ''; } catch { /* ignore */ }
-          if (last !== unreadList[0].id) {
-            try { sessionStorage.setItem('notifRung', unreadList[0].id); } catch { /* ignore */ }
-            playNotification(loudestTone(unreadList));
-          }
+        // First load (login / refresh / new tab): ring only for unread notifications this person has NOT been alerted about before.
+        // Alerted ids are remembered per user in this browser, so an unread notification never rings twice; it stays unread until clicked.
+        const alerted = getAlerted(user?.id || user?._id);
+        const newOnes = list.filter((n) => !n.read && !alerted.has(n.id));
+        if (newOnes.length) {
+          newOnes.forEach((n) => alerted.add(n.id));
+          saveAlerted(user?.id || user?._id, alerted);
+          playNotification(loudestTone(newOnes));
         }
       } else {
         const fresh = list.filter((n) => !known.current.has(n.id));
         fresh.forEach((n) => known.current.add(n.id));
         if (fresh.length) {
+          const alerted = getAlerted(user?.id || user?._id);
+          fresh.forEach((n) => alerted.add(n.id));
+          saveAlerted(user?.id || user?._id, alerted);
           playNotification(loudestTone(fresh));
           // tab in the background: also raise a system notification, which makes the OS play its own sound
           if (document.hidden && !isMuted()) fresh.slice(0, 3).forEach(showSystemNotification);
@@ -62,7 +72,7 @@ export const NotificationProvider = ({ children }) => {
     } catch {
       /* offline or signed out: try again on the next tick */
     }
-  }, [dismiss]);
+  }, [dismiss, user]);
 
   useEffect(() => {
     if (!user) return undefined;
