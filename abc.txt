@@ -1,8 +1,150 @@
-Pearl White + Royal Blue + Soft Lavender
-
 Get-ChildItem -Recurse -Force -Exclude node_modules | Where-Object { $_.FullName -notmatch '\\(node_modules|\.git)\\' } | ForEach-Object { $_.FullName }
 
 urls:
 for users/admin/agencies : https://mernsm-lxvy.onrender.com/
 for influencers: https://uspinfluencer.onrender.com/
 for onboarding questions: https://onboardingquestions.onrender.com/
+
+# NEURO – UI/UX DESIGN SYSTEM
+## 1. Overall Theme
+- Theme Name: Dark Ember Glass
+- Design Style: Premium Enterprise SaaS Dashboard
+- Appearance: Modern, Minimal, Professional, Premium
+- Color Scheme: Deep Black + Charcoal + Vibrant Orange + Crimson Red
+- Typography: Poppins
+- Design Approach: Consistent, clean and responsive UI across all panels.
+## 2. Color Palette
+Use these exact colors throughout the application:
+- Main Background: #09090B
+- Sidebar Background: #0E0E11
+- Primary Surface: #131316
+- Secondary Surface: #1A1A1F
+- Elevated Surface: #222228
+- Border: #2B2B32
+- Primary Text: #F6F2EF
+- Secondary Text: #CFC8C3
+- Muted Text: #8F8883
+- Primary Accent: #F26B0F
+- Light Orange: #FFB04D
+- Secondary Accent: #D92D0A
+- Deep Red: #AF0300
+## 3. Gradients
+Primary Gradient:
+linear-gradient(135deg, #F26B0F 0%, #D92D0A 100%)
+Background Gradient:
+Use deep black and charcoal with subtle orange and red radial glows.
+Use gradients for:
+- Primary buttons
+- Active navigation items
+- Important highlights
+- Logo backgrounds
+- Selected states
+Avoid excessive gradients.
+## 4. Background Design
+- Deep black base background.
+- Very subtle grid pattern.
+- Subtle orange/red radial glow effects.
+- Keep the main content area visually clean.
+- Avoid bright or distracting backgrounds.
+## 5. Sidebar & Navigation
+- Sidebar width: 264px.
+- Collapsed sidebar width: 76px.
+- Topbar height: 68px.
+- Dark charcoal/black background.
+- Active navigation: Orange-red gradient.
+- Active indicator: 3px gradient bar.
+- Inactive icons: Muted grey.
+- Navigation border radius: 10px.
+- Smooth hover transitions.
+- Consistent navigation spacing across all role-based panels.
+## 6. Cards & Containers
+- Primary card background: #131316.
+- Secondary card background: #1A1A1F.
+- Border: 1px solid #2B2B32.
+- Border radius: 14px.
+- Subtle dark shadows.
+- Soft inner highlights.
+- Use glassmorphism selectively.
+- Avoid excessive blur and transparency.
+- Maintain consistent card padding and spacing.
+## 7. Typography
+Font Family: Poppins, sans-serif.
+- Page Headings: Bold, 24–30px.
+- Section Headings: Semi-bold, 18–22px.
+- Card Headings: Semi-bold, 14–16px.
+- Body Text: Regular, 13–14px.
+- Labels: Medium, 11–12px.
+- Muted information: #8F8883.
+Maintain proper hierarchy and readability.
+## 8. Buttons
+Primary Button:
+- Orange-red gradient background.
+- White text.
+- 10px border radius.
+- Subtle orange shadow.
+- Smooth hover animation.
+Secondary Button:
+- Transparent or charcoal background.
+- Thin grey border.
+- White or muted text.
+Danger Button:
+- Deep red accent.
+All buttons should have consistent sizing and spacing.
+## 9. Tables & Data Views
+- Dark charcoal table backgrounds.
+- Subtle borders between rows.
+- Clear column headings.
+- Orange highlights for important values.
+- Proper spacing and alignment.
+- Smooth hover effects.
+- Responsive horizontal scrolling when required.
+## 10. Forms & Inputs
+- Dark charcoal input backgrounds.
+- Border: #2B2B32.
+- Text: #F6F2EF.
+- Placeholder: #8F8883.
+- Focus border: #F26B0F.
+- Orange focus glow.
+- Consistent 10px border radius.
+- Clear validation and error states.
+## 11. Badges & Status Indicators
+Use consistent status colours:
+- Pending: Orange.
+- Approved: Green.
+- Rejected: Red.
+- In Progress: Blue.
+- On Hold: Yellow.
+- Completed: Green.
+- Overdue: Crimson Red.
+Use subtle tinted backgrounds rather than overly bright solid colours.
+## 12. Shadows & Animations
+- Use subtle shadows.
+- Orange glow for important interactive elements.
+- Smooth transitions between 0.15s and 0.25s.
+- Slight card lift on hover.
+- Smooth dropdown and modal animations.
+- Avoid excessive animations.
+- Maintain good performance.
+## 13. Responsive Design
+- Fully responsive on desktop, tablet and mobile.
+- Collapsible sidebar.
+- Responsive card grids.
+- Proper mobile navigation.
+- Tables should support horizontal scrolling.
+- Forms should adapt to smaller screens.
+## 14. Important Development Rules
+1. Maintain the exact NEURO colour palette.
+2. Do not introduce unrelated colours or themes.
+3. Maintain consistent UI across all role-based panels.
+4. Reuse existing components wherever possible.
+5. Avoid unnecessary CSS duplication.
+6. Do not break existing functionality.
+7. Preserve existing API integrations and business logic.
+8. Use clean, reusable and maintainable CSS.
+9. Keep the interface minimal and professional.
+10. All new modules must visually match the existing NEURO application.
+## FINAL DESIGN DIRECTION
+NEURO should look like a premium enterprise-grade SaaS platform with a Dark Ember Glass aesthetic.
+The overall interface must feel luxurious, modern, consistent, minimal and professional.
+Use Deep Black as the foundation, Charcoal for surfaces, Vibrant Orange as the primary accent and Crimson Red for secondary highlights.
+Every new feature and module must follow this same design language.
