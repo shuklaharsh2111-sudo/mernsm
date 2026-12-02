@@ -24,13 +24,14 @@ export const RM_NAV = [
       { title: 'Meetings', path: '/rm/meetings', icon: CalendarCheck }
     ]
   },
-{
-  heading: 'Account', items: [
-    { title: 'Chat', path: '/rm/chat', icon: MessageCircle },
-    { title: 'Suggestions', path: '/rm/suggestions', icon: Lightbulb },
-    { title: 'Settings', path: '/rm/settings', icon: Settings }
-  ]
-},
+  {
+    heading: 'Account', items: [
+      { title: 'Announcements', path: '/rm/announcements', icon: Megaphone },
+      { title: 'Chat', path: '/rm/chat', icon: MessageCircle },
+      { title: 'Suggestions', path: '/rm/suggestions', icon: Lightbulb },
+      { title: 'Settings', path: '/rm/settings', icon: Settings }
+    ]
+  },
   {
     heading: 'Music', items: [
       { title: 'Playlist', path: '/rm/playlist', icon: Music }
@@ -47,7 +48,8 @@ export const ADMIN_NAV = [
     heading: 'Management', items: [
       { title: 'Users', path: '/admin/users', icon: Users },
       { title: 'Companies', path: '/admin/companies', icon: Building2 },
-      { title: 'Invoices', path: '/admin/invoices', icon: Receipt }
+      { title: 'Invoices', path: '/admin/invoices', icon: Receipt },
+      { title: 'Announcements', path: '/admin/announcements', icon: Megaphone }
     ]
   },
   {
@@ -60,13 +62,13 @@ export const ADMIN_NAV = [
       { title: 'Automations', path: '/admin/workflows', icon: Workflow }
     ]
   },
-{
-  heading: 'Account', items: [
-    { title: 'Chat', path: '/admin/chat', icon: MessageCircle },
-    { title: 'Suggestions', path: '/admin/suggestions', icon: Lightbulb },
-    { title: 'Settings', path: '/admin/settings', icon: Settings }
-  ]
-},
+  {
+    heading: 'Account', items: [
+      { title: 'Chat', path: '/admin/chat', icon: MessageCircle },
+      { title: 'Suggestions', path: '/admin/suggestions', icon: Lightbulb },
+      { title: 'Settings', path: '/admin/settings', icon: Settings }
+    ]
+  },
   {
     heading: 'Music', items: [
       { title: 'Playlist', path: '/admin/playlist', icon: Music }
@@ -131,13 +133,14 @@ export const SME_NAV = [
       { title: 'Monthly Reports', path: '/sme/monthly-reports', icon: FileBarChart }
     ]
   },
-{
-  heading: 'Account', items: [
-    { title: 'Chat', path: '/sme/chat', icon: MessageCircle },
-    { title: 'Suggestions', path: '/sme/suggestions', icon: Lightbulb },
-    { title: 'Settings', path: '/sme/settings', icon: Settings }
-  ]
-},
+  {
+    heading: 'Account', items: [
+      { title: 'Announcements', path: '/sme/announcements', icon: Megaphone },
+      { title: 'Chat', path: '/sme/chat', icon: MessageCircle },
+      { title: 'Suggestions', path: '/sme/suggestions', icon: Lightbulb },
+      { title: 'Settings', path: '/sme/settings', icon: Settings }
+    ]
+  },
   {
     heading: 'Music', items: [
       { title: 'Playlist', path: '/sme/playlist', icon: Music }
@@ -164,13 +167,14 @@ export const DES_NAV = [
       { title: 'Monthly Reports', path: '/des/monthly-reports', icon: FileBarChart }
     ]
   },
-{
-  heading: 'Account', items: [
-    { title: 'Chat', path: '/des/chat', icon: MessageCircle },
-    { title: 'Suggestions', path: '/des/suggestions', icon: Lightbulb },
-    { title: 'Settings', path: '/des/settings', icon: Settings }
-  ]
-},
+  {
+    heading: 'Account', items: [
+      { title: 'Announcements', path: '/des/announcements', icon: Megaphone },
+      { title: 'Chat', path: '/des/chat', icon: MessageCircle },
+      { title: 'Suggestions', path: '/des/suggestions', icon: Lightbulb },
+      { title: 'Settings', path: '/des/settings', icon: Settings }
+    ]
+  },
   {
     heading: 'Music',
     items: [
@@ -193,13 +197,14 @@ export const SMI_NAV = [
       { title: 'Influencers', path: '/smi/influencers', icon: Megaphone }
     ]
   },
-{
-  heading: 'Account', items: [
-    { title: 'Chat', path: '/smi/chat', icon: MessageCircle },
-    { title: 'Suggestions', path: '/smi/suggestions', icon: Lightbulb },
-    { title: 'Settings', path: '/smi/settings', icon: Settings }
-  ]
-},
+  {
+    heading: 'Account', items: [
+      { title: 'Announcements', path: '/smi/announcements', icon: Megaphone },
+      { title: 'Chat', path: '/smi/chat', icon: MessageCircle },
+      { title: 'Suggestions', path: '/smi/suggestions', icon: Lightbulb },
+      { title: 'Settings', path: '/smi/settings', icon: Settings }
+    ]
+  },
   {
     heading: 'Music',
     items: [
@@ -229,13 +234,14 @@ export const HR_NAV = [
       { title: 'Attendance', path: '/hr/attendance', icon: CalendarCheck }
     ]
   },
-{
-  heading: 'Account', items: [
-    { title: 'Chat', path: '/hr/chat', icon: MessageCircle },
-    { title: 'Suggestions', path: '/hr/suggestions', icon: Lightbulb },
-    { title: 'Settings', path: '/hr/settings', icon: Settings }
-  ]
-},
+  {
+    heading: 'Account', items: [
+      { title: 'Announcements', path: '/hr/announcements', icon: Megaphone },
+      { title: 'Chat', path: '/hr/chat', icon: MessageCircle },
+      { title: 'Suggestions', path: '/hr/suggestions', icon: Lightbulb },
+      { title: 'Settings', path: '/hr/settings', icon: Settings }
+    ]
+  },
   {
     heading: 'Music',
     items: [
@@ -251,12 +257,13 @@ export const CLIENT_NAV = [
       { title: 'Forms', path: '/client/forms', icon: FileText }
     ]
   },
-{
-  heading: 'Account', items: [
-    { title: 'Chat', path: '/client/chat', icon: MessageCircle },
-    { title: 'Settings', path: '/client/settings', icon: Settings }
-  ]
-},
+  {
+    heading: 'Account', items: [
+      { title: 'Announcements', path: '/rm/announcements', icon: Megaphone },
+      { title: 'Chat', path: '/client/chat', icon: MessageCircle },
+      { title: 'Settings', path: '/client/settings', icon: Settings }
+    ]
+  },
 ];
 export const navFor = (role, isSuper = false) => {
   switch (role) {

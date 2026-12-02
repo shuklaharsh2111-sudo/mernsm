@@ -54,6 +54,8 @@ import ClientCalendar from './client/ClientCalendar';
 import ClientForms from './client/ClientForms';
 import CompanyForms from './components/CompanyForms';
 import Chat from './chat/Chat';
+import AnnouncementManager from './admin/AnnouncementManager';
+import AnnouncementFeed from './components/AnnouncementFeed';
 const getDashboardPath = (role) => {
   if (role === 'admin') return '/admin';
   if (role === 'operation_manager') return '/om';
@@ -203,6 +205,7 @@ const AppRoutes = () => {
             <Route path="/superadmin/attendance-settings" element={<AttendanceSettings />} />
             <Route path="/superadmin/pending-creatives" element={<PendingCreatives />} />
             <Route path="/superadmin/banned" element={<BannedAccounts />} />
+            <Route path="/superadmin/announcements" element={<AnnouncementManager />} />
           </Route>
           <Route path="/admin/companies" element={<AdminCompanies />} />
           <Route path="/admin/meetings" element={<AdminMeetings />} />
@@ -216,6 +219,7 @@ const AppRoutes = () => {
           <Route path="/admin/playlist" element={<PlaylistPage workspace="ADMIN WORKSPACE" />} />
           <Route path="/admin/suggestions" element={<SuggestionsPage />} />
           <Route path="/admin/settings" element={<ProfileSettings workspace="ADMIN WORKSPACE" />} />
+          <Route path="/admin/announcements" element={<AnnouncementManager />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="operation_manager" />}>
@@ -232,6 +236,7 @@ const AppRoutes = () => {
           <Route path="/om/playlist" element={<PlaylistPage workspace="OPERATION MANAGER WORKSPACE" />} />
           <Route path="/om/suggestions" element={<SuggestionsPage />} />
           <Route path="/om/settings" element={<ProfileSettings workspace="OPERATION MANAGER WORKSPACE" />} />
+          <Route path="/om/announcements" element={<AnnouncementFeed />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="reporting_manager" />}>
@@ -245,6 +250,7 @@ const AppRoutes = () => {
           <Route path="/rm/playlist" element={<PlaylistPage workspace="REPORTING MANAGER WORKSPACE" />} />
           <Route path="/rm/suggestions" element={<SuggestionsPage />} />
           <Route path="/rm/settings" element={<ProfileSettings workspace="REPORTING MANAGER WORKSPACE" />} />
+          <Route path="/rm/announcements" element={<AnnouncementFeed />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="sme" />}>
@@ -262,6 +268,7 @@ const AppRoutes = () => {
           <Route path="/sme/monthly-reports" element={<SmeMonthlyReports />} />
           <Route path="/sme/influencers" element={<InfluencerPage role="sme" />} />
           <Route path="/sme/playlist" element={<PlaylistPage workspace="SME WORKSPACE" />} />
+          <Route path="/sme/announcements" element={<AnnouncementFeed />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="des" />}>
@@ -274,6 +281,7 @@ const AppRoutes = () => {
           <Route path="/des/playlist" element={<PlaylistPage workspace="DESIGNER WORKSPACE" />} />
           <Route path="/des/suggestions" element={<SuggestionsPage />} />
           <Route path="/des/settings" element={<ProfileSettings workspace="DESIGNER WORKSPACE" />} />
+          <Route path="/des/announcements" element={<AnnouncementFeed />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="smi" />}>
@@ -286,6 +294,7 @@ const AppRoutes = () => {
           <Route path="/smi/playlist" element={<PlaylistPage workspace="SMI WORKSPACE" />} />
           <Route path="/smi/suggestions" element={<SuggestionsPage />} />
           <Route path="/smi/settings" element={<ProfileSettings workspace="SMI WORKSPACE" />} />
+          <Route path="/smi/announcements" element={<AnnouncementFeed />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="hr" />}>
@@ -300,6 +309,7 @@ const AppRoutes = () => {
           <Route path="/hr/playlist" element={<PlaylistPage workspace="HR WORKSPACE" />} />
           <Route path="/hr/suggestions" element={<SuggestionsPage />} />
           <Route path="/hr/settings" element={<ProfileSettings workspace="HR WORKSPACE" />} />
+          <Route path="/hr/announcements" element={<AnnouncementFeed />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="clients" />}>

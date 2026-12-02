@@ -107,7 +107,7 @@ const sendAnnouncementNotifications = async (announcement, actor) => {
       const allRecipients = await roleRecipients(ANNOUNCEMENT_ROLES);
       const selectedIds = announcement.audienceUsers.map(String);
       recipients = allRecipients.filter(user =>
-        selectedIds.includes(String(user.userId || user._id || user.id))
+        selectedIds.includes(String(user.userId || user.id || user.id))
       );
     }
     if (!recipients.length) return;
@@ -209,7 +209,7 @@ router.get('/', protect(['admin']), async (req, res) => {
   try {
     const filter = req.user.isSuperAdmin
       ? {}
-      : { createdBy: req.user._id };
+      : { createdBy: req.user.id };
     const announcements = await Announcement.find(filter)
       .sort({ createdAt: -1 });
     res.json(announcements);
@@ -232,7 +232,7 @@ router.post('/', protect(['admin']), upload.array('attachments', 10), async (req
     const announcement = await Announcement.create({
       ...data,
       attachments,
-      createdBy: req.user._id,
+      createdBy: req.user.id,
       creatorName: req.user.name || req.user.fullname || req.user.email || 'Admin',
       creatorRole: req.user.role || 'admin'
     });
@@ -263,13 +263,13 @@ router.post('/:id/read', protect(ANNOUNCEMENT_ROLES), async (req, res) => {
     ) {
       return res.status(404).json({ message: 'Announcement not found' });
     }
-    const userId = String(req.user._id || req.user.id);
+    const userId = String(req.user.id || req.user.id);
     const alreadyRead = announcement.readBy.some(
       item => String(item.userId) === userId
     );
     if (!alreadyRead) {
       announcement.readBy.push({
-        userId: req.user._id || req.user.id,
+        userId: req.user.id || req.user.id,
         role: req.user.role,
         readAt: new Date()
       });
