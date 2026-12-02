@@ -230,6 +230,32 @@
 .sme-cal .cal-grid .cal-creative-open { box-sizing: border-box; width: 100%; }
 .sme-cal .cal-grid .cal-more { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+
+/* =====================================================================
+   Nothing touches or slips under the right edge / scrollbar
+===================================================================== */
+.app-content .dashboard-content.scrollable.cx.sme-cal {
+  box-sizing: border-box;
+  padding-right: 10px;
+  scrollbar-gutter: stable;
+}
+/* toolbar: brands on the left, health on the right, wraps when tight */
+.sme-cal .cx-toolbar { flex-wrap: wrap; row-gap: 6px; }
+.sme-cal .cx-health { flex-wrap: wrap; max-width: 100%; min-width: 0; margin-left: auto; justify-content: flex-end; }
+.sme-cal .cx-health-opts { flex-wrap: wrap; max-width: 100%; }
+
+/* board header: month navigation wraps instead of running off */
+.sme-cal .cx-board-head > * { min-width: 0; }
+.sme-cal .cx-controls { max-width: 100%; }
+.sme-cal .cal-nav { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; min-width: 0; }
+.sme-cal .cal-nav > * { flex: 0 0 auto; }
+.sme-cal .cal-month { min-width: 0; white-space: nowrap; text-align: center; }
+.sme-cal .cal-views { flex-wrap: wrap; max-width: 100%; }
+
+/* platform tabs: last tab always fully visible, tabs can scroll sideways */
+.sme-cal .cx-platforms { box-sizing: border-box; max-width: 100%; }
+.sme-cal .cx-plat { min-width: 84px; }
+
 /* ---------- narrow screens: normal scrolling page ---------- */
 @media (max-width: 900px) {
   .sme-cal .cx-toolbar,
