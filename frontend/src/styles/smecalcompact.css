@@ -1,0 +1,241 @@
+/* =====================================================================
+   SME CALENDAR · compact, fits one screen
+   Brands + platform tabs shrink to slim rows, the month grid takes the
+   remaining height. On short screens the page scrolls instead of
+   squashing the days. Imported last in SmeCalendar.jsx.
+===================================================================== */
+
+/* the shell stops scrolling, the page manages its own height */
+.app-content:has(.sme-cal) {
+  overflow: hidden;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.app-content .dashboard-content.scrollable.cx.sme-cal {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  gap: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+/* shared frames */
+.sme-cal .cx-toolbar,
+.sme-cal .cx-platforms,
+.sme-cal .cx-board {
+  border-radius: 13px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+}
+
+/* ---------- brands + health: one slim row ---------- */
+.sme-cal .cx-toolbar { flex: 0 0 auto; padding: 6px 12px; gap: 12px; flex-wrap: nowrap; }
+.sme-cal .cx-brands { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.sme-cal .cx-brands::-webkit-scrollbar { display: none; }
+.sme-cal .cx-brands .cal-brand { flex: 0 0 auto; padding: 3px 10px 3px 4px; border-radius: 999px; }
+.sme-cal .cx-brands .cal-brand-btn { padding: 0; }
+.sme-cal .cx-brands .company-item { flex-direction: row; width: auto; gap: 7px; }
+.sme-cal .cx-brands .company-circle { border-width: 2px; box-shadow: none; }
+.sme-cal .cx-brands .company-name { max-width: 110px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sme-cal .cx-health { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0; }
+.sme-cal .cx-health small { font-size: 10px; margin: 0; white-space: nowrap; }
+.sme-cal .cx-health-opts { gap: 4px; }
+.sme-cal .cx-health-opt { padding: 3px 9px; font-size: 10.5px; }
+
+.sme-cal .error-message,
+.sme-cal .success-message { flex: 0 0 auto; margin: 0; padding: 5px 10px; font-size: 12px; }
+
+/* ---------- platform tabs: one slim row ---------- */
+.sme-cal .cx-platforms { flex: 0 0 auto; padding: 5px 8px; gap: 6px; }
+.sme-cal .cx-plat {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: row;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+.sme-cal .cx-plat:hover { transform: none; }
+.sme-cal .cx-plat .cx-plat-icon { width: 24px; height: 24px; border-radius: 7px; }
+.sme-cal .cx-plat .cx-plat-icon svg { width: 14px; height: 14px; }
+.sme-cal .cx-plat-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sme-cal .cx-plat .cx-plat-count { min-width: 18px; padding: 1px 6px; font-size: 10.5px; }
+
+/* ---------- board ---------- */
+.sme-cal .cx-board {
+  flex: 1 0 auto;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sme-cal .cx-board-head { flex: 0 0 auto; padding: 7px 14px; gap: 8px 16px; border-top-width: 2px; flex-wrap: nowrap; }
+.sme-cal .cx-board-title { gap: 9px; }
+.sme-cal .cx-board-icon { width: 28px; height: 28px; border-radius: 8px; }
+.sme-cal .cx-board-icon svg { width: 14px; height: 14px; }
+.sme-cal .cx-board-title h2 { font-size: 14px; line-height: 1.2; }
+.sme-cal .cx-board-title p { margin: 0; font-size: 11px; line-height: 1.2; }
+.sme-cal .cx-stats { gap: 6px; flex-wrap: nowrap; }
+.sme-cal .cx-stat { padding: 3px 9px; font-size: 11px; white-space: nowrap; }
+.sme-cal .cx-stat b { font-size: 12px; }
+.sme-cal .cx-controls { gap: 6px; flex-wrap: nowrap; }
+.sme-cal .cal-views button { padding: 4px 9px; font-size: 11.5px; }
+.sme-cal .cal-nav { gap: 5px; }
+.sme-cal .cal-nav button { width: 26px; height: 26px; }
+.sme-cal .cal-nav .cx-today { padding: 3px 10px; font-size: 11.5px; }
+.sme-cal .cal-month { font-size: 13px; min-width: 110px; }
+
+.sme-cal .cx-board-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sme-cal .cx-board-body > p.muted { margin: 0; padding: 20px 8px; text-align: center; }
+
+/* ---------- month grid: days share the remaining height ---------- */
+.sme-cal .cal-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 5px;
+}
+.sme-cal .cal-grid .cal-dow { padding: 0 0 2px; font-size: 10px; letter-spacing: 1px; }
+.sme-cal .cal-grid .cal-cell {
+  min-height: 0;
+  padding: 4px 6px;
+  gap: 2px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.sme-cal .cal-cell-top { gap: 4px; }
+.sme-cal .cal-grid .cal-day { font-size: 11px; line-height: 1; }
+.sme-cal .cal-grid .cal-add { width: 18px; height: 18px; border-radius: 6px; }
+.sme-cal .cal-grid .cal-add svg { width: 11px; height: 11px; }
+
+/* creative chips become slim one-line pills */
+.sme-cal .cal-grid .cal-creative { padding: 0; border-radius: 6px; flex: 0 0 auto; }
+.sme-cal .cal-grid .cal-creative-open { gap: 5px; padding: 2px 4px; }
+.sme-cal .cal-grid .cal-creative-thumb { width: 16px; height: 16px; border-radius: 4px; flex: 0 0 auto; }
+.sme-cal .cal-grid .cal-creative-thumb svg { width: 10px; height: 10px; }
+.sme-cal .cal-grid .cal-creative-title { font-size: 10px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sme-cal .cal-grid .cal-creative-meta { display: none; }
+.sme-cal .cal-more { font-size: 9.5px; line-height: 1; }
+
+
+/* =====================================================================
+   Clear days: every day box is tall enough to show its creatives in
+   full, nothing is cut off or overlaps. The page scrolls to the bottom
+   of the month instead of squeezing the boxes.
+===================================================================== */
+.sme-cal .cx-board { flex: 0 0 auto; min-height: 0; overflow: visible; }
+.sme-cal .cx-board-body { flex: none; overflow: visible; padding: 10px 12px 12px; }
+.sme-cal .cal-grid {
+  flex: none;
+  grid-auto-rows: minmax(104px, auto);
+  gap: 7px;
+}
+.sme-cal .cal-grid .cal-dow { padding: 0 0 4px; font-size: 10.5px; }
+.sme-cal .cal-grid .cal-cell {
+  min-height: 104px;
+  padding: 6px 7px 7px;
+  gap: 4px;
+  overflow: visible;
+  border-radius: 10px;
+}
+.sme-cal .cal-grid .cal-day { font-size: 12.5px; font-weight: 700; }
+.sme-cal .cal-grid .cal-add { width: 20px; height: 20px; }
+
+/* each creative: thumbnail, full title, status; one below the other */
+.sme-cal .cal-grid .cal-creative {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  border-width: 1px;
+  border-left-width: 3px;
+  border-radius: 8px;
+}
+.sme-cal .cal-grid .cal-creative-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  min-width: 0;
+}
+.sme-cal .cal-grid .cal-creative-thumb { width: 24px; height: 24px; border-radius: 6px; }
+.sme-cal .cal-grid .cal-creative-thumb svg { width: 13px; height: 13px; }
+.sme-cal .cal-grid .cal-creative-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.sme-cal .cal-grid .cal-creative-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sme-cal .cal-grid .cal-creative-meta { display: block; line-height: 1; }
+.sme-cal .cal-grid .cal-creative-meta * { font-size: 9.5px; }
+.sme-cal .cal-more { font-size: 10.5px; font-weight: 700; padding: 1px 2px; color: var(--orange-light, #f5a35c); }
+
+/* today stands out clearly */
+.sme-cal .cal-grid .cal-cell.today { box-shadow: 0 0 0 1px var(--orange, #ea5f0f) inset; }
+
+
+/* =====================================================================
+   Never wider than the screen: everything shrinks or wraps instead of
+   pushing out past the right edge.
+===================================================================== */
+.app-content .dashboard-content.scrollable.cx.sme-cal { min-width: 0; overflow-x: hidden; }
+.sme-cal > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sme-cal .cx-toolbar,
+.sme-cal .cx-platforms,
+.sme-cal .cx-board { width: 100%; }
+.sme-cal .cx-board { overflow: hidden; }
+
+/* header row may wrap to two lines on narrower windows */
+.sme-cal .cx-board-head { flex-wrap: wrap; row-gap: 6px; }
+.sme-cal .cx-board-title { flex: 1 1 200px; min-width: 0; }
+.sme-cal .cx-board-title h2,
+.sme-cal .cx-board-title p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sme-cal .cx-stats,
+.sme-cal .cx-controls { flex-wrap: wrap; min-width: 0; }
+.sme-cal .cx-controls { margin-left: auto; justify-content: flex-end; }
+
+/* the month grid always fits the width: 7 equal columns that can shrink */
+.sme-cal .cx-board-body { min-width: 0; width: 100%; box-sizing: border-box; }
+.sme-cal .cal-grid {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.sme-cal .cal-grid > * { min-width: 0; }
+.sme-cal .cal-grid .cal-cell { min-width: 0; overflow: hidden; }
+.sme-cal .cal-grid .cal-creative,
+.sme-cal .cal-grid .cal-creative-open,
+.sme-cal .cal-grid .cal-creative-text { min-width: 0; max-width: 100%; }
+.sme-cal .cal-grid .cal-creative-open { box-sizing: border-box; width: 100%; }
+.sme-cal .cal-grid .cal-more { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- narrow screens: normal scrolling page ---------- */
+@media (max-width: 900px) {
+  .sme-cal .cx-toolbar,
+  .sme-cal .cx-board-head { flex-wrap: wrap; }
+  .sme-cal .cx-platforms { overflow-x: auto; }
+  .sme-cal .cx-plat { flex: 0 0 auto; min-width: 96px; }
+  .sme-cal .cx-board { min-height: 0; }
+  .sme-cal .cal-grid { grid-auto-rows: minmax(64px, auto); }
+}
