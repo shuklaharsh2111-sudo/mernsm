@@ -234,7 +234,7 @@ export const HR_NAV = [
     { title: 'Suggestions', path: '/hr/suggestions', icon: Lightbulb },
     { title: 'Settings', path: '/hr/settings', icon: Settings }
   ]
-},,
+},
   {
     heading: 'Music',
     items: [
