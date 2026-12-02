@@ -21,7 +21,7 @@ const AdCard = ({ title, sub, children }) => (
   </div>
 );
 
-const AdminDashboardCharts = () => {
+const AdminDashboardCharts = ({ extra = null }) => {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
 
@@ -43,7 +43,7 @@ const AdminDashboardCharts = () => {
 
   return (
     <div className="ad-analytics">
-      <div className="ad-grid">
+      <div className={`ad-grid${extra ? ' four' : ''}`}>
         <AdCard title="Creatives by month" sub="Last 6 months, by planned date">
           {creativeTotal === 0 ? <Empty /> : (
             <>
@@ -65,6 +65,8 @@ const AdminDashboardCharts = () => {
         <AdCard title="Creatives per SME" sub="Top 5 by volume">
           {smeRows.length === 0 ? <Empty /> : <Rows rows={smeRows} parts={creativeParts} />}
         </AdCard>
+
+        {extra}
       </div>
     </div>
   );

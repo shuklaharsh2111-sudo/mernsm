@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ThumbsUp, ThumbsDown, Undo2, CalendarCheck } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import MomDetails from '../components/MomDetails';
 import RecordingPanel from '../components/RecordingPanel';
 import { errMsg, fmtDay, fmtDateTime, fmtClock } from '../sopUtils';
@@ -24,6 +25,7 @@ const REASON = {
 
 // Used by the admin (all SMEs) and by the reporting manager (only their team). `base` is the API prefix.
 const AdminMeetings = ({ base = '/admin', label = 'ADMINISTRATION', scopeText = 'your SMEs' }) => {
+  const confirm = useConfirm();
   const [moms, setMoms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -58,6 +60,7 @@ const AdminMeetings = ({ base = '/admin', label = 'ADMINISTRATION', scopeText = 
   };
 
   const review = async (m, action) => {
+    if (action === 'send-back' && !(await confirm({ title: 'Send back to SME?', message: 'Are you sure you want to send this MOM back to the SME for changes?', confirmText: 'Yes, send back' }))) return;
     setBusyId(m.id);
     setError('');
     setSuccess('');

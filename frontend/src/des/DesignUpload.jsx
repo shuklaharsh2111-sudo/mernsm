@@ -6,6 +6,7 @@ import {
   BadgeCheck, X, LoaderCircle, AlertCircle, Layers, CalendarClock, Hourglass, Info, ChevronDown, MessageSquare
 } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { fmtDateTime, fmtDay } from '../sopUtils';
 import { workflowOf } from './desWorkflow';
 import '../styles/desupload.css';
@@ -71,6 +72,7 @@ function FilePreview({ file }) {
 // Everything about one creative's design delivery: where it stands, the delivered file, the SME's feedback,
 // earlier versions, and the uploader. One file per creative; uploading again sends a new version.
 export default function DesignUpload({ creative, onChange }) {
+  const confirm = useConfirm();
   const output = creative.designOutput || null;
   const flow = workflowOf(creative);
   const locked = flow.key === 'approved';
@@ -127,6 +129,7 @@ export default function DesignUpload({ creative, onChange }) {
 
   const upload = async () => {
     if (!file || busy) return;
+    if (!(await confirm({ title: 'Send to SME for review?', message: 'Are you sure you want to send this design to the SME for review?', confirmText: 'Yes, send' }))) return;
     const fd = new FormData();
     fd.append('file', file, file.name);
     setBusy(true);

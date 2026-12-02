@@ -77,7 +77,7 @@ export const ADMIN_NAV = [
 export const SUPER_NAV = [
   {
     heading: 'Super Admin', items: [
-      { title: 'Overall Dashboard', path: '/superadmin', icon: ShieldCheck },
+      { title: 'Dashboard', path: '/superadmin', icon: ShieldCheck },
       { title: 'Create Admin', path: '/superadmin/create-admin', icon: UserPlus },
       { title: 'Manage Admins', path: '/superadmin/manage-admins', icon: Crown },
       { title: 'Manage Department', path: '/superadmin/departments', icon: Layers },
@@ -90,13 +90,14 @@ export const SUPER_NAV = [
     ]
   },
   // same pages as a normal admin, but the super admin sees them under their management names
+  // (the admin Dashboard entry is left out: the super admin has just the one dashboard above)
   ...ADMIN_NAV.map((g) => ({
     ...g,
-    items: g.items.map((i) => (
+    items: g.items.filter((i) => i.path !== '/admin').map((i) => (
       i.path === '/admin/users' ? { ...i, title: 'Manage Employee' }
         : i.path === '/admin/companies' ? { ...i, title: 'Manage Company' } : i
     ))
-  }))
+  })).filter((g) => g.items.length)
 ];
 // Operation Manager: the admin menu under /om, minus the user/company setup pages.
 const withBase = (groups, from, to) => groups.map((g) => ({
@@ -234,7 +235,7 @@ export const HR_NAV = [
     { title: 'Suggestions', path: '/hr/suggestions', icon: Lightbulb },
     { title: 'Settings', path: '/hr/settings', icon: Settings }
   ]
-},,
+},
   {
     heading: 'Music',
     items: [

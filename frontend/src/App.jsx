@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
+import { ConfirmProvider } from './ConfirmContext';
 import Login from './Login';
 import BannedScreen from './BannedScreen';
 import Sidebar from './Sidebar';
@@ -63,6 +64,11 @@ const getDashboardPath = (role) => {
   if (role === 'hr') return '/hr';
   if (role === 'clients') return '/client';
   return '/login';
+};
+// A super admin has one dashboard (/superadmin); the normal admin dashboard is for everyone else.
+const AdminHome = () => {
+  const { user } = useAuth();
+  return user?.isSuperAdmin ? <Navigate to="/superadmin" replace /> : <AdminDashboard />;
 };
 const ProtectedRoute = ({ role }) => {
   const { user, loading } = useAuth();
@@ -184,7 +190,7 @@ const AppRoutes = () => {
       <Route path="/login" element={user ? <Navigate to={dashboardPath} replace /> : <Login />} />
       <Route element={<ProtectedRoute role="admin" />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin" element={<AdminHome />} />
           <Route path="/admin/users" element={<AdminUsers />} />
           <Route element={<SuperRoute />}>
             <Route path="/superadmin" element={<SuperOverview />} />
@@ -314,7 +320,9 @@ const App = () => (
   <BrowserRouter>
     <AuthProvider>
       <ThemeProvider>
-        <AppRoutes />
+        <ConfirmProvider>
+          <AppRoutes />
+        </ConfirmProvider>
       </ThemeProvider>
     </AuthProvider>
   </BrowserRouter>

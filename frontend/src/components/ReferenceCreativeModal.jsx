@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Upload, Plus, Eye, EyeOff } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import PlatformPreviewSwitcher from './PlatformPreviewSwitcher';
 import TagInput from './TagInput';
 import DueDateBadge from './DueDateBadge';
@@ -18,6 +19,7 @@ const LINK_RE = /^https?:\/\/\S+\.\S+$/i;
 // With `editing` (a creative the admin sent back for a redo) the form opens filled in with that same creative;
 // saving updates it and sends it to the admin again.
 export default function ReferenceCreativeModal({ company, date, platforms, defaultPlatform = '', editing = null, onSaved, onClose }) {
+  const confirm = useConfirm();
   const pillar = editing?.contentPillar;
   const [title, setTitle] = useState(pillar?.title || '');
   const [caption, setCaption] = useState(pillar?.caption || '');
@@ -114,6 +116,7 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
       return;
     }
     if (!valid) return;
+    if (!(await confirm({ title: editing ? 'Resubmit creative?' : 'Send for approval?', message: editing ? 'Are you sure you want to save and resubmit this creative?' : 'Are you sure you want to send this creative for approval?', confirmText: editing ? 'Yes, resubmit' : 'Yes, send' }))) return;
     setBusy(true);
     setError('');
     try {
