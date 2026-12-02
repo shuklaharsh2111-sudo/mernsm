@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Send, Check, Loader2, CheckCheck, Building2, User, Mail, CalendarCheck, Printer } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg } from '../sopUtils';
 import '../style.css';
 import '../styles/calendar.css';
@@ -53,8 +54,10 @@ export function SendFormModal({ company, onClose, onSent }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [link, setLink] = useState('');
+  const confirm = useConfirm();
 
   const send = async () => {
+    if (!(await confirm({ title: 'Send onboarding form?', message: `Are you sure you want to send the onboarding form to ${company.name}?`, confirmText: 'Yes, send form' }))) return;
     setError('');
     setBusy(true);
     try {

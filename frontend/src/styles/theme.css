@@ -404,3 +404,6 @@ html[data-mode='light']:has(.app-shell) .app-content { scrollbar-color: #c9c9d0 
 .top-quote-text { max-width: 100%; font-size: 13px; font-style: italic; font-weight: 500; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-quote-by { font-size: 10.5px; letter-spacing: .6px; color: var(--orange-light); }
 @media (max-width: 1200px) { .top-quote { display: none; } }
+
+/* ---------- Send confirmation (shares the logout dialog look) ---------- */
+.confirm-layer { z-index: 10050; }

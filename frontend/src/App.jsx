@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
+import { ConfirmProvider } from './ConfirmContext';
 import Login from './Login';
 import BannedScreen from './BannedScreen';
 import Sidebar from './Sidebar';
@@ -314,7 +315,9 @@ const App = () => (
   <BrowserRouter>
     <AuthProvider>
       <ThemeProvider>
-        <AppRoutes />
+        <ConfirmProvider>
+          <AppRoutes />
+        </ConfirmProvider>
       </ThemeProvider>
     </AuthProvider>
   </BrowserRouter>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Send, Cloud } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg } from '../sopUtils';
 import '../style.css';
 import '../styles/forms.css';
@@ -41,6 +42,7 @@ function Ring({ value }) {
 // Company panel: the onboarding questions, filled in right on the dashboard.
 // Answers are kept as a draft in this browser until the form is submitted.
 export default function OnboardingFill({ formId, onBack, onDone }) {
+  const confirm = useConfirm();
   const [form, setForm] = useState(null);
   const [answers, setAnswers] = useState({});
   const [error, setError] = useState('');
@@ -123,6 +125,7 @@ export default function OnboardingFill({ formId, onBack, onDone }) {
       setTimeout(() => document.getElementById(`fq-${missing[0].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
       return;
     }
+    if (!(await confirm({ title: 'Submit your answers?', message: 'Are you sure you want to submit this form? Please check your answers first.', confirmText: 'Yes, submit' }))) return;
     setBusy(true);
     setError('');
     try {
