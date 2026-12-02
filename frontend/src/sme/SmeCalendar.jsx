@@ -14,6 +14,7 @@ import '../style.css';
 import '../styles/smedashboard.css';
 import '../styles/calendar.css';
 import '../styles/calendar-layout.css';
+import '../styles/smecalcompact.css';
 
 
 const MAX_CHIPS = 2; // creatives shown inside one day box; the rest collapse into "+N more"
@@ -143,7 +144,7 @@ const SmeCalendar = () => {
   const stat = (status) => monthCreatives.filter((c) => c.status === status).length;
 
   return (
-    <div className="dashboard-content scrollable cx">
+    <div className="dashboard-content scrollable cx sme-cal">
       {/* 1 · Brand selector (colored by health) + the selected brand's health, top-right */}
       <header className="cx-toolbar">
         <div className="cx-brands company-row cal-company-row" role="group" aria-label="Brands">
@@ -159,7 +160,7 @@ const SmeCalendar = () => {
                   aria-pressed={isActive}
                   title={`Show ${c.name}'s calendar`}
                 >
-                  <CompanyBadge company={c} size={64} showName />
+                  <CompanyBadge company={c} size={32} showName />
                 </button>
               </div>
             );
