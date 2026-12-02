@@ -1,0 +1,860 @@
+/* =====================================================================
+   SME DASHBOARD · compact, single-screen layout
+   Everything fits in one viewport. The page itself never scrolls;
+   each panel scrolls on its own if it has more rows than fit.
+   Imported last in SmeDashboard.jsx so it wins over the older rules.
+===================================================================== */
+
+/* the shell stops scrolling while this page is open */
+.app-content:has(.sme-compact) {
+  overflow: hidden;
+  padding: 12px 18px 14px;
+  display: flex;
+  flex-direction: column;
+}
+.app-content .dashboard-content.scrollable.sme-compact {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* ---------- top strip: companies ---------- */
+.sme-compact .sc-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.sme-compact .sc-top-title {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--ink-3, #8f8883);
+}
+.sme-compact .company-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 14px;
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sme-compact .company-row::-webkit-scrollbar { display: none; }
+.sme-compact .company-item {
+  flex-direction: row;
+  width: auto;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.sme-compact .company-circle {
+  border-width: 2px;
+  box-shadow: 0 2px 8px rgba(24, 18, 16, .35);
+}
+.sme-compact .company-name {
+  max-width: 110px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sme-compact .sc-error { margin: 0; padding: 4px 10px; font-size: 12px; }
+
+/* the old section titles are not needed any more */
+.sme-compact .dash-section-title { display: none; }
+
+/* ---------- main grid ---------- */
+.sme-compact .sc-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.sme-compact .sc-grid > * { min-width: 0; min-height: 0; }
+.sme-compact .sc-tasks  { grid-column: 1; grid-row: 2; }
+.sme-compact .sc-health { grid-column: 2 / span 2; grid-row: 2; }
+
+/* every panel: same frame, scrolls inside */
+.sme-compact .sc-grid > .glass-panel,
+.sme-compact .sc-cell > .smi-sop-wrap > .glass-panel,
+.sme-compact .sme-task-card,
+.sme-compact .ch-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.sme-compact .sc-cell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* shared small headings */
+.sme-compact .sop-head,
+.sme-compact .meeting-panel .meeting-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+}
+.sme-compact .sop-head h2,
+.sme-compact .meeting-panel .meeting-header h2 { margin: 0; font-size: 14.5px; line-height: 1.2; }
+.sme-compact .sop-sub { margin: 2px 0 0; font-size: 11px; }
+.sme-compact .sop-progress { display: flex; align-items: center; gap: 8px; }
+.sme-compact .sop-progress strong { font-size: 13px; }
+.sme-compact .sop-progress .kpi-bar { width: 64px; margin: 0; }
+.sme-compact .add-meeting-btn { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.sme-compact .meeting-panel .meeting-count { padding: 1px 8px; font-size: 11px; }
+
+/* scrolling lists inside the panels */
+.sme-compact .sop-list,
+.sme-compact .meeting-panel .meeting-list,
+.sme-compact .smi-sop-wrap .sop-list,
+.sme-compact .sme-task-card-list,
+.sme-compact .ch-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+.sme-compact .glass-panel > p.muted { margin: 0; padding: 14px 8px; font-size: 12.5px; text-align: center; }
+
+/* ---------- My SOPs ---------- */
+.sme-compact .sop-tabs { flex: 0 0 auto; gap: 6px; margin: 0 0 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.sme-compact .sop-tabs::-webkit-scrollbar { display: none; }
+.sme-compact .sop-tabs button { padding: 4px 10px; font-size: 11.5px; white-space: nowrap; }
+.sme-compact .sop-group { margin-bottom: 8px; }
+.sme-compact .sop-group-head { margin-bottom: 4px; font-size: 11.5px; }
+.sme-compact .sme-sop { padding: 8px 10px; margin-bottom: 6px; border-radius: 10px; }
+.sme-compact .sop-item-top { gap: 6px; font-size: 11px; }
+.sme-compact .sop-item-text { margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; }
+.sme-compact .sop-row-actions { margin-top: 4px; gap: 6px; }
+.sme-compact .sop-assign-btn { padding: 2px 9px; font-size: 11px; }
+.sme-compact .smi-sop-item { padding: 8px 10px; }
+.sme-compact .smi-sop-item .btn-ghost { padding: 3px 10px; font-size: 11.5px; }
+
+/* ---------- Meetings ---------- */
+.sme-compact .meeting-panel .meeting-list { gap: 6px; }
+.sme-compact .meeting-panel .meeting-item {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "date body actions";
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+}
+.sme-compact .meeting-panel .mt-date { width: 40px; padding: 5px 0 4px; border-radius: 9px; }
+.sme-compact .meeting-panel .mt-date b { font-size: 16px; }
+.sme-compact .meeting-panel .mt-date span { font-size: 9px; }
+.sme-compact .meeting-panel .mt-body { gap: 2px; }
+.sme-compact .meeting-panel .meeting-title { font-size: 13px; -webkit-line-clamp: 1; }
+.sme-compact .meeting-panel .mt-meta { gap: 4px 8px; margin-top: 0; }
+.sme-compact .meeting-panel .mt-time { font-size: 11px; }
+.sme-compact .meeting-panel .avatar { width: 20px; height: 20px; font-size: 8px; margin-left: -5px; }
+.sme-compact .meeting-panel .mt-actions { flex-direction: column; gap: 4px; }
+.sme-compact .meeting-panel .mt-actions .join-now-btn,
+.sme-compact .meeting-panel .mt-actions .send-mom-btn { padding: 4px 10px; font-size: 11.5px; border-radius: 8px; }
+/* a narrow panel keeps the buttons on the right instead of adding a row */
+@container (max-width: 520px) {
+  .sme-compact .meeting-panel .meeting-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "date body actions";
+    row-gap: 0;
+  }
+  .sme-compact .meeting-panel .mt-actions { flex-direction: column; flex-wrap: nowrap; }
+  .sme-compact .meeting-panel .mt-actions > * { flex: 0 0 auto; }
+}
+
+/* ---------- SMI SOPs ---------- */
+.sme-compact .smi-sop-wrap { margin: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.sme-compact .smi-sop-wrap > .glass-panel { flex: 1 1 auto; }
+.sme-compact .sop-head-actions { gap: 8px; }
+
+/* ---------- Task Manager ---------- */
+.sme-compact .sme-task-manager {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sme-compact .sme-task-header { margin: 0 0 6px; flex: 0 0 auto; }
+.sme-compact .sme-task-heading { gap: 8px; }
+.sme-compact .sme-task-heading-icon { width: 26px; height: 26px; border-radius: 8px; }
+.sme-compact .sme-task-heading-icon svg { width: 15px; height: 15px; }
+.sme-compact .sme-task-heading h2 { font-size: 14.5px; }
+.sme-compact .sme-task-heading p { display: none; }
+.sme-compact .sme-task-manager .sme-task-tabs { flex: 0 0 auto; margin: 0 0 6px; gap: 4px; padding: 0; }
+.sme-compact .sme-task-manager .sme-task-tab { padding: 4px 8px; font-size: 11px; gap: 5px; }
+.sme-compact .sme-task-manager .sme-task-tab svg { width: 13px; height: 13px; }
+.sme-compact .sme-task-grid { flex: 1 1 auto; min-height: 0; display: flex; }
+.sme-compact .sme-task-grid > .sme-task-card { flex: 1 1 auto; width: 100%; border-radius: 14px; }
+.sme-compact .sme-task-card-top { flex: 0 0 auto; gap: 8px; margin: 0; }
+.sme-compact .sme-task-icon { width: 26px; height: 26px; border-radius: 8px; }
+.sme-compact .sme-task-icon svg { width: 14px; height: 14px; }
+.sme-compact .sme-task-titles { min-width: 0; }
+.sme-compact .sme-task-titles h4 { margin: 0; font-size: 12.5px; }
+.sme-compact .sme-task-titles p { display: none; }
+.sme-compact .sme-task-count { font-size: 12px; }
+.sme-compact .sme-add-task-btn { width: 26px; height: 26px; border-radius: 8px; }
+.sme-compact .sme-task-card-list { gap: 6px; margin-top: 8px; }
+.sme-compact .tm-task-item { padding: 8px 10px; border-radius: 10px; }
+.sme-compact .tm-task-item-heading h4 { font-size: 12.5px; }
+.sme-compact .tm-brief,
+.sme-compact .tm-objective { display: none; }
+.sme-compact .tm-empty { padding: 10px 6px; font-size: 12px; }
+
+/* ---------- Company Health ---------- */
+.sme-compact .ch-section {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sme-compact .ch-header { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.sme-compact .ch-heading-icon { width: 26px; height: 26px; border-radius: 8px; }
+.sme-compact .ch-heading-icon svg { width: 15px; height: 15px; }
+.sme-compact .ch-header h2 { margin: 0; font-size: 14.5px; }
+.sme-compact .ch-header p { display: none; }
+.sme-compact .ch-summary { flex: 0 0 auto; gap: 8px; margin: 0 0 6px; }
+.sme-compact .ch-summary-card { gap: 8px; padding: 6px 10px; border-radius: 10px; box-shadow: none; }
+.sme-compact .ch-summary-icon { width: 24px; height: 24px; border-radius: 7px; }
+.sme-compact .ch-summary-icon svg { width: 13px; height: 13px; }
+.sme-compact .ch-summary-card strong { font-size: 15px; line-height: 1.1; }
+.sme-compact .ch-summary-card p { margin: 0; font-size: 10.5px; }
+.sme-compact .ch-panel { flex: 1 1 auto; }
+.sme-compact .ch-toolbar { flex: 0 0 auto; margin: 0 0 6px; gap: 8px; }
+.sme-compact .ch-search { padding: 4px 10px; }
+.sme-compact .ch-search input { font-size: 12px; }
+.sme-compact .ch-export-btn { padding: 4px 10px; font-size: 11.5px; }
+.sme-compact .ch-table { min-width: 0; }
+.sme-compact .ch-table th { position: sticky; top: 0; z-index: 1; padding: 0 8px 6px; font-size: 9.5px; background: #15100e; }
+.sme-compact .ch-table td { padding: 6px 8px; font-size: 12px; }
+.sme-compact .ch-company small { display: none; }
+.sme-compact .ch-avatar { width: 24px; height: 24px; font-size: 11px; }
+.sme-compact .ch-company strong { font-size: 12px; }
+
+/* =====================================================================
+   BIG BOXES: larger text and spacing, every section in its own box
+===================================================================== */
+.app-content:has(.sme-compact) { padding: 14px 20px 16px; }
+.app-content .dashboard-content.scrollable.sme-compact { gap: 14px; }
+.sme-compact .sc-grid { gap: 14px; }
+
+/* the box frame (companies, SOPs, meetings, SMI SOPs, tasks, health) */
+.sme-compact .sc-top,
+.sme-compact .sc-grid > .glass-panel,
+.sme-compact .sc-cell > .smi-sop-wrap > .glass-panel,
+.sme-compact .sc-tasks,
+.sme-compact .sc-health {
+  position: relative;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-top: 3px solid var(--orange);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #17120f, #100c0a);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+.sme-compact .sc-top { padding: 10px 18px; gap: 18px; }
+.sme-compact .sc-tasks,
+.sme-compact .sc-health { display: flex; flex-direction: column; }
+
+/* inner cards lose their own frame, the box is the frame */
+.sme-compact .sc-cell > .smi-sop-wrap > .glass-panel { height: 100%; }
+.sme-compact .sme-task-card,
+.sme-compact .ch-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sme-compact .sme-task-card { border-top: 0 !important; }
+
+/* box headings with a divider line */
+.sme-compact .sop-head,
+.sme-compact .meeting-panel .meeting-header,
+.sme-compact .sme-task-header,
+.sme-compact .ch-header {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+.sme-compact .sop-head h2,
+.sme-compact .meeting-panel .meeting-header h2,
+.sme-compact .sme-task-heading h2,
+.sme-compact .ch-header h2 { font-size: 17px; font-weight: 700; }
+.sme-compact .sop-sub { font-size: 12px; }
+.sme-compact .sop-progress strong { font-size: 15px; }
+.sme-compact .sop-progress .kpi-bar { width: 80px; }
+.sme-compact .add-meeting-btn { padding: 7px 14px; font-size: 13px; border-radius: 9px; }
+.sme-compact .meeting-panel .meeting-count { font-size: 12px; padding: 2px 9px; }
+.sme-compact .sme-task-heading-icon,
+.sme-compact .ch-heading-icon { width: 34px; height: 34px; border-radius: 10px; }
+.sme-compact .sme-task-heading-icon svg,
+.sme-compact .ch-heading-icon svg { width: 18px; height: 18px; }
+.sme-compact .sme-task-heading p,
+.sme-compact .ch-header p { display: block; margin: 2px 0 0; font-size: 11.5px; }
+.sme-compact .sme-task-heading,
+.sme-compact .ch-header { gap: 10px; }
+
+/* companies */
+.sme-compact .sc-top-title { font-size: 12px; }
+.sme-compact .company-row { gap: 22px; }
+.sme-compact .company-item { gap: 10px; }
+.sme-compact .company-name { font-size: 13.5px; font-weight: 600; max-width: 150px; }
+
+/* SOP rows */
+.sme-compact .sop-tabs { gap: 8px; margin: 0 0 10px; }
+.sme-compact .sop-tabs button { padding: 6px 13px; font-size: 12.5px; }
+.sme-compact .sop-group-head { font-size: 12.5px; margin-bottom: 6px; }
+.sme-compact .sme-sop { padding: 11px 13px; margin-bottom: 8px; border-radius: 12px; }
+.sme-compact .sop-item-top { font-size: 12px; gap: 8px; }
+.sme-compact .sop-item-text { font-size: 14px; line-height: 1.4; margin-top: 6px; }
+.sme-compact .sop-assign-btn { font-size: 12px; padding: 3px 11px; }
+.sme-compact .smi-sop-item { padding: 11px 13px; }
+.sme-compact .smi-sop-item .btn-ghost { padding: 4px 12px; font-size: 12.5px; }
+
+/* meetings */
+.sme-compact .meeting-panel .meeting-list { gap: 10px; }
+.sme-compact .meeting-panel .meeting-item { padding: 12px 14px; gap: 14px; border-radius: 13px; }
+.sme-compact .meeting-panel .mt-date { width: 50px; padding: 7px 0 6px; }
+.sme-compact .meeting-panel .mt-date b { font-size: 20px; }
+.sme-compact .meeting-panel .mt-date span { font-size: 10px; }
+.sme-compact .meeting-panel .mt-body { gap: 4px; }
+.sme-compact .meeting-panel .meeting-company { font-size: 12px; }
+.sme-compact .meeting-panel .meeting-title { font-size: 15px; }
+.sme-compact .meeting-panel .mt-time { font-size: 12px; }
+.sme-compact .meeting-panel .avatar { width: 24px; height: 24px; font-size: 9px; }
+.sme-compact .meeting-panel .mt-actions { gap: 6px; }
+.sme-compact .meeting-panel .mt-actions .join-now-btn,
+.sme-compact .meeting-panel .mt-actions .send-mom-btn { padding: 7px 13px; font-size: 12.5px; }
+
+/* tasks */
+.sme-compact .sme-task-manager .sme-task-tabs { gap: 6px; margin: 0 0 10px; }
+.sme-compact .sme-task-manager .sme-task-tab { padding: 6px 12px; font-size: 12.5px; }
+.sme-compact .sme-task-manager .sme-task-tab svg { width: 15px; height: 15px; }
+.sme-compact .sme-task-icon,
+.sme-compact .sme-add-task-btn { width: 32px; height: 32px; }
+.sme-compact .sme-task-titles h4 { font-size: 14px; }
+.sme-compact .sme-task-titles p { display: block; font-size: 11.5px; margin: 1px 0 0; }
+.sme-compact .sme-task-count { font-size: 14px; }
+.sme-compact .sme-task-card-list { gap: 10px; margin-top: 10px; }
+.sme-compact .tm-task-item { padding: 11px 13px; border-radius: 12px; }
+.sme-compact .tm-task-item-heading h4 { font-size: 14px; }
+.sme-compact .tm-brief { display: block; }
+
+/* company health */
+.sme-compact .ch-section { height: 100%; }
+.sme-compact .ch-summary { gap: 10px; margin: 0 0 10px; }
+.sme-compact .ch-summary-card { padding: 9px 13px; gap: 10px; border-radius: 12px; }
+.sme-compact .ch-summary-icon { width: 30px; height: 30px; }
+.sme-compact .ch-summary-icon svg { width: 16px; height: 16px; }
+.sme-compact .ch-summary-card strong { font-size: 19px; }
+.sme-compact .ch-summary-card p { font-size: 11.5px; }
+.sme-compact .ch-toolbar { margin: 0 0 10px; }
+.sme-compact .ch-search input { font-size: 13px; }
+.sme-compact .ch-export-btn { padding: 6px 13px; font-size: 12.5px; }
+.sme-compact .ch-table th { font-size: 10.5px; padding: 0 10px 8px; background: #130e0c; }
+.sme-compact .ch-table td { padding: 10px; font-size: 13.5px; }
+.sme-compact .ch-avatar { width: 30px; height: 30px; font-size: 13px; }
+.sme-compact .ch-company strong { font-size: 13.5px; }
+
+/* =====================================================================
+   SOP boxes kept small: narrower columns, tighter rows
+===================================================================== */
+.sme-compact .sc-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr) minmax(0, .8fr); }
+.sme-compact .sop-panel,
+.sme-compact .sc-smi .glass-panel { padding: 12px 14px; }
+.sme-compact .sop-head { margin-bottom: 8px; padding-bottom: 8px; }
+.sme-compact .sop-panel .sop-head h2,
+.sme-compact .sc-smi .sop-head h2 { font-size: 15px; }
+.sme-compact .sop-panel .sop-sub,
+.sme-compact .sc-smi .sop-sub { font-size: 11px; }
+.sme-compact .sop-panel .sop-progress .kpi-bar { width: 56px; }
+.sme-compact .sop-panel .sop-tabs { gap: 5px; margin-bottom: 8px; }
+.sme-compact .sop-panel .sop-tabs button { padding: 3px 9px; font-size: 11px; }
+.sme-compact .sop-panel .sme-sop,
+.sme-compact .sc-smi .smi-sop-item { padding: 7px 9px; margin-bottom: 6px; border-radius: 10px; }
+.sme-compact .sop-panel .sop-item-top,
+.sme-compact .sc-smi .sop-item-top { font-size: 10.5px; gap: 5px; }
+.sme-compact .sop-panel .sop-item-text,
+.sme-compact .sc-smi .sop-item-text { font-size: 12px; line-height: 1.3; margin-top: 3px; }
+.sme-compact .sop-panel .sop-assign-btn { font-size: 10.5px; padding: 2px 8px; }
+.sme-compact .sc-smi .add-meeting-btn { padding: 5px 10px; font-size: 11.5px; }
+.sme-compact .sc-smi .smi-sop-item .btn-ghost { padding: 2px 9px; font-size: 11px; }
+
+/* =====================================================================
+   SOPs as small squares: tiles in a grid instead of long rows
+===================================================================== */
+.sme-compact .sop-panel .sop-list,
+.sme-compact .sc-smi .sop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  grid-auto-rows: min-content;
+  gap: 8px;
+  align-content: start;
+}
+/* company name becomes a full-width label above its tiles */
+.sme-compact .sop-panel .sop-group { display: contents; margin: 0; }
+.sme-compact .sop-panel .sop-group-head {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 0;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+/* the square tile */
+.sme-compact .sop-panel .sme-sop,
+.sme-compact .sc-smi .smi-sop-item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 12px;
+  cursor: default;
+}
+.sme-compact .sop-panel label.sme-sop { cursor: pointer; }
+.sme-compact .sop-panel .sme-sop > input[type="checkbox"] {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  width: 15px;
+  height: 15px;
+}
+.sme-compact .sop-panel .sme-sop-body,
+.sme-compact .sc-smi .sme-sop-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.sme-compact .sop-panel .sop-item-top,
+.sme-compact .sc-smi .sop-item-top {
+  flex-wrap: wrap;
+  gap: 3px;
+  padding-right: 20px;
+  font-size: 9.5px;
+}
+.sme-compact .sop-panel .sop-item-top .muted { display: none; }
+.sme-compact .sc-smi .sop-item-top > .muted,
+.sme-compact .sc-smi .sop-item-top > b { display: none; }
+.sme-compact .sc-smi .sop-item-top .smi-name { font-size: 10.5px; }
+.sme-compact .sop-panel .sop-item-text,
+.sme-compact .sc-smi .sop-item-text {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sme-compact .sc-smi .sme-sop-body > .muted { display: none; }
+.sme-compact .sop-panel .sop-row-actions,
+.sme-compact .sc-smi .sop-row-actions { margin-top: auto; gap: 4px; flex-wrap: wrap; }
+.sme-compact .sop-panel .sop-assign-btn { padding: 1px 7px; font-size: 10px; }
+.sme-compact .sop-panel .sop-assigned-to { font-size: 9.5px; padding: 1px 6px; }
+.sme-compact .sc-smi .sop-row-actions .muted { display: none; }
+.sme-compact .sc-smi .smi-sop-item .btn-ghost { padding: 1px 8px; font-size: 10px; }
+
+/* =====================================================================
+   COMPACT EVERYWHERE: same tight style as the SOP tiles, one page
+===================================================================== */
+.app-content:has(.sme-compact) { padding: 10px 14px 12px; }
+.app-content .dashboard-content.scrollable.sme-compact { gap: 10px; }
+.sme-compact .sc-grid { gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1.1fr) minmax(0, .9fr); }
+
+/* frames */
+.sme-compact .sc-top,
+.sme-compact .sc-grid > .glass-panel,
+.sme-compact .sc-cell > .smi-sop-wrap > .glass-panel,
+.sme-compact .sc-tasks,
+.sme-compact .sc-health {
+  padding: 10px 12px;
+  border-top-width: 2px;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+}
+.sme-compact .sc-top { padding: 6px 12px; gap: 12px; }
+
+/* headings */
+.sme-compact .sop-head,
+.sme-compact .meeting-panel .meeting-header,
+.sme-compact .sme-task-header,
+.sme-compact .ch-header { margin: 0 0 8px; padding-bottom: 7px; }
+.sme-compact .sop-head h2,
+.sme-compact .meeting-panel .meeting-header h2,
+.sme-compact .sme-task-heading h2,
+.sme-compact .ch-header h2 { font-size: 14px; }
+.sme-compact .sme-task-heading p,
+.sme-compact .ch-header p { display: none; }
+.sme-compact .sme-task-heading-icon,
+.sme-compact .ch-heading-icon { width: 24px; height: 24px; border-radius: 7px; }
+.sme-compact .sme-task-heading-icon svg,
+.sme-compact .ch-heading-icon svg { width: 14px; height: 14px; }
+.sme-compact .add-meeting-btn,
+.sme-compact .sc-smi .add-meeting-btn { padding: 4px 10px; font-size: 11.5px; border-radius: 8px; }
+
+/* companies: slim strip */
+.sme-compact .sc-top-title { font-size: 10.5px; }
+.sme-compact .company-row { gap: 14px; }
+.sme-compact .company-item { gap: 7px; }
+.sme-compact .company-name { font-size: 12px; max-width: 120px; }
+
+/* meetings as small cards in a grid */
+.sme-compact .meeting-panel .meeting-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 8px;
+}
+.sme-compact .meeting-panel .meeting-item,
+.sme-compact .meeting-panel .meeting-item.clickable {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "date body" "actions actions";
+  align-items: start;
+  gap: 6px 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+}
+.sme-compact .meeting-panel .mt-date { width: 36px; padding: 4px 0 3px; border-radius: 8px; }
+.sme-compact .meeting-panel .mt-date b { font-size: 14px; }
+.sme-compact .meeting-panel .mt-date span { font-size: 8.5px; }
+.sme-compact .meeting-panel .mt-body { gap: 2px; }
+.sme-compact .meeting-panel .meeting-company { font-size: 10.5px; }
+.sme-compact .meeting-panel .meeting-title { font-size: 12.5px; -webkit-line-clamp: 1; }
+.sme-compact .meeting-panel .mt-meta { gap: 3px 7px; }
+.sme-compact .meeting-panel .mt-time { font-size: 10.5px; }
+.sme-compact .meeting-panel .mt-state { font-size: 8.5px; padding: 1px 6px; }
+.sme-compact .meeting-panel .avatar { width: 18px; height: 18px; font-size: 7.5px; margin-left: -5px; }
+.sme-compact .meeting-panel .mt-actions { flex-direction: row; flex-wrap: wrap; gap: 5px; }
+.sme-compact .meeting-panel .mt-actions > * { flex: 1 1 auto; }
+.sme-compact .meeting-panel .mt-actions .join-now-btn,
+.sme-compact .meeting-panel .mt-actions .send-mom-btn { padding: 3px 9px; font-size: 11px; border-radius: 7px; }
+
+/* task manager: small tiles */
+.sme-compact .sme-task-manager .sme-task-tabs { gap: 4px; margin: 0 0 6px; }
+.sme-compact .sme-task-manager .sme-task-tab { padding: 3px 8px; font-size: 11px; }
+.sme-compact .sme-task-manager .sme-task-tab svg { width: 12px; height: 12px; }
+.sme-compact .sme-task-icon,
+.sme-compact .sme-add-task-btn { width: 24px; height: 24px; border-radius: 7px; }
+.sme-compact .sme-task-titles h4 { font-size: 12.5px; }
+.sme-compact .sme-task-titles p { display: none; }
+.sme-compact .sme-task-count { font-size: 12px; }
+.sme-compact .sme-task-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 7px;
+  margin-top: 6px;
+}
+.sme-compact .tm-task-item { padding: 7px 9px; border-radius: 10px; }
+.sme-compact .tm-task-item-heading h4 { font-size: 12px; }
+.sme-compact .tm-brief,
+.sme-compact .tm-objective { display: none; }
+.sme-compact .tm-task-meta span,
+.sme-compact .tm-company,
+.sme-compact .tm-due-date { font-size: 10.5px; }
+.sme-compact .tm-empty { grid-column: 1 / -1; padding: 8px 4px; font-size: 11.5px; }
+
+/* company health: one small strip + tight table */
+.sme-compact .ch-summary { gap: 6px; margin: 0 0 6px; }
+.sme-compact .ch-summary-card { padding: 5px 9px; gap: 7px; border-radius: 9px; }
+.sme-compact .ch-summary-icon { width: 22px; height: 22px; border-radius: 6px; }
+.sme-compact .ch-summary-icon svg { width: 12px; height: 12px; }
+.sme-compact .ch-summary-card strong { font-size: 14px; }
+.sme-compact .ch-summary-card p { font-size: 10px; }
+.sme-compact .ch-toolbar { margin: 0 0 6px; gap: 6px; }
+.sme-compact .ch-search { padding: 3px 9px; }
+.sme-compact .ch-search input { font-size: 11.5px; }
+.sme-compact .ch-export-btn { padding: 3px 9px; font-size: 11px; }
+.sme-compact .ch-table th { font-size: 9px; padding: 0 6px 5px; }
+.sme-compact .ch-table td { padding: 5px 6px; font-size: 11.5px; }
+.sme-compact .ch-avatar { width: 22px; height: 22px; font-size: 10px; }
+.sme-compact .ch-company strong { font-size: 11.5px; }
+.sme-compact .ch-health { padding: 1px 8px; font-size: 10px; }
+
+/* =====================================================================
+   Use the full width: boxes side by side, SOP tiles flow across
+===================================================================== */
+.app-content .dashboard-content.scrollable.sme-compact { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.sme-compact .sc-grid { flex: 1 0 auto; min-height: 460px; }
+/* company name moves onto each tile, so tiles are not split into rows per company */
+.sme-compact .sop-panel .sop-group-head { display: none; }
+.sme-compact .sop-co-tag {
+  flex: 1 0 100%;
+  max-width: 100%;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--orange-light, #f5a35c);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sme-compact .sop-panel .sme-sop { aspect-ratio: 1 / 1; }
+
+/* =====================================================================
+   Every box has a fixed size and scrolls inside, so nothing pushes the
+   layout around however much content a box has.
+===================================================================== */
+.sme-compact .sc-grid { min-height: 340px; }
+.sme-compact .sc-grid > * { min-width: 0; min-height: 0; overflow: hidden; }
+
+/* the box itself never grows; heading rows stay fixed */
+.sme-compact .sc-grid > .glass-panel,
+.sme-compact .sc-cell,
+.sme-compact .sc-cell .smi-sop-wrap,
+.sme-compact .sc-cell .smi-sop-wrap > .glass-panel {
+  min-height: 0;
+  overflow: hidden;
+}
+.sme-compact .sc-cell .smi-sop-wrap { flex: 1 1 0; display: flex; flex-direction: column; }
+.sme-compact .sc-cell .smi-sop-wrap > .glass-panel { flex: 1 1 0; }
+.sme-compact .sop-head,
+.sme-compact .sop-tabs,
+.sme-compact .meeting-panel .meeting-header,
+.sme-compact .sme-task-header,
+.sme-compact .sme-task-tabs,
+.sme-compact .sme-task-card-top,
+.sme-compact .ch-header,
+.sme-compact .ch-summary,
+.sme-compact .ch-toolbar { flex: 0 0 auto; }
+
+/* the scrolling area of each box */
+.sme-compact .sop-panel .sop-list,
+.sme-compact .sc-smi .sop-list,
+.sme-compact .meeting-panel .meeting-list,
+.sme-compact .sme-task-card-list {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.sme-compact .glass-panel > p.muted { flex: 0 0 auto; }
+
+/* task manager chain: every level can shrink, only the list scrolls */
+.sme-compact .sc-tasks > .sme-task-manager,
+.sme-compact .sc-health > .ch-section {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.sme-compact .sme-task-manager .sme-task-grid,
+.sme-compact .sme-task-manager .sme-task-grid.single {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.sme-compact .sme-task-manager .sme-task-card {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+
+/* company health: only the table body scrolls, both ways if needed */
+.sme-compact .ch-section > .ch-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+}
+.sme-compact .ch-table-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sme-compact .ch-table { min-width: 520px; }
+
+/* slim scrollbars so they don't eat the boxes */
+.sme-compact .sop-list,
+.sme-compact .meeting-list,
+.sme-compact .sme-task-card-list,
+.sme-compact .ch-table-wrap { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.sme-compact .sop-list::-webkit-scrollbar,
+.sme-compact .meeting-list::-webkit-scrollbar,
+.sme-compact .sme-task-card-list::-webkit-scrollbar,
+.sme-compact .ch-table-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+.sme-compact .sop-list::-webkit-scrollbar-thumb,
+.sme-compact .meeting-list::-webkit-scrollbar-thumb,
+.sme-compact .sme-task-card-list::-webkit-scrollbar-thumb,
+.sme-compact .ch-table-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 6px; }
+
+/* =====================================================================
+   One page when it fits; if the screen is short, the page scrolls and
+   every box keeps a usable minimum height (inner scrolling stays).
+===================================================================== */
+.sme-compact .sc-grid {
+  grid-template-rows: minmax(300px, 1.1fr) minmax(280px, .9fr);
+  min-height: 600px;
+}
+
+/* =====================================================================
+   A little bigger boxes; the page scrolls down to reach the bottom row
+===================================================================== */
+.app-content .dashboard-content.scrollable.sme-compact { overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.sme-compact .sc-grid {
+  flex: 1 0 auto;
+  grid-template-rows: minmax(400px, 1.1fr) minmax(360px, .9fr);
+  min-height: 780px;
+}
+.sme-compact .sc-top { padding: 8px 14px; }
+.sme-compact .company-name { font-size: 12.5px; }
+
+/* headings */
+.sme-compact .sop-head h2,
+.sme-compact .meeting-panel .meeting-header h2,
+.sme-compact .sme-task-heading h2,
+.sme-compact .ch-header h2 { font-size: 15.5px; }
+.sme-compact .sop-sub { font-size: 11.5px; }
+
+/* SOP tiles */
+.sme-compact .sop-panel .sop-list,
+.sme-compact .sc-smi .sop-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.sme-compact .sop-panel .sme-sop,
+.sme-compact .sc-smi .smi-sop-item { padding: 10px; }
+.sme-compact .sop-panel .sop-item-text,
+.sme-compact .sc-smi .sop-item-text { font-size: 12.5px; -webkit-line-clamp: 5; }
+.sme-compact .sop-panel .sop-item-top,
+.sme-compact .sc-smi .sop-item-top { font-size: 10.5px; }
+.sme-compact .sop-co-tag { font-size: 10px; }
+.sme-compact .sop-panel .sop-tabs button { padding: 4px 11px; font-size: 11.5px; }
+
+/* meetings */
+.sme-compact .meeting-panel .meeting-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.sme-compact .meeting-panel .meeting-item,
+.sme-compact .meeting-panel .meeting-item.clickable { padding: 10px 12px; }
+.sme-compact .meeting-panel .mt-date { width: 42px; }
+.sme-compact .meeting-panel .mt-date b { font-size: 16px; }
+.sme-compact .meeting-panel .meeting-title { font-size: 13.5px; }
+.sme-compact .meeting-panel .meeting-company { font-size: 11px; }
+.sme-compact .meeting-panel .mt-time { font-size: 11.5px; }
+.sme-compact .meeting-panel .avatar { width: 22px; height: 22px; font-size: 8.5px; }
+.sme-compact .meeting-panel .mt-actions .join-now-btn,
+.sme-compact .meeting-panel .mt-actions .send-mom-btn { padding: 5px 11px; font-size: 11.5px; }
+
+/* tasks */
+.sme-compact .sme-task-card-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 9px; }
+.sme-compact .tm-task-item { padding: 9px 11px; }
+.sme-compact .tm-task-item-heading h4 { font-size: 13px; }
+.sme-compact .sme-task-manager .sme-task-tab { padding: 4px 10px; font-size: 11.5px; }
+
+/* company health */
+.sme-compact .ch-summary-card { padding: 7px 11px; }
+.sme-compact .ch-summary-card strong { font-size: 16px; }
+.sme-compact .ch-summary-card p { font-size: 10.5px; }
+.sme-compact .ch-table th { font-size: 9.5px; padding: 0 8px 6px; }
+.sme-compact .ch-table td { padding: 7px 8px; font-size: 12.5px; }
+.sme-compact .ch-company strong { font-size: 12.5px; }
+.sme-compact .ch-avatar { width: 26px; height: 26px; font-size: 11px; }
+
+/* =====================================================================
+   Task Manager: the whole box body scrolls (reliable on every browser).
+   The title row stays pinned at the top while the tabs and tasks scroll.
+===================================================================== */
+.sme-compact .sc-tasks > .sme-task-manager {
+  display: block;
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .25) transparent;
+}
+.sme-compact .sc-tasks > .sme-task-manager::-webkit-scrollbar { width: 6px; }
+.sme-compact .sc-tasks > .sme-task-manager::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .25); border-radius: 6px; }
+.sme-compact .sc-tasks > .sme-task-manager > .sme-task-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #130e0c;
+}
+.sme-compact .sc-tasks .sme-task-manager .sme-task-grid,
+.sme-compact .sc-tasks .sme-task-manager .sme-task-grid.single {
+  display: block;
+  flex: none;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+.sme-compact .sc-tasks .sme-task-manager .sme-task-card {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+.sme-compact .sc-tasks .sme-task-manager .sme-task-card-top { margin-bottom: 8px; }
+.sme-compact .sc-tasks .sme-task-manager .sme-task-card-list {
+  display: grid;
+  flex: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+/* ---------- smaller screens: fall back to a normal scrolling page ---------- */
+@media (max-width: 900px) {
+  .app-content:has(.sme-compact) { overflow-y: auto; display: block; }
+  .app-content .dashboard-content.scrollable.sme-compact { height: auto; overflow: visible; }
+  .sme-compact .sc-grid { display: flex; flex-direction: column; }
+  .sme-compact .sc-cell,
+  .sme-compact .sc-grid > .glass-panel { height: 420px; flex: 0 0 420px; }
+  .sme-compact .sc-top { flex-wrap: wrap; }
+}

@@ -19,6 +19,7 @@ import {
 import "../style.css";
 import "../styles/smedashboard.css";
 import "../styles/dashboard-glass.css";
+import "../styles/smecompact.css";
 import {
   Clock3,
   Video,
@@ -221,34 +222,26 @@ const SmeDashboard = () => {
     };
   };
   return (
-    <div className="dashboard-content scrollable dash-glass">
-      {/* MY COMPANIES */}
-      <div className="dash-section-title">My companies</div>
-      <div className="company-row" aria-label="Your companies">
-        {slots.map((c, i) =>
-          c ? (
-            <CompanyBadge
-              key={c.id}
-              company={c}
-              size={72}
-              showName
-            />
-          ) : (
-            <EmptyBadge
-              key={`empty-${i}`}
-              size={72}
-              showName
-            />
-          )
+    <div className="dashboard-content scrollable dash-glass sme-compact">
+      {/* MY COMPANIES: one slim strip */}
+      <div className="sc-top">
+        <div className="sc-top-title">My companies</div>
+        <div className="company-row" aria-label="Your companies">
+          {slots.map((c, i) =>
+            c ? (
+              <CompanyBadge key={c.id} company={c} size={32} showName />
+            ) : (
+              <EmptyBadge key={`empty-${i}`} size={32} showName />
+            )
+          )}
+        </div>
+        {error && (
+          <p className="error-message sc-error" role="alert">
+            {error}
+          </p>
         )}
       </div>
-      {error && (
-        <p className="error-message" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="dash-section-title">Today's work</div>
-      <div className="sop-meeting-row">
+      <div className="sc-grid">
         {/* SOP PANEL */}
         <div className="glass-panel sop-panel">
           <div className="sop-head">
@@ -305,6 +298,7 @@ const SmeDashboard = () => {
                         />
                         <div className="sme-sop-body">
                           <div className="sop-item-top">
+                            <span className="sop-co-tag">{a.company.name}</span>
                             <span className={`sop-pill ${a.type}`}>{typeLabel(a.type)}</span>
                             <span className="muted">
                               {a.active ? `Done ${PERIOD_WORD[a.type]}?` : `Starts ${fmtDay(a.date)}`}
@@ -459,6 +453,23 @@ const SmeDashboard = () => {
         )}
       </div>
 
+        {/* SMI SOPs */}
+        <div className="sc-cell sc-smi">
+          <SmiSopsPanel
+            list={smiSops}
+            onNew={() => setSmiModal({})}
+            onEdit={(a) => setSmiModal({ edit: a })}
+            onDelete={onSmiSopDelete}
+          />
+        </div>
+        {/* TASK MANAGER */}
+        <div className="sc-cell sc-tasks">
+          <TaskManager />
+        </div>
+        {/* COMPANY HEALTH */}
+        <div className="sc-cell sc-health">
+          <CompanyHealth />
+        </div>
       </div>
 
       {showMeetingModal && (
@@ -469,13 +480,6 @@ const SmeDashboard = () => {
 
       {momMeeting && <SendMomModal meeting={momMeeting} onSaved={onMomSaved} onClose={() => setMomMeeting(null)} />}
 
-      <SmiSopsPanel
-        list={smiSops}
-        onNew={() => setSmiModal({})}
-        onEdit={(a) => setSmiModal({ edit: a })}
-        onDelete={onSmiSopDelete}
-      />
-
       {smiModal && (
         <AssignSopToSmiModal
           companies={companies}
@@ -485,9 +489,6 @@ const SmeDashboard = () => {
           onClose={() => setSmiModal(null)}
         />
       )}
-
-      <TaskManager />
-      <CompanyHealth />
     </div>
   );
 };
