@@ -12,6 +12,7 @@ import '../style.css';
 import '../styles/mom.css';
 import '../styles/calendar.css';
 import '../styles/smecreatives.css';
+import '../styles/smecreativescompact.css';
 const TABS = [
   { value: 'pending', label: 'Pending' },
   { value: 'approved', label: 'Approved' },
@@ -143,7 +144,8 @@ const SmePendingCreatives = () => {
     }
   };
   return (
-    <div className="dashboard-content scrollable sc-page">
+    <div className="dashboard-content scrollable sc-page sc-compact">
+      <div className="sc-bar">
       <div className="page-header">
         <div>
           <span className="page-label">SME WORKSPACE</span>
@@ -178,6 +180,7 @@ const SmePendingCreatives = () => {
           <Search size={15} />
           <input type="search" placeholder="Search brand or title" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
+      </div>
       </div>
 
       {error && <p className="error-message" role="alert">{error}</p>}
