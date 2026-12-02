@@ -1,0 +1,182 @@
+/* =====================================================================
+   SME CREATIVES · compact layout
+   One slim top bar (title, tabs, search), then creative cards in a
+   grid. Only the card area scrolls, so the page itself fits the screen.
+   Imported last in SmePendingCreatives.jsx.
+===================================================================== */
+
+.app-content:has(.sc-compact) {
+  overflow: hidden;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.app-content .dashboard-content.scrollable.sc-page.sc-compact {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.sc-compact > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+/* ---------- top bar ---------- */
+.sc-compact .sc-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-top: 2px solid var(--orange);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #17120f, #100c0a);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+}
+.sc-compact .page-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+.sc-compact .page-header .page-label,
+.sc-compact .page-header p { display: none; }
+.sc-compact .page-header h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+.sc-compact .sc-attention { padding: 4px 11px; font-size: 11.5px; gap: 6px; }
+.sc-compact .sc-attention-dot { width: 7px; height: 7px; }
+
+.sc-compact .sc-toolbar {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.sc-compact .sc-tabs { padding: 3px; gap: 3px; border-radius: 10px; max-width: 100%; scrollbar-width: none; }
+.sc-compact .sc-tabs::-webkit-scrollbar { display: none; }
+.sc-compact .sc-tabs button { padding: 5px 10px; font-size: 12px; gap: 6px; border-radius: 8px; }
+.sc-compact .sc-tabs button b { min-width: 18px; padding: 0 6px; font-size: 10.5px; }
+.sc-compact .sc-search { width: 210px; padding: 0 10px; border-radius: 10px; }
+.sc-compact .sc-search input { padding: 6px 0; font-size: 12px; }
+
+.sc-compact > .error-message { flex: 0 0 auto; margin: 0; padding: 5px 10px; font-size: 12px; }
+.sc-compact > p.muted { flex: 0 0 auto; margin: 0; padding: 12px 6px; font-size: 12.5px; }
+
+/* ---------- card area: the only part that scrolls ---------- */
+.sc-compact .sc-list {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 10px;
+  padding-right: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .25) transparent;
+}
+.sc-compact .sc-list::-webkit-scrollbar { width: 6px; }
+.sc-compact .sc-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .25); border-radius: 6px; }
+
+.sc-compact .sc-empty { flex: 1 1 auto; justify-content: center; padding: 20px; }
+
+/* ---------- one creative card ---------- */
+.sc-compact .sc-card {
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-areas: "thumb main" "actions actions";
+  gap: 8px 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border-left-width: 3px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.sc-compact .sc-thumb { grid-area: thumb; width: 76px; height: 76px; border-radius: 10px; }
+.sc-compact .sc-thumb-hover { font-size: 11px; }
+.sc-compact .sc-main { grid-area: main; min-width: 0; }
+.sc-compact .sc-actions { grid-area: actions; }
+
+.sc-compact .sc-top { gap: 6px; flex-wrap: nowrap; justify-content: space-between; }
+.sc-compact .sc-brand { font-size: 10.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-compact .sc-status { padding: 1px 8px; font-size: 10px; flex: 0 0 auto; }
+.sc-compact .sc-title {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sc-compact .sc-meta { margin: 3px 0 0; gap: 3px 10px; font-size: 11px; }
+.sc-compact .sc-platforms { gap: 6px; }
+
+/* progress steps: small dots in a line */
+.sc-compact .sc-steps { margin: 8px 0 0; }
+.sc-compact .sc-steps li { gap: 5px; font-size: 10.5px; }
+.sc-compact .sc-steps li:not(:last-child)::after { margin: 0 6px; height: 2px; }
+.sc-compact .sc-dot { width: 17px; height: 17px; font-size: 9.5px; }
+.sc-compact .sc-steps li.now .sc-dot { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .2); }
+
+/* the "what to do" sentence: short, max two lines */
+.sc-compact .sc-next { gap: 6px; margin: 8px 0 0; padding: 5px 9px; font-size: 11.5px; line-height: 1.35; border-radius: 9px; }
+.sc-compact .sc-next svg { width: 13px; height: 13px; margin-top: 1px; }
+.sc-compact .sc-next span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sc-compact .sc-designer { margin: 6px 0 0; font-size: 11px; }
+.sc-compact .sc-output { margin-top: 6px; padding: 3px 9px 3px 3px; gap: 8px; border-radius: 9px; }
+.sc-compact .sc-output img,
+.sc-compact .sc-output > svg { width: 28px; height: 28px; border-radius: 6px; }
+.sc-compact .sc-output > svg { padding: 5px; }
+.sc-compact .sc-output strong { font-size: 11.5px; }
+.sc-compact .sc-output em { max-width: 170px; font-size: 10.5px; }
+
+/* buttons: one tidy row under the card */
+.sc-compact .sc-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+}
+.sc-compact .sc-actions .btn-primary,
+.sc-compact .sc-actions .btn-ghost {
+  width: auto;
+  flex: 0 1 auto;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  gap: 5px;
+  border-radius: 8px;
+}
+.sc-compact .sc-actions svg { width: 13px; height: 13px; }
+
+/* ---------- narrow screens: normal scrolling page ---------- */
+@media (max-width: 900px) {
+  .app-content:has(.sc-compact) { overflow-y: auto; display: block; }
+  .app-content .dashboard-content.scrollable.sc-page.sc-compact { height: auto; overflow: visible; }
+  .sc-compact .sc-list { overflow: visible; grid-template-columns: 1fr; }
+  .sc-compact .sc-search { width: 100%; }
+  .sc-compact .sc-step-label { display: none; }
+  .sc-compact .sc-steps li.now .sc-step-label { display: inline; }
+}
