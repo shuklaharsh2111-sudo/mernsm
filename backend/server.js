@@ -31,6 +31,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import chatRoutes from './chat/chatRoutes.js';
 import { initChatSocket } from './chat/chatSocket.js';
+import announcementRoutes from './announcements/announcementRoutes.js';
 // ON HOLD (device tracking): import deviceRoutes, { publicRouter as devicePublicRoutes } from './attendance/deviceRoutes.js';
 dotenv.config();
 const app = express();
@@ -67,6 +68,7 @@ app.use('/api/music', musicRoutes);
 app.use('/api/account', accountRoutes);
 app.use('/api/rm', rmRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/announcements', announcementRoutes);
 app.use('/api/suggestions', suggestionRoutes);
 app.use('/api/client', clientRoutes);
 app.use('/api/forms', formRoutes);
@@ -89,10 +91,12 @@ app.get(/.*/, (req, res, next) => {
 });
 app.use((err, req, res, next) => {
     if (err?.name === 'MulterError') {
-        const message = err.code === 'LIMIT_FILE_SIZE' ? 'Image size must be less than 10MB' : err.message;
+        const message = err.code === 'LIMIT_FILE_SIZE'
+            ? 'Each attachment must be 10MB or smaller'
+            : err.message;
         return res.status(400).json({ message });
     }
-    if (err?.message === 'Only JPG, PNG and WEBP images are allowed') {
+    if (err?.message?.startsWith('Only images, PDF')) {
         return res.status(400).json({ message: err.message });
     }
     console.error(err);
