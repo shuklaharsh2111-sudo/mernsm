@@ -83,3 +83,13 @@
   .des-fit .dfit-badges-area { flex: 1 1 0; }
   .des-fit .dfit-empty { flex: 1; }
 }
+
+/* the overdue / delivered chip has inline nowrap styling: let it wrap inside the badge instead of spilling out */
+.dfit-badge-due { display: block; min-width: 0; max-width: 100%; }
+.dfit-badge-due:empty { display: none; }
+.dfit-badge-due span, .dfit-detail-badges span[title] { white-space: normal !important; max-width: 100%; line-height: 1.35; overflow-wrap: anywhere; }
+.dfit-badge-due > span { display: block !important; }
+.dfit-badge-due > span > span { display: inline-block !important; border-radius: 10px !important; }
+.dfit-badge-top .des-status { flex: 0 0 auto; white-space: nowrap; }
+.dfit-badge-foot { justify-content: space-between; }
+.dfit-detail-badges { max-width: 320px; }

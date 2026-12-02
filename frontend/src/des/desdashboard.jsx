@@ -159,9 +159,9 @@ function CreativeBadge({ creative, onOpen }) {
       {platforms.length > 0 && <span className="dfit-badge-plat">{platforms.map((p) => <i key={p}>{p}</i>)}</span>}
       <span className="dfit-badge-foot">
         <small><CalendarDays size={12} /> {formatDate(creative.date)}</small>
-        <DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly />
         <ChevronRight size={15} className="dfit-badge-go" aria-hidden="true" />
       </span>
+      <span className="dfit-badge-due"><DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly /></span>
     </button>
   );
 }
