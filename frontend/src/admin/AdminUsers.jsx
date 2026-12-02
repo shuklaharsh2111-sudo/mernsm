@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus, Building2, ClipboardList, Trash2, Mail, Phone, UserCheck, CalendarDays, ImagePlus, Eye, EyeOff, X, Users, Ban, ShieldCheck, KeyRound, Crown, LogIn } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { useAuth } from '../AuthContext';
 import { errMsg } from '../sopUtils';
 import AssignCompaniesModal from '../components/AssignCompaniesModal';
@@ -27,6 +28,7 @@ const COPY = {
   admins: { label: 'SUPER ADMIN', title: 'Manage Admins', text: 'Make or remove super admins, change passwords or delete admin accounts.', button: '', formTitle: '', submit: '' },
 };
 const AdminUsers = ({ mode = 'all' }) => {
+  const confirm = useConfirm();
   const { user: me, startImpersonation } = useAuth();
   const navigate = useNavigate();
   const [impersonatingId, setImpersonatingId] = useState(null);
@@ -143,7 +145,7 @@ const AdminUsers = ({ mode = 'all' }) => {
       setError('You cannot delete your own account.');
       return;
     }
-    if (!window.confirm(`Delete ${u.name}? Their assigned SOPs will be deleted too.`)) return;
+    if (!(await confirm({ icon: Trash2, title: `Delete ${u.name}?`, message: 'Their assigned SOPs will be deleted too. This cannot be undone.', confirmText: 'Yes, delete' }))) return;
     setError('');
     setCreated('');
     try {
@@ -156,7 +158,7 @@ const AdminUsers = ({ mode = 'all' }) => {
   };
   const toggleSuper = async (u) => {
     const make = !u.isSuperAdmin;
-    if (!window.confirm(make ? `Make ${u.name} a super admin? They will be able to manage all admin accounts.` : `Remove super admin from ${u.name}? They will stay a normal admin.`)) return;
+    if (!(await confirm({ icon: Crown, title: make ? `Make ${u.name} a super admin?` : `Remove super admin from ${u.name}?`, message: make ? 'They will be able to manage all admin accounts.' : 'They will stay a normal admin.', confirmText: make ? 'Yes, make super admin' : 'Yes, remove' }))) return;
     setError('');
     setCreated('');
     try {
@@ -186,7 +188,7 @@ const AdminUsers = ({ mode = 'all' }) => {
     }
   };
   const unbanUser = async (u) => {
-    if (!window.confirm(`Unban ${u.name}? They will be able to sign in again.`)) return;
+    if (!(await confirm({ icon: ShieldCheck, title: `Unban ${u.name}?`, message: 'They will be able to sign in again.', confirmText: 'Yes, unban' }))) return;
     setError('');
     setCreated('');
     try {
