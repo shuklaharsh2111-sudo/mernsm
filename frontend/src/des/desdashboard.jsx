@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Palette, Search, RefreshCw, CalendarDays, Building2, UserRound, ExternalLink, Clock3, CheckCircle2,
-  AlertCircle, LoaderCircle, Hourglass, FileText, ChevronDown, Copy, Check, ArrowRight
+  AlertCircle, LoaderCircle, Hourglass, FileText, Copy, Check, ArrowRight, ArrowLeft, ChevronRight, ChevronDown
 } from 'lucide-react';
 import api from '../api';
 import { workflowOf, byPriority, countByWorkflow } from './desWorkflow';
@@ -12,6 +12,7 @@ import '../style.css';
 import '../styles/dashboard-glass.css';
 import '../styles/desdashboard.css';
 import '../styles/desdashboard-clean.css';
+import '../styles/desdashboard-fit.css';
 
 const formatDate = (date) => {
   if (!date) return 'Not specified';
@@ -142,60 +143,87 @@ function Brief({ creative }) {
   );
 }
 
-function CreativeCard({ creative, onChange }) {
+// One badge (tile) in the grid.
+function CreativeBadge({ creative, onOpen }) {
+  const pillar = creative.contentPillar || {};
+  const flow = workflowOf(creative);
+  const platforms = pillar.platforms || [];
+  return (
+    <button type="button" className={`dfit-badge ${flow.key}`} onClick={onOpen} aria-label={`Open ${pillar.title || 'creative'}`}>
+      <span className="dfit-badge-top">
+        <span className="dfit-logo">{creative.company?.logo ? <img src={creative.company.logo} alt="" /> : <Building2 size={15} />}</span>
+        <span className="dfit-badge-co">{creative.company?.name || 'Company'}</span>
+        <span className={`des-status ${flow.badge}`}>{flow.label}</span>
+      </span>
+      <b className="dfit-badge-title">{pillar.title || 'Untitled Creative'}</b>
+      {platforms.length > 0 && <span className="dfit-badge-plat">{platforms.map((p) => <i key={p}>{p}</i>)}</span>}
+      <span className="dfit-badge-foot">
+        <small><CalendarDays size={12} /> {formatDate(creative.date)}</small>
+        <DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly />
+        <ChevronRight size={15} className="dfit-badge-go" aria-hidden="true" />
+      </span>
+    </button>
+  );
+}
+
+// The whole page for one creative: the brief on the left, the design delivery on the right,
+// everything visible at once. Each column scrolls inside its own box, so the page stays one screen.
+function FullDetail({ creative, onChange, onBack }) {
   const pillar = creative.contentPillar || {};
   const flow = workflowOf(creative);
   const step = nextStep(creative, flow);
-  // open the brief while there is still work to do; closed once it is delivered
-  const [briefOpen, setBriefOpen] = useState(flow.key === 'todo' || flow.key === 'redo');
   const platforms = pillar.platforms || [];
 
   return (
-    <article className={`dcc-card ${flow.key}`}>
-      <header className="dcc-head">
-        <div className="dcc-company">
-          <span className="dcc-logo">{creative.company?.logo ? <img src={creative.company.logo} alt="" /> : <Building2 size={18} />}</span>
-          <div>
-            <b>{creative.company?.name || 'Company'}</b>
-            <small>Post date {formatDate(creative.date)}</small>
-            <small style={{ display: 'block', marginTop: 3 }}><DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly /></small>
-          </div>
+    <article className={`dfit-full ${flow.key}`}>
+      <header className="dfit-full-head">
+        <button type="button" className="dfit-back" onClick={onBack}><ArrowLeft size={16} /> All creatives</button>
+        <span className="dfit-logo big">{creative.company?.logo ? <img src={creative.company.logo} alt="" /> : <Building2 size={18} />}</span>
+        <div className="dfit-detail-title">
+          <h3>{pillar.title || 'Untitled Creative'}</h3>
+          <small>
+            {creative.company?.name || 'Company'} · Post date {formatDate(creative.date)}
+            {platforms.length > 0 && <> · {platforms.join(', ')}</>}
+          </small>
         </div>
-        <span className={`des-status ${flow.badge}`}>{flow.label}</span>
+        <div className="dfit-detail-badges">
+          <DueDateBadge creative={{ ...creative, assignedDesigner: true }} chipOnly />
+          <span className={`des-status ${flow.badge}`}>{flow.label}</span>
+        </div>
       </header>
 
-      <h3 className="dcc-title">{pillar.title || 'Untitled Creative'}</h3>
-      {platforms.length > 0 && <div className="dcc-platforms">{platforms.map((p) => <span key={p}>{p}</span>)}</div>}
-
-      <div className={`dcc-next ${step.tone}`} role="status">
-        <ArrowRight size={15} aria-hidden="true" />
+      <div className={`dcc-next dfit-next ${step.tone}`} role="status">
+        <ArrowRight size={14} aria-hidden="true" />
         <span><b>Next step:</b> {step.text}</span>
       </div>
 
       {creative.reviewNote && (
-        <div className="des-review-note">
+        <div className="des-review-note dfit-note">
           <AlertCircle size={15} />
           <span>{creative.reviewNote}</span>
         </div>
       )}
 
-      <div className="dcc-body">
-        <section className="dcc-panel">
-          <button type="button" className="dcc-panel-toggle" aria-expanded={briefOpen} onClick={() => setBriefOpen((v) => !v)}>
-            <span>The brief</span>
-            <small>{briefOpen ? 'Hide' : 'Show caption, hashtags and references'}</small>
-            <ChevronDown size={16} className={briefOpen ? 'open' : ''} />
-          </button>
-          {briefOpen && <Brief creative={creative} />}
+      <div className="dfit-cols">
+        <section className="dfit-col" aria-label="The brief">
+          <h4 className="dfit-col-title">The brief</h4>
+          <div className="dfit-col-scroll"><Brief creative={creative} /></div>
         </section>
-
-        <section className="dcc-panel delivery">
-          <DesignUpload creative={creative} onChange={onChange} />
+        <section className="dfit-col" aria-label="My design">
+          <h4 className="dfit-col-title">My design</h4>
+          <div className="dfit-col-scroll"><DesignUpload creative={creative} onChange={onChange} /></div>
         </section>
       </div>
     </article>
   );
 }
+
+const STATS = [
+  { key: 'redo', label: 'Redo requested', icon: AlertCircle, tone: 'rejected' },
+  { key: 'todo', label: 'To do', icon: Clock3, tone: 'pending' },
+  { key: 'review', label: 'Waiting for review', icon: Hourglass, tone: 'total' },
+  { key: 'approved', label: 'Approved', icon: CheckCircle2, tone: 'approved' }
+];
 
 const DesDashboard = () => {
   const [creatives, setCreatives] = useState([]);
@@ -204,6 +232,7 @@ const DesDashboard = () => {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [showApproved, setShowApproved] = useState(false);
+  const [openId, setOpenId] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('filter');
   const activeStatus = ['all', 'todo', 'redo', 'review', 'approved'].includes(requested) ? requested : 'all';
@@ -243,9 +272,16 @@ const DesDashboard = () => {
   }, [creatives, activeStatus, search]);
 
   const counts = useMemo(() => countByWorkflow(creatives), [creatives]);
-  const byStage = (key) => filtered.filter((c) => workflowOf(c).key === key);
   const needsAction = counts.redo + counts.todo;
+  const canFoldApproved = activeStatus === 'all' && !search.trim();
 
+  const groups = STAGES.map((stage) => {
+    const list = filtered.filter((c) => workflowOf(c).key === stage.key);
+    const folded = stage.key === 'approved' && canFoldApproved && !showApproved;
+    return { stage, list, folded };
+  }).filter((g) => g.list.length > 0);
+
+  const opened = openId ? creatives.find((c) => c._id === openId) : null;
   const updateOutput = (id) => (designOutput) => setCreatives((prev) => prev.map((c) => (c._id === id ? { ...c, designOutput } : c)));
 
   if (loading) {
@@ -257,54 +293,53 @@ const DesDashboard = () => {
     );
   }
 
+  // one creative open: it takes the whole page
+  if (opened) {
+    return (
+      <div className="dashboard-content dash-glass des-fit">
+        <FullDetail key={opened._id} creative={opened} onChange={updateOutput(opened._id)} onBack={() => setOpenId('')} />
+      </div>
+    );
+  }
+
   return (
-    <div className="des-page dashboard-content scrollable dash-glass">
-      <div className="page-header des-header">
-        <div>
+    <div className="dashboard-content dash-glass des-fit">
+      <div className="dfit-top">
+        <div className="dfit-title">
           <span className="page-label">DESIGN WORKSPACE</span>
           <h1>My Creatives</h1>
           <p>
             {creatives.length === 0
               ? 'Everything assigned to you will show up here.'
               : needsAction > 0
-                ? `${needsAction} creative${needsAction === 1 ? '' : 's'} need${needsAction === 1 ? 's' : ''} your work. Redo requests come first.`
+                ? `${needsAction} creative${needsAction === 1 ? '' : 's'} need${needsAction === 1 ? 's' : ''} your work. Redo requests come first. Click one to open it.`
                 : 'You are all caught up. Nothing needs your work right now.'}
           </p>
         </div>
-        <button className="des-refresh" onClick={() => fetchCreatives(true)} disabled={refreshing}>
-          <RefreshCw size={17} className={refreshing ? 'des-spin' : ''} />
-          Refresh
-        </button>
-      </div>
-
-      <div className="des-stats">
-        {[
-          { key: 'redo', label: 'Redo requested', icon: AlertCircle, tone: 'rejected' },
-          { key: 'todo', label: 'To do', icon: Clock3, tone: 'pending' },
-          { key: 'review', label: 'Waiting for review', icon: Hourglass, tone: 'total' },
-          { key: 'approved', label: 'Approved', icon: CheckCircle2, tone: 'approved' }
-        ].map(({ key, label, icon: Icon, tone }) => (
-          <button
-            type="button"
-            key={key}
-            className={`des-stat-card des-stat-link ${activeStatus === key ? 'selected' : ''}`}
-            onClick={() => setActiveStatus(activeStatus === key ? 'all' : key)}
-            aria-pressed={activeStatus === key}
-          >
-            <div className={`des-stat-icon ${tone}`}><Icon size={21} /></div>
-            <div><span>{label}</span><h2>{counts[key]}</h2></div>
-          </button>
-        ))}
-      </div>
-
-      <div className="dcc-toolbar">
-        <div className="des-search">
-          <Search size={18} />
-          <input type="text" placeholder="Search company, creative or platform..." value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="dfit-stats">
+          {STATS.map(({ key, label, icon: Icon, tone }) => (
+            <button
+              type="button"
+              key={key}
+              className={`dfit-stat ${activeStatus === key ? 'selected' : ''}`}
+              onClick={() => setActiveStatus(activeStatus === key ? 'all' : key)}
+              aria-pressed={activeStatus === key}
+            >
+              <span className={`des-stat-icon ${tone}`}><Icon size={15} /></span>
+              <span className="dfit-stat-text"><small>{label}</small><b>{counts[key]}</b></span>
+            </button>
+          ))}
         </div>
-        {activeStatus !== 'all' && (
-          <button type="button" className="dcc-clear" onClick={() => setActiveStatus('all')}>Show all stages</button>
-        )}
+        <div className="dfit-tools">
+          <div className="des-search">
+            <Search size={16} />
+            <input type="text" placeholder="Search company, creative or platform..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          <button className="des-refresh" onClick={() => fetchCreatives(true)} disabled={refreshing}>
+            <RefreshCw size={15} className={refreshing ? 'des-spin' : ''} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -315,8 +350,8 @@ const DesDashboard = () => {
         </div>
       )}
 
-      {!error && filtered.length === 0 && (
-        <div className="des-empty">
+      {!error && filtered.length === 0 ? (
+        <div className="des-empty dfit-empty">
           <div className="des-empty-icon"><Palette size={35} /></div>
           <h3>{creatives.length === 0 ? 'No Creatives Assigned' : 'No Matching Creatives'}</h3>
           <p>
@@ -324,35 +359,31 @@ const DesDashboard = () => {
               ? 'Your assigned creatives will appear here once an SME assigns them to you.'
               : 'Try changing your search or the stage you picked.'}
           </p>
+          {activeStatus !== 'all' && <button type="button" className="dcc-clear" onClick={() => setActiveStatus('all')}>Show all stages</button>}
+        </div>
+      ) : (
+        <div className="dfit-badges-area">
+          {groups.map(({ stage, list, folded }) => (
+            <section className={`dfit-group ${stage.tone}`} key={stage.key} aria-label={stage.title}>
+              {stage.key === 'approved' && canFoldApproved ? (
+                <button type="button" className="dfit-group-head fold" onClick={() => setShowApproved((v) => !v)} aria-expanded={!folded}>
+                  {folded ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+                  <span>{stage.title}</span><i>{list.length}</i><em>{stage.hint}</em>
+                </button>
+              ) : (
+                <div className="dfit-group-head"><span>{stage.title}</span><i>{list.length}</i><em>{stage.hint}</em></div>
+              )}
+              {!folded && (
+                <div className="dfit-badge-grid">
+                  {list.map((creative) => (
+                    <CreativeBadge key={creative._id} creative={creative} onOpen={() => setOpenId(creative._id)} />
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
         </div>
       )}
-
-      {STAGES.map((stage) => {
-        const list = byStage(stage.key);
-        if (list.length === 0) return null;
-        // Approved work is finished, so it stays folded until asked for (unless it is the stage being viewed)
-        const folded = stage.key === 'approved' && activeStatus === 'all' && !search.trim() && !showApproved;
-        return (
-          <section className={`dcc-stage ${stage.tone}`} key={stage.key} aria-label={stage.title}>
-            <header className="dcc-stage-head">
-              <h2>{stage.title} <span>{list.length}</span></h2>
-              <p>{stage.hint}</p>
-              {stage.key === 'approved' && activeStatus === 'all' && !search.trim() && (
-                <button type="button" className="dcc-fold" onClick={() => setShowApproved((v) => !v)}>
-                  {showApproved ? 'Hide approved' : `Show ${list.length} approved`}
-                </button>
-              )}
-            </header>
-            {!folded && (
-              <div className="dcc-list">
-                {list.map((creative) => (
-                  <CreativeCard key={creative._id} creative={creative} onChange={updateOutput(creative._id)} />
-                ))}
-              </div>
-            )}
-          </section>
-        );
-      })}
     </div>
   );
 };
