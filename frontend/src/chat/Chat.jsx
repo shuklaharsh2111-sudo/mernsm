@@ -121,9 +121,27 @@ export default function Chat() {
         console.error('Conversation update:', error)
       );
     });
-    socket.on('chat:conversation-update', () => {
-      loadConversations().catch(() => {});
-    });
+socket.on('chat:conversation-update', data => {
+  const message = data?.message;
+  const chatId = data?.chatId;
+
+  if (
+    message &&
+    String(selectedRef.current?._id) === String(chatId)
+  ) {
+    setMessages(prev =>
+      prev.some(item => String(item._id) === String(message._id))
+        ? prev
+        : [...prev, message]
+    );
+
+    socket.emit('chat:read', { chatId });
+  }
+
+  loadConversations().catch(error => {
+    console.error('Conversation update:', error);
+  });
+});
     socket.on('chat:presence', ({ user, online }) => {
       setOnlineUsers(prev =>
         online

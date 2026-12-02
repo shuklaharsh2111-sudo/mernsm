@@ -1,135 +1,259 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { useNavigate } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import api from '../api';
 import { useAuth } from '../AuthContext';
-import { isMuted, setMuted as saveMuted, setSoundOwner, playNotification, audioState, showSystemNotification } from './sound';
-
+import {
+  isMuted,
+  setMuted as saveMuted,
+  setSoundOwner,
+  playNotification,
+  audioState,
+  showSystemNotification
+} from './sound';
 const NotificationContext = createContext(null);
 const TONE_ORDER = ['danger', 'warning', 'success', 'info'];
-const loudestTone = (list) => [...list].sort((a, b) => TONE_ORDER.indexOf(a.tone) - TONE_ORDER.indexOf(b.tone))[0]?.tone || 'info';
+const loudestTone = (list) =>
+  [...list].sort(
+    (a, b) => TONE_ORDER.indexOf(a.tone) - TONE_ORDER.indexOf(b.tone)
+  )[0]?.tone || 'info';
 const POLL_MS = 3000;
 const TOAST_MS = 7000;
-
-// ids of notifications the person has already been alerted about (sound/toast), remembered per user in this browser
 const alertKey = (uid) => `notifAlerted_${uid || 'guest'}`;
 const getAlerted = (uid) => {
-  try { return new Set(JSON.parse(localStorage.getItem(alertKey(uid)) || '[]')); } catch { return new Set(); }
+  try {
+    return new Set(
+      JSON.parse(localStorage.getItem(alertKey(uid)) || '[]')
+    );
+  } catch {
+    return new Set();
+  }
 };
 const saveAlerted = (uid, set) => {
-  try { localStorage.setItem(alertKey(uid), JSON.stringify([...set].slice(-200))); } catch { /* ignore */ }
+  try {
+    localStorage.setItem(
+      alertKey(uid),
+      JSON.stringify([...set].slice(-200))
+    );
+  } catch {}
 };
-
 export const NotificationProvider = ({ children }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  // each panel (role) has its own notification sound settings; switch to this role's before anything reads them
   const role = user?.role || 'guest';
+  const userId = user?.id || user?._id;
   setSoundOwner(role);
   const [items, setItems] = useState([]);
   const [unread, setUnread] = useState(0);
   const [toasts, setToasts] = useState([]);
-  const [mutedBy, setMutedBy] = useState({ role, value: isMuted() });
-  const muted = mutedBy.role === role ? mutedBy.value : isMuted();
-  // ids already shown. null until the first load, so old notifications do not ring when you open the app.
+  const [mutedBy, setMutedBy] = useState({
+    role,
+    value: isMuted()
+  });
+  const muted = mutedBy.role === role
+    ? mutedBy.value
+    : isMuted();
   const known = useRef(null);
-  const baseTitle = useRef(typeof document !== 'undefined' ? document.title : '');
-
-  const dismiss = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
-
+  const baseTitle = useRef(
+    typeof document !== 'undefined' ? document.title : ''
+  );
+  const dismiss = useCallback((id) => {
+    setToasts(list => list.filter(item => item.id !== id));
+  }, []);
+  const receiveNotification = useCallback((notification) => {
+    if (!notification?.id) return;
+    if (known.current?.has(notification.id)) return;
+    if (known.current === null) {
+      known.current = new Set();
+    }
+    known.current.add(notification.id);
+    setItems(list => [
+      notification,
+      ...list.filter(item => item.id !== notification.id)
+    ].slice(0, 40));
+    if (!notification.read) {
+      setUnread(count => count + 1);
+    }
+    const alerted = getAlerted(userId);
+    alerted.add(notification.id);
+    saveAlerted(userId, alerted);
+    playNotification(notification.tone || 'info');
+    if (document.hidden && !isMuted()) {
+      showSystemNotification(notification);
+    }
+    if (audioState() !== 'running' && document.hidden) {
+      document.title = `New notification - ${baseTitle.current}`;
+    }
+    setToasts(list => [
+      notification,
+      ...list.filter(item => item.id !== notification.id)
+    ].slice(0, 4));
+    setTimeout(() => dismiss(notification.id), TOAST_MS);
+  }, [dismiss, userId]);
   const load = useCallback(async () => {
     try {
       const { data } = await api.get('/notifications');
       const list = data.notifications || [];
       if (known.current === null) {
-        known.current = new Set(list.map((n) => n.id));
-        // First load (login / refresh / new tab): ring only for unread notifications this person has NOT been alerted about before.
-        // Alerted ids are remembered per user in this browser, so an unread notification never rings twice; it stays unread until clicked.
-        const alerted = getAlerted(user?.id || user?._id);
-        const newOnes = list.filter((n) => !n.read && !alerted.has(n.id));
+        known.current = new Set(list.map(item => item.id));
+        const alerted = getAlerted(userId);
+        const newOnes = list.filter(
+          item => !item.read && !alerted.has(item.id)
+        );
         if (newOnes.length) {
-          newOnes.forEach((n) => alerted.add(n.id));
-          saveAlerted(user?.id || user?._id, alerted);
+          newOnes.forEach(item => alerted.add(item.id));
+          saveAlerted(userId, alerted);
           playNotification(loudestTone(newOnes));
         }
       } else {
-        const fresh = list.filter((n) => !known.current.has(n.id));
-        fresh.forEach((n) => known.current.add(n.id));
+        const fresh = list.filter(
+          item => !known.current.has(item.id)
+        );
+        fresh.forEach(item => known.current.add(item.id));
         if (fresh.length) {
-          const alerted = getAlerted(user?.id || user?._id);
-          fresh.forEach((n) => alerted.add(n.id));
-          saveAlerted(user?.id || user?._id, alerted);
+          const alerted = getAlerted(userId);
+          fresh.forEach(item => alerted.add(item.id));
+          saveAlerted(userId, alerted);
           playNotification(loudestTone(fresh));
-          // tab in the background: also raise a system notification, which makes the OS play its own sound
-          if (document.hidden && !isMuted()) fresh.slice(0, 3).forEach(showSystemNotification);
-          // if the browser is still blocking sound, at least flag it in the tab title so it is noticed
-          if (audioState() !== 'running' && document.hidden) document.title = `New notification - ${baseTitle.current}`;
-          setToasts((t) => [...fresh.slice(0, 3), ...t].slice(0, 4));
-          fresh.slice(0, 3).forEach((n) => setTimeout(() => dismiss(n.id), TOAST_MS));
+          if (document.hidden && !isMuted()) {
+            fresh.slice(0, 3).forEach(showSystemNotification);
+          }
+          if (audioState() !== 'running' && document.hidden) {
+            document.title = `New notification - ${baseTitle.current}`;
+          }
+          setToasts(current => [
+            ...fresh.slice(0, 3),
+            ...current
+          ].slice(0, 4));
+          fresh.slice(0, 3).forEach(item => {
+            setTimeout(() => dismiss(item.id), TOAST_MS);
+          });
         }
       }
       setItems(list);
       setUnread(data.unreadCount || 0);
     } catch {
-      /* offline or signed out: try again on the next tick */
+      // Offline or signed out.
     }
-  }, [dismiss, user]);
-
+  }, [dismiss, userId]);
   useEffect(() => {
     if (!user) return undefined;
+    let active = true;
+    let socket;
     known.current = null;
-    load();
+    const initialize = async () => {
+      await load();
+      if (!active) return;
+      socket = io({
+        withCredentials: true
+      });
+      socket.on('connect_error', error => {
+        console.error('Notification socket:', error.message);
+      });
+      socket.on('notification:new', receiveNotification);
+    };
+    initialize();
     const timer = setInterval(load, POLL_MS);
     const onFocus = () => load();
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onFocus);
     return () => {
+      active = false;
       clearInterval(timer);
+      socket?.disconnect();
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onFocus);
     };
-  }, [user, load]);
-
-  // "(3) Neuro" in the browser tab so it is visible from other tabs too
+  }, [user, load, receiveNotification]);
   useEffect(() => {
-    document.title = unread > 0 ? `(${unread}) ${baseTitle.current}` : baseTitle.current;
-    return () => { document.title = baseTitle.current; };
+    document.title = unread > 0
+      ? `(${unread}) ${baseTitle.current}`
+      : baseTitle.current;
+    return () => {
+      document.title = baseTitle.current;
+    };
   }, [unread]);
-
   const markRead = useCallback(async (id) => {
-    setItems((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n)));
-    setUnread((c) => Math.max(0, c - 1));
-    try { await api.put(`/notifications/${id}/read`); } catch { /* ignore */ }
-  }, []);
-
+    const existing = items.find(item => item.id === id);
+    if (!existing || existing.read) return;
+    setItems(list =>
+      list.map(item =>
+        item.id === id ? { ...item, read: true } : item
+      )
+    );
+    setUnread(count => Math.max(0, count - 1));
+    try {
+      await api.put(`/notifications/${id}/read`);
+    } catch {}
+  }, [items]);
   const markAllRead = useCallback(async () => {
-    setItems((list) => list.map((n) => ({ ...n, read: true })));
+    setItems(list =>
+      list.map(item => ({ ...item, read: true }))
+    );
     setUnread(0);
-    try { await api.put('/notifications/read-all'); } catch { /* ignore */ }
+    try {
+      await api.put('/notifications/read-all');
+    } catch {}
   }, []);
-
   const clearAll = useCallback(async () => {
     setItems([]);
     setUnread(0);
-    try { await api.delete('/notifications'); } catch { /* ignore */ }
+    try {
+      await api.delete('/notifications');
+    } catch {}
   }, []);
-
-  const open = useCallback((n) => {
-    dismiss(n.id);
-    if (!n.read) markRead(n.id);
-    if (n.link) navigate(n.link);
+  const open = useCallback((notification) => {
+    dismiss(notification.id);
+    if (!notification.read) {
+      markRead(notification.id);
+    }
+    if (notification.link) {
+      navigate(notification.link);
+    }
   }, [dismiss, markRead, navigate]);
-
   const toggleMuted = useCallback(() => {
     const next = !isMuted();
     saveMuted(next);
     setMutedBy({ role, value: next });
   }, [role]);
-
   const value = useMemo(() => ({
-    items, unread, toasts, muted, dismiss, open, markRead, markAllRead, clearAll, toggleMuted, reload: load
-  }), [items, unread, toasts, muted, dismiss, open, markRead, markAllRead, clearAll, toggleMuted, load]);
-
-  return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>;
+    items,
+    unread,
+    toasts,
+    muted,
+    dismiss,
+    open,
+    markRead,
+    markAllRead,
+    clearAll,
+    toggleMuted,
+    reload: load
+  }), [
+    items,
+    unread,
+    toasts,
+    muted,
+    dismiss,
+    open,
+    markRead,
+    markAllRead,
+    clearAll,
+    toggleMuted,
+    load
+  ]);
+  return (
+    <NotificationContext.Provider value={value}>
+      {children}
+    </NotificationContext.Provider>
+  );
 };
-
-export const useNotifications = () => useContext(NotificationContext);
+export const useNotifications = () =>
+  useContext(NotificationContext);

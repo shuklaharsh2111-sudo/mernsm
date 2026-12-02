@@ -32,6 +32,7 @@ import { Server } from 'socket.io';
 import chatRoutes from './chat/chatRoutes.js';
 import { initChatSocket } from './chat/chatSocket.js';
 import announcementRoutes from './announcements/announcementRoutes.js';
+import { setNotificationIO } from './notifications/notify.js';
 // ON HOLD (device tracking): import deviceRoutes, { publicRouter as devicePublicRoutes } from './attendance/deviceRoutes.js';
 dotenv.config();
 const app = express();
@@ -107,6 +108,7 @@ app.use((err, req, res, next) => {
 const server = createServer(app);
 const io = new Server(server);
 initChatSocket(io);
+setNotificationIO(io);
 server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
     startGrainPoller();

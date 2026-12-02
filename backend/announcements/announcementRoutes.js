@@ -111,13 +111,16 @@ const sendAnnouncementNotifications = async (announcement, actor) => {
       );
     }
     if (!recipients.length) return;
-    await notifyUsers(recipients, {
-      topic: 'announcement',
-      tone: announcement.priority === 'urgent' ? 'urgent' : 'info',
-      title: announcement.title,
-      message: announcement.description.slice(0, 180),
-      link: '/announcements'
-    }, actor);
+await notifyUsers(recipients, {
+  topic: 'announcement',
+  tone: announcement.priority === 'urgent'
+    ? 'danger'
+    : announcement.priority === 'important'
+      ? 'warning'
+      : 'info',
+  title: announcement.title,
+  message: announcement.description.slice(0, 180)
+}, actor);
   } catch (error) {
     console.error('Announcement notification failed:', error.message);
   }
@@ -318,6 +321,9 @@ router.patch('/:id', protect(['admin']), upload.array('attachments', 10), async 
     if (!announcement || !canManageAnnouncement(req.user, announcement)) {
       return res.status(404).json({ message: 'Announcement not found' });
     }
+    const wasAlreadyPublished =
+  announcement.status === 'published' &&
+  new Date(announcement.publishAt) <= new Date();
     const data = buildAnnouncementData({
       ...announcement.toObject(),
       ...req.body,
@@ -349,7 +355,9 @@ router.patch('/:id', protect(['admin']), upload.array('attachments', 10), async 
     ];
     await announcement.save();
     await Promise.all(removedAttachments.map(deleteCloudinaryFile));
-    await sendAnnouncementNotifications(announcement, req.user);
+    if (!wasAlreadyPublished) {
+  await sendAnnouncementNotifications(announcement, req.user);
+}
     res.json({
       message: 'Announcement updated successfully',
       announcement
