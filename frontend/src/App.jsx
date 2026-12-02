@@ -65,6 +65,11 @@ const getDashboardPath = (role) => {
   if (role === 'clients') return '/client';
   return '/login';
 };
+// A super admin has one dashboard (/superadmin); the normal admin dashboard is for everyone else.
+const AdminHome = () => {
+  const { user } = useAuth();
+  return user?.isSuperAdmin ? <Navigate to="/superadmin" replace /> : <AdminDashboard />;
+};
 const ProtectedRoute = ({ role }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="loading-screen">Loading...</div>;
@@ -185,7 +190,7 @@ const AppRoutes = () => {
       <Route path="/login" element={user ? <Navigate to={dashboardPath} replace /> : <Login />} />
       <Route element={<ProtectedRoute role="admin" />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin" element={<AdminHome />} />
           <Route path="/admin/users" element={<AdminUsers />} />
           <Route element={<SuperRoute />}>
             <Route path="/superadmin" element={<SuperOverview />} />

@@ -20,7 +20,7 @@ const Topbar = ({ onMenu }) => {
   }, []);
 
   const found = titleFor(user?.role, pathname, !!user?.isSuperAdmin);
-  const isHome = ['/sme', '/admin', '/om', '/rm', '/smi', '/des'].includes(pathname);
+  const isHome = ['/sme', '/admin', '/superadmin', '/om', '/rm', '/smi', '/des'].includes(pathname);
   const hour = now.getHours();
   const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
   const title = isHome ? `${greeting}, ${user?.name || 'there'}!` : found.title;
