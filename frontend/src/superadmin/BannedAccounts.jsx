@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Ban, ShieldOff } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg } from '../sopUtils';
 import { roleName } from '../roleNames';
 import '../style.css';
@@ -16,6 +17,7 @@ const fmt = (d) => {
 
 // Super admin only: every banned account in every department, with a one-click unban.
 const BannedAccounts = () => {
+  const confirm = useConfirm();
   const [accounts, setAccounts] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -35,7 +37,7 @@ const BannedAccounts = () => {
   )), [accounts, q, role]);
 
   const unban = async (a) => {
-    if (!window.confirm(`Unban ${a.name}? They will be able to sign in again.`)) return;
+    if (!(await confirm({ icon: ShieldOff, title: `Unban ${a.name}?`, message: 'They will be able to sign in again.', confirmText: 'Yes, unban' }))) return;
     setBusy(a.id);
     try {
       await api.put(`/admin/users/${a.id}/unban`, { collection: a.collection });
