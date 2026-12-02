@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { KeyRound, Eye, EyeOff, Pencil, Trash2, Plus, Save, X, Lock } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg } from '../sopUtils';
 import '../style.css';
 import '../styles/dashboard-glass.css';
@@ -8,6 +9,7 @@ import '../styles/superadmin.css';
 
 // Super admin only: the credentials / settings stored in backend/.env.
 const EnvCredentials = () => {
+  const confirm = useConfirm();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -46,7 +48,7 @@ const EnvCredentials = () => {
     } catch (e) { setError(errMsg(e)); }
   };
   const remove = async (key) => {
-    if (!window.confirm(`Remove ${key} from .env?`)) return;
+    if (!(await confirm({ icon: Trash2, title: `Remove ${key}?`, message: 'It will be removed from the .env file.', confirmText: 'Yes, remove' }))) return;
     try { const r = await api.delete(`/superadmin/env/${key}`); setNotice(r.data.message); load(); }
     catch (e) { setError(errMsg(e)); }
   };
