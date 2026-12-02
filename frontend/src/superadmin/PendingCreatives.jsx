@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, X, Clock, ExternalLink } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg } from '../sopUtils';
 import '../style.css';
 import '../styles/dashboard-glass.css';
@@ -35,7 +36,9 @@ const PendingCreatives = () => {
     && (!q.trim() || `${c.contentPillar.title} ${c.company.name} ${c.sme.name}`.toLowerCase().includes(q.trim().toLowerCase()))
   )), [list, q, company]);
 
+  const confirm = useConfirm();
   const review = async (c, action) => {
+    if (action === 'reject' && !(await confirm({ title: 'Send back?', message: 'Are you sure you want to send this creative back to the SME?', confirmText: 'Yes, send back' }))) return;
     setBusy(c.id);
     try {
       await api.put(`/admin/creatives/${c.id}/${action}`, action === 'reject' ? { note: reason.trim() } : {});

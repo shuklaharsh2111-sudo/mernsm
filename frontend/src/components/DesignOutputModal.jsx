@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { X, CheckCircle2, RotateCcw, ExternalLink, FileText, MessageSquare, Send } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg, fmtDay, fmtDateTime, todayStr } from '../sopUtils';
 import VersionDue from './VersionDue';
 import '../styles/designfeedback.css';
@@ -34,6 +35,7 @@ function FilePreview({ url, name, mimeType }) {
 
 // SME: what the designer delivered for one creative. Approve it, or send it back with a redo note.
 export default function DesignOutputModal({ creative, onUpdated, onClose }) {
+  const confirm = useConfirm();
   const out = creative.designOutput;
   const [redoing, setRedoing] = useState(false);
   const [note, setNote] = useState('');
@@ -72,6 +74,7 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
       setError('Please tell the designer what to change.');
       return;
     }
+    if (action === 'redo' && !(await confirm({ title: 'Send redo to designer?', message: 'Are you sure you want to send this back to the designer for a redo?', confirmText: 'Yes, send redo' }))) return;
     setBusy(true);
     setError('');
     try {
@@ -93,6 +96,7 @@ export default function DesignOutputModal({ creative, onUpdated, onClose }) {
       setError('Please choose a designer.');
       return;
     }
+    if (!(await confirm({ title: 'Send to designer again?', message: 'Are you sure you want to send this creative and the client\'s improvements to the designer again?', confirmText: 'Yes, send' }))) return;
     setBusy(true);
     setError('');
     try {

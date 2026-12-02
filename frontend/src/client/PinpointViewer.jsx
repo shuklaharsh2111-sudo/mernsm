@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MessageSquare, SlidersHorizontal, ZoomIn, MessageSquarePlus, Check, CheckCircle2, Trash2, Send, X, Minus, Plus, ChevronDown } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg, fmtDateTime } from '../sopUtils';
 import '../styles/pinfeedback.css';
 
@@ -36,6 +37,7 @@ function Avatar({ name, small = false }) {
 // One comment card: avatar, name, text, resolve tick; replies sit underneath, indented.
 function Thread({ c, active, onSelect, onReply, onStatus, onDelete }) {
   const [reply, setReply] = useState('');
+  const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -46,6 +48,7 @@ function Thread({ c, active, onSelect, onReply, onStatus, onDelete }) {
   const sendReply = async () => {
     const text = reply.trim();
     if (!text || busy) return;
+    if (!(await confirm({ title: 'Send reply?', message: 'Are you sure you want to send this reply?', confirmText: 'Yes, send' }))) return;
     const ok = await run(() => onReply(c.id, text));
     if (ok) setReply('');
   };
@@ -126,6 +129,7 @@ function Thread({ c, active, onSelect, onReply, onStatus, onDelete }) {
 // creative: { id, version, file: { url, isVideo, name } }.   arrows / info: extra nodes from the page around it.
 export default function PinpointViewer({ creative, arrows = null, info = null, onOpenCount = null, onRevisionSent = null }) {
   const { id, file } = creative;
+  const confirm = useConfirm();
   const revised = !!creative.revisionSent; // the revision already went to the team
   const canPin = !file.isVideo && !revised;
 
@@ -365,6 +369,7 @@ export default function PinpointViewer({ creative, arrows = null, info = null, o
 
   const sendRevision = async () => {
     if (sending || openCount === 0) return;
+    if (!(await confirm({ title: 'Send revision?', message: `Are you sure you want to send your ${openCount} comment${openCount === 1 ? '' : 's'} to the team as a revision request?`, confirmText: 'Yes, send revision' }))) return;
     setSending(true);
     setError('');
     try {

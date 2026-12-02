@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bot, X, Sparkles, Plus, History, Send, LoaderCircle, MessageSquare, Trash2 } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import AIMessage from './AIMessage';
 import '../styles/askai.css';
 import { useLocation } from 'react-router-dom';
@@ -14,6 +15,7 @@ const suggestions = [
 ];
 const AskAI = () => {
   const location = useLocation();
+  const confirm = useConfirm();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -79,6 +81,7 @@ const AskAI = () => {
   const sendMessage = async (text = input) => {
     const message = text.trim();
     if (!message || loading) return;
+    if (!(await confirm({ title: 'Send message?', message: 'Are you sure you want to send this message?' }))) return;
     const updatedMessages = [
       ...messages,
       {

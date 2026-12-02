@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Lightbulb, Send, Search, RefreshCw, Trash2, EyeOff, Inbox, CalendarDays } from 'lucide-react';
 import api from '../api';
 import { useAuth } from '../AuthContext';
+import { useConfirm } from '../ConfirmContext';
 import { roleName } from '../roleNames';
 import { errMsg } from '../sopUtils';
 import '../style.css';
@@ -16,9 +17,11 @@ const SendSuggestion = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const confirm = useConfirm();
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!(await confirm({ title: 'Send suggestion?', message: 'Are you sure you want to send this suggestion? It is sent anonymously.' }))) return;
     setError('');
     setBusy(true);
     try {

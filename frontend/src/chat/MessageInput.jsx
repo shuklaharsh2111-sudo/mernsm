@@ -1,12 +1,15 @@
 
 import { useState } from 'react';
 import { Send } from 'lucide-react';
+import { useConfirm } from '../ConfirmContext';
 
 export default function MessageInput({ onSend, onTyping }) {
   const [text, setText] = useState('');
-  const submit = e => {
+  const confirm = useConfirm();
+  const submit = async e => {
     e.preventDefault();
     if (!text.trim()) return;
+    if (!(await confirm({ title: 'Send message?', message: 'Are you sure you want to send this message?' }))) return;
     onSend(text.trim());
     setText('');
     onTyping(false);

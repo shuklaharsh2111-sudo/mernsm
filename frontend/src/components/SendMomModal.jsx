@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Plus, Check, Flag, Send } from 'lucide-react';
 import api from '../api';
+import { useConfirm } from '../ConfirmContext';
 import { errMsg, fmtDay } from '../sopUtils';
 import '../styles/mom.css';
 
@@ -35,6 +36,7 @@ const hasErrors = (e) =>
   e.points.some(Boolean) || e.steps.some((s) => s.text || s.date) || e.nDate || e.nTime || e.nAgenda || e.nPriority;
 
 export default function SendMomModal({ meeting, onSaved, onClose }) {
+  const confirm = useConfirm();
   const saved = meeting.mom;
   const locked = saved?.status === 'approved' || saved?.status === 'rejected'; // final: view-only
 
@@ -88,6 +90,7 @@ export default function SendMomModal({ meeting, onSaved, onClose }) {
     if (locked) return;
     setSubmitted(true);
     if (!valid) return;
+    if (!(await confirm({ title: saved ? 'Resubmit for approval?' : 'Submit for approval?', message: 'Are you sure you want to send this MOM for approval?', confirmText: 'Yes, submit' }))) return;
     setBusy(true);
     setError('');
     try {
