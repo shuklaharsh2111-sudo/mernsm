@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import { ConfirmProvider } from './ConfirmContext';
@@ -6,56 +6,109 @@ import Login from './Login';
 import BannedScreen from './BannedScreen';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
-import AdminDashboard from './admin/AdminDashboard';
-import AdminUsers from './admin/AdminUsers';
-import { SuperRoute, SuperOverview, CreateAdmin, ManageAdmins, ManageDepartment, PendingCreatives, BannedAccounts, CompanyOverview, EmployeeOverview, OnlineActivity, AttendanceSettings } from './superadmin';
-import AdminCompanies from './admin/AdminCompanies';
-import AdminMeetings from './admin/AdminMeetings';
-import AdminCreatives from './admin/AdminCreatives';
-import AdminAttendance from './admin/AdminAttendance';
+import SuperRoute from './superadmin/SuperRoute';
 // ON HOLD (device tracking): import AdminDevices from './admin/AdminDevices';
 // ON HOLD (device tracking): import DeviceTracker from './DeviceTracker';
-import AdminCalendar from './admin/AdminCalendar';
-import WorkflowBuilder from './admin/WorkflowBuilder';
-import RmDashboard from './rm/RmDashboard';
-import RmTeam from './rm/RmTeam';
-import SmeDashboard from './sme/SmeDashboard';
-import SmeSaved from './sme/SmeSaved';
-import SmeRecords from './sme/SmeRecords';
-import SmeCalendar from './sme/SmeCalendar';
-import Invoices from './components/Invoice';
-import SmePendingCreatives from './sme/SmePendingCreatives';
-import SmeSettings from './sme/SmeSettings';
-import ProfileSettings from './settings/ProfileSettings';
-import SmeAnalytics from './sme/SmeAnalytics';
-import SmeMonthlyReports from './sme/SmeMonthlyReports';
-import DesDashboard from './des/desdashboard';
-import SmiDashboard from './smi/SmiDashboard';
-import SmiSaved from './smi/SmiSaved';
-import DesHome from './des/desHome';
-import DesMonthlyReports from './des/desMonthlyReports';
-import DesCalendar from './des/DesCalendar';
-import HrEmployees from './hr/HrEmployees';
-import HrOnline from './hr/HrOnline';
-import HrAttendance from './hr/HrAttendance';
-import HrRecruitment from './hr/HrRecruitment';
-import HrDashboard from './hr/hrdashboard';
-import HrBaseSkills from './hr/HrBaseSkills';
-import InfluencerPage from './components/InfluencerPage';
-import SuggestionsPage from './components/SuggestionsPage';
-import PlaylistPage from './music/PlaylistPage';
 import { MusicProvider } from './music/MusicContext';
 import MiniPlayer from './music/MiniPlayer';
 import { NotificationProvider } from './notifications/NotificationContext';
 import { ThemeProvider } from './theme/ThemeContext';
-import AskAI from './components/AskAI';
-import ClientDashboard from './client/ClientDashboard';
-import ClientCalendar from './client/ClientCalendar';
-import ClientForms from './client/ClientForms';
-import CompanyForms from './components/CompanyForms';
-import Chat from './chat/Chat';
-import AnnouncementManager from './admin/AnnouncementManager';
-import AnnouncementFeed from './components/AnnouncementFeed';
+const AdminDashboard = lazy(() => import('./admin/AdminDashboard'));
+const AdminUsers = lazy(() => import('./admin/AdminUsers'));
+const SuperOverview = lazy(() => import('./superadmin/SuperOverview'));
+const CreateAdmin = lazy(() => import('./superadmin/CreateAdmin'));
+const ManageAdmins = lazy(() => import('./superadmin/ManageAdmins'));
+const ManageDepartment = lazy(() => import('./superadmin/ManageDepartment'));
+const PendingCreatives = lazy(() => import('./superadmin/PendingCreatives'));
+const BannedAccounts = lazy(() => import('./superadmin/BannedAccounts'));
+const CompanyOverview = lazy(() => import('./superadmin/CompanyOverview'));
+const EmployeeOverview = lazy(() => import('./superadmin/EmployeeOverview'));
+const OnlineActivity = lazy(() => import('./superadmin/OnlineActivity'));
+const AttendanceSettings = lazy(() => import('./superadmin/AttendanceSettings'));
+const AdminCompanies = lazy(() => import('./admin/AdminCompanies'));
+const AdminMeetings = lazy(() => import('./admin/AdminMeetings'));
+const AdminCreatives = lazy(() => import('./admin/AdminCreatives'));
+const AdminAttendance = lazy(() => import('./admin/AdminAttendance'));
+const AdminCalendar = lazy(() => import('./admin/AdminCalendar'));
+const WorkflowBuilder = lazy(() => import('./admin/WorkflowBuilder'));
+const RmDashboard = lazy(() => import('./rm/RmDashboard'));
+const RmTeam = lazy(() => import('./rm/RmTeam'));
+const SmeDashboard = lazy(() => import('./sme/SmeDashboard'));
+const SmeSaved = lazy(() => import('./sme/SmeSaved'));
+const SmeRecords = lazy(() => import('./sme/SmeRecords'));
+const SmeCalendar = lazy(() => import('./sme/SmeCalendar'));
+const Invoices = lazy(() => import('./components/Invoice'));
+const SmePendingCreatives = lazy(() => import('./sme/SmePendingCreatives'));
+const SmeSettings = lazy(() => import('./sme/SmeSettings'));
+const ProfileSettings = lazy(() => import('./settings/ProfileSettings'));
+const SmeAnalytics = lazy(() => import('./sme/SmeAnalytics'));
+const SmeMonthlyReports = lazy(() => import('./sme/SmeMonthlyReports'));
+const DesDashboard = lazy(() => import('./des/desdashboard'));
+const SmiDashboard = lazy(() => import('./smi/SmiDashboard'));
+const SmiSaved = lazy(() => import('./smi/SmiSaved'));
+const DesHome = lazy(() => import('./des/desHome'));
+const DesMonthlyReports = lazy(() => import('./des/desMonthlyReports'));
+const DesCalendar = lazy(() => import('./des/DesCalendar'));
+const HrEmployees = lazy(() => import('./hr/HrEmployees'));
+const HrOnline = lazy(() => import('./hr/HrOnline'));
+const HrAttendance = lazy(() => import('./hr/HrAttendance'));
+const HrRecruitment = lazy(() => import('./hr/HrRecruitment'));
+const HrDashboard = lazy(() => import('./hr/hrdashboard'));
+const HrBaseSkills = lazy(() => import('./hr/HrBaseSkills'));
+const InfluencerPage = lazy(() => import('./components/InfluencerPage'));
+const SuggestionsPage = lazy(() => import('./components/SuggestionsPage'));
+const PlaylistPage = lazy(() => import('./music/PlaylistPage'));
+const AskAI = lazy(() => import('./components/AskAI'));
+const ClientDashboard = lazy(() => import('./client/ClientDashboard'));
+const ClientCalendar = lazy(() => import('./client/ClientCalendar'));
+const ClientForms = lazy(() => import('./client/ClientForms'));
+const CompanyForms = lazy(() => import('./components/CompanyForms'));
+const Chat = lazy(() => import('./chat/Chat'));
+const AnnouncementManager = lazy(() => import('./admin/AnnouncementManager'));
+const AnnouncementFeed = lazy(() => import('./components/AnnouncementFeed'));
+// Shown inside the page area while a page's code downloads (sidebar + topbar stay on screen).
+const PageLoader = () => (
+  <div role="status" aria-live="polite" style={{ minHeight: '40vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 600, opacity: 0.7 }}>
+    Loading...
+  </div>
+);
+// If a page's code can't be downloaded (usually because a new version was deployed while the tab was open),
+// reload once to pick up the new files; if it happens again show a button instead of looping.
+const isChunkError = (e) => /dynamically imported module|Importing a module script failed|Loading chunk|error loading dynamically/i.test(String(e?.message || e));
+class PageErrorBoundary extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error) {
+    if (!isChunkError(error)) { console.error(error); return; }
+    try {
+      const last = Number(sessionStorage.getItem('chunkReloadAt') || 0);
+      if (Date.now() - last > 30000) {
+        sessionStorage.setItem('chunkReloadAt', String(Date.now()));
+        window.location.reload();
+      }
+    } catch { /* storage blocked: the button below still works */ }
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div role="alert" style={{ minHeight: '40vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, textAlign: 'center', padding: 24 }}>
+        <strong>{isChunkError(this.state.error) ? 'A new version is available.' : 'Something went wrong on this page.'}</strong>
+        <button type="button" onClick={() => window.location.reload()}>Reload</button>
+      </div>
+    );
+  }
+}
+// key={pathname} resets the boundary when the user moves to another page.
+const PageOutlet = () => {
+  const { pathname } = useLocation();
+  return (
+    <PageErrorBoundary key={pathname}>
+      <Suspense fallback={<PageLoader />}>
+        <Outlet />
+      </Suspense>
+    </PageErrorBoundary>
+  );
+};
 const getDashboardPath = (role) => {
   if (role === 'admin') return '/admin';
   if (role === 'operation_manager') return '/om';
@@ -147,10 +200,10 @@ const DashboardLayout = () => {
             <ImpersonationBanner />
             <Topbar onMenu={() => setMobileOpen(true)} />
             <main className="app-content">
-              <Outlet />
+              <PageOutlet />
             </main>
             <MiniPlayer />
-            <AskAI />
+            <Suspense fallback={null}><AskAI /></Suspense>
           </div>
         </div>
       </NotificationProvider>
@@ -174,7 +227,7 @@ const ClientLayout = () => {
           <ImpersonationBanner />
           <Topbar onMenu={() => setMobileOpen(true)} />
           <main className="app-content">
-            <Outlet />
+            <PageOutlet />
           </main>
         </div>
       </div>

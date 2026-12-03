@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, KeyRound, MapPin } from 'lucide-react';
 import { useAuth } from './AuthContext';
-import LoginRibbons from './LoginRibbons';
+// three.js is large, so it downloads after the form is already on screen
+const LoginRibbons = lazy(() => import('./LoginRibbons'));
 import DownloadManual from './DownloadManual';
 import LoginSoundPrompt from './notifications/LoginSoundPrompt';
 import './styles/login.css';
@@ -51,7 +52,7 @@ const Login = () => {
       <div className="nl-card">
         {/* LEFT: three.js neon ribbons + workflow orbit */}
         <div className="nl-visual" aria-hidden="true">
-          <LoginRibbons />
+          <Suspense fallback={null}><LoginRibbons /></Suspense>
           <div className="nl-shade" />
           <span className="nl-glow" />
           <img className="nl-hero" src={HERO} alt="" draggable="false" />
