@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   Megaphone, Plus, Search, Edit3, Trash2, X, Upload, CalendarDays, Users,
   Image as ImageIcon, FileText, Eye, AlertTriangle, CheckCircle2, Clock3, Send,
@@ -42,7 +43,8 @@ const emptyForm = () => ({
   audienceUsers: '',
   publishAt: '',
   expiresAt: '',
-  status: 'published'
+  status: 'published',
+  notify: true
 });
 
 const toLocalInput = (value) => {
@@ -186,7 +188,8 @@ export default function AnnouncementManager() {
       audienceUsers: (item.audienceUsers || []).map((u) => (typeof u === 'object' ? u._id : u)).join(', '),
       publishAt: '',
       expiresAt: '',
-      status: 'draft'
+      status: 'draft',
+      notify: true
     });
     setFiles([]);
     setRemovedIds([]);
@@ -206,7 +209,9 @@ export default function AnnouncementManager() {
       audienceUsers: (item.audienceUsers || []).map((u) => (typeof u === 'object' ? u._id : u)).join(', '),
       publishAt: toLocalInput(item.publishAt),
       expiresAt: toLocalInput(item.expiresAt),
-      status: item.status || 'published'
+      status: item.status || 'published',
+      // already live / expired: don't notify again unless the admin asks
+      notify: ['draft', 'scheduled', 'archived'].includes(scheduleState(item))
     });
     setFiles([]);
     setRemovedIds([]);
@@ -294,6 +299,7 @@ export default function AnnouncementManager() {
     payload.append('publishAt', form.publishAt ? new Date(form.publishAt).toISOString() : new Date().toISOString());
     payload.append('expiresAt', form.expiresAt ? new Date(form.expiresAt).toISOString() : '');
     payload.append('status', form.status);
+    payload.append('notify', String(form.status === 'published' && form.notify));
     payload.append('removeAttachmentIds', JSON.stringify(removedIds));
     files.forEach((file) => payload.append('attachments', file));
 
@@ -307,7 +313,9 @@ export default function AnnouncementManager() {
       setFiles([]);
       setRemovedIds([]);
       await loadAnnouncements();
-      flash(editing ? 'Announcement updated.' : form.status === 'draft' ? 'Draft saved.' : 'Announcement published.');
+      const notified = form.status === 'published' && form.notify;
+      const base = editing ? 'Announcement updated' : form.status === 'draft' ? 'Draft saved' : 'Announcement published';
+      flash(`${base}${notified ? (form.publishAt && new Date(form.publishAt) > new Date() ? ' · notification scheduled' : ' · team notified') : ''}.`);
     } catch (err) {
       setFormError(err.response?.data?.message || 'The announcement could not be saved.');
     } finally {
@@ -365,6 +373,26 @@ export default function AnnouncementManager() {
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modal, detailId, saving]);
+
+  // A notification links here with ?open=<id> -> open that announcement's details.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openId = searchParams.get('open');
+  const retriedFor = useRef(null);
+
+  useEffect(() => {
+    if (!openId || loading) return;
+    const target = withState.find((i) => i._id === openId);
+    if (target) {
+      openDetail(target);
+      setSearchParams({}, { replace: true });
+    } else if (retriedFor.current !== openId) {
+      retriedFor.current = openId;
+      loadAnnouncements();
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId, loading, withState]);
 
   const previewExcerpt = form.description.trim() || 'Your announcement text will appear here…';
   const wordCount = form.description.trim() ? form.description.trim().split(/\s+/).length : 0;
@@ -702,6 +730,27 @@ export default function AnnouncementManager() {
                         <small className="cmp-hint">Empty = no expiry</small>
                       </label>
                     </div>
+
+                    {form.status === 'published' && (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={form.notify}
+                        className={`cmp-notify ${form.notify ? 'on' : ''}`}
+                        onClick={() => updateField('notify', !form.notify)}
+                      >
+                        <span className="cmp-notify-icon"><BellRing size={16} /></span>
+                        <div>
+                          <strong>{editing && !['draft', 'scheduled', 'archived'].includes(scheduleState(editing)) ? 'Notify again' : 'Send notification'}</strong>
+                          <small>
+                            {form.publishAt && new Date(form.publishAt) > new Date()
+                              ? 'Sent automatically when it goes live'
+                              : 'Bell alert, pop-up and sound for the audience'}
+                          </small>
+                        </div>
+                        <i className="cmp-switch"><b /></i>
+                      </button>
+                    )}
                   </section>
 
                   <section className="cmp-card tight cmp-preview">
@@ -727,6 +776,9 @@ export default function AnnouncementManager() {
               <div className="cmp-summary">
                 <span><Users size={13} /> {audienceSummary}</span>
                 <span><CalendarDays size={13} /> {scheduleSummary}</span>
+                {form.status === 'published' && (
+                  <span><BellRing size={13} /> {form.notify ? 'Audience gets notified' : 'No notification'}</span>
+                )}
               </div>
               <div className="cmp-actions">
                 <button type="button" className="announcement-secondary-btn" onClick={closeModal}>Cancel</button>

@@ -27,6 +27,7 @@ import clientRoutes from './client/clientRoutes.js';
 import formRoutes from './forms/formRoutes.js';
 import workflowRoutes from './workflow/workflowRoutes.js';
 import { ensureDefaultRule, startWorkflowScheduler } from './workflow/engine.js';
+import { startAnnouncementScheduler } from './announcements/announcementNotify.js';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import chatRoutes from './chat/chatRoutes.js';
@@ -113,4 +114,5 @@ server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
     startGrainPoller();
     startWorkflowScheduler();
+    startAnnouncementScheduler();
 });

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import {
   Megaphone, Search, CalendarDays, Clock3, FileText, X, AlertTriangle,
@@ -134,6 +135,26 @@ export default function AnnouncementFeed() {
     setSelectedId(item._id);
     markRead(item);
   };
+
+  // A notification links here with ?open=<id> -> open that announcement.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openId = searchParams.get('open');
+  const retriedFor = useRef(null);
+
+  useEffect(() => {
+    if (!openId || loading) return;
+    const target = items.find((i) => i._id === openId);
+    if (target) {
+      openAnnouncement(target);
+      setSearchParams({}, { replace: true });
+    } else if (retriedFor.current !== openId) {
+      retriedFor.current = openId; // brand new announcement: refresh the list once
+      loadFeed();
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId, items, loading]);
 
   const unreadCount = items.filter((i) => !i.isRead).length;
   const readCount = items.length - unreadCount;

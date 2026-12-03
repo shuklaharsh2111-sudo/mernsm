@@ -216,9 +216,13 @@ export const NotificationProvider = ({ children }) => {
       markRead(notification.id);
     }
     if (notification.link) {
-      navigate(notification.link);
+      // the super admin's announcements page lives under /superadmin
+      const target = user?.isSuperAdmin
+        ? notification.link.replace('/admin/announcements', '/superadmin/announcements')
+        : notification.link;
+      navigate(target);
     }
-  }, [dismiss, markRead, navigate]);
+  }, [dismiss, markRead, navigate, user]);
   const toggleMuted = useCallback(() => {
     const next = !isMuted();
     saveMuted(next);

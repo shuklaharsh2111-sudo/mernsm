@@ -11,7 +11,7 @@ import {
   isAnnouncementActive,
   isAnnouncementRead
 } from './announcementHelpers.js';
-import { notifyUsers, roleRecipients } from '../notifications/notify.js';
+import { parseFlag, sendAnnouncementNotifications } from './announcementNotify.js';
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -90,39 +90,6 @@ const uploadAttachments = async (files = []) => {
   } catch (error) {
     await Promise.all(uploaded.map(deleteCloudinaryFile));
     throw error;
-  }
-};
-const sendAnnouncementNotifications = async (announcement, actor) => {
-  try {
-    if (
-      announcement.status !== 'published' ||
-      new Date(announcement.publishAt) > new Date()
-    ) return;
-    let recipients = [];
-    if (announcement.audienceType === 'everyone') {
-      recipients = await roleRecipients(ANNOUNCEMENT_ROLES);
-    } else if (announcement.audienceType === 'roles') {
-      recipients = await roleRecipients(announcement.audienceRoles);
-    } else if (announcement.audienceType === 'users') {
-      const allRecipients = await roleRecipients(ANNOUNCEMENT_ROLES);
-      const selectedIds = announcement.audienceUsers.map(String);
-      recipients = allRecipients.filter(user =>
-        selectedIds.includes(String(user.userId || user.id || user.id))
-      );
-    }
-    if (!recipients.length) return;
-await notifyUsers(recipients, {
-  topic: 'announcement',
-  tone: announcement.priority === 'urgent'
-    ? 'danger'
-    : announcement.priority === 'important'
-      ? 'warning'
-      : 'info',
-  title: announcement.title,
-  message: announcement.description.slice(0, 180)
-}, actor);
-  } catch (error) {
-    console.error('Announcement notification failed:', error.message);
   }
 };
 const validateAudience = (type, roles, users) => {
@@ -232,14 +199,20 @@ router.post('/', protect(['admin']), upload.array('attachments', 10), async (req
       });
     }
     attachments = await uploadAttachments(req.files || []);
+    const wantNotify = parseFlag(req.body.notify, true);
+    const isDue = data.publishAt <= new Date();
     const announcement = await Announcement.create({
       ...data,
+      // scheduled for later: the scheduler sends the notification at publish time
+      notifyPending: data.status === 'published' && wantNotify && !isDue,
       attachments,
       createdBy: req.user.id,
       creatorName: req.user.name || req.user.fullname || req.user.email || 'Admin',
       creatorRole: req.user.role || 'admin'
     });
-    await sendAnnouncementNotifications(announcement, req.user);
+    if (announcement.status === 'published' && wantNotify && isDue) {
+      await sendAnnouncementNotifications(announcement, req.user);
+    }
     res.status(201).json({
       message: 'Announcement created successfully',
       announcement
@@ -347,6 +320,11 @@ router.patch('/:id', protect(['admin']), upload.array('attachments', 10), async 
     );
     newAttachments = await uploadAttachments(req.files || []);
     Object.assign(announcement, data);
+    // first publish notifies by default; edits to a live announcement only if asked
+    const wantNotify = parseFlag(req.body.notify, !wasAlreadyPublished);
+    const isDue = announcement.status === 'published' &&
+      new Date(announcement.publishAt) <= new Date();
+    announcement.notifyPending = announcement.status === 'published' && wantNotify && !isDue;
     announcement.attachments = [
       ...announcement.attachments.filter(
         item => !removeIds.includes(String(item._id))
@@ -355,9 +333,11 @@ router.patch('/:id', protect(['admin']), upload.array('attachments', 10), async 
     ];
     await announcement.save();
     await Promise.all(removedAttachments.map(deleteCloudinaryFile));
-    if (!wasAlreadyPublished) {
-  await sendAnnouncementNotifications(announcement, req.user);
-}
+    if (isDue && wantNotify) {
+      await sendAnnouncementNotifications(announcement, req.user, {
+        updated: wasAlreadyPublished
+      });
+    }
     res.json({
       message: 'Announcement updated successfully',
       announcement

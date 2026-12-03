@@ -152,7 +152,7 @@ export const notifyUsers = async (recipients, payload, actor) => {
         tone,
         title: fill(payload.title, who.actorName),
         message: fill(payload.message, who.actorName),
-        link: payload.link || linkFor(role, payload.topic),
+        link: payload.link || `${linkFor(role, payload.topic)}${payload.linkQuery || ''}`,
         ...who
       });
     }
