@@ -1,13 +1,21 @@
 Unzip into your project root (the folder that contains "frontend" and "backend").
-It replaces these 2 files. Backend is NOT touched. Then run: npm run build
+Frontend only - the backend is NOT touched. Then run: npm run build
 
-frontend/src/App.jsx    every page is now lazy-loaded (React.lazy + Suspense), so each role only
-                        downloads the code for the pages it opens. Sidebar/topbar stay on screen while a
-                        page loads. Added a small error boundary: if a new deploy removes an old file while
-                        a tab is open, the page reloads itself once (or shows a Reload button).
-                        Stays eager (needed on first paint): Login, Sidebar, Topbar, MiniPlayer, providers.
-frontend/src/Login.jsx  the three.js ribbons background loads AFTER the login form is shown, so the form
-                        appears much faster.
+REPLACES
+frontend/src/sme/SmeRecords.jsx            now a small container: loads data, holds filters + selection
 
-After building, test: login page, one page per role, and refresh on a deep link (e.g. /sme/calendar).
-Watch for pages whose styling looks different - see note in chat about CSS order.
+NEW FILES
+frontend/src/sme/records/recordsUtils.js   filter / sort / group helpers (plain functions, no React)
+frontend/src/sme/records/RecordFilters.jsx search + company + month + sort + clear
+frontend/src/sme/records/RecordList.jsx    compact list grouped by month (or by company)
+frontend/src/sme/records/RecordDetail.jsx  header + "Minutes" and "Recording & summary" tabs
+frontend/src/styles/smerecords.css         layout and styling for the above
+
+WHAT CHANGED FOR THE USER
+- Summary strip: approved records, companies, held this month, with recording.
+- Filters: company, month, sort (newest / oldest / company A-Z). Search now also looks at attendee names
+  and points discussed, not just subject and company.
+- Two-column layout: grouped list on the left, the selected record on the right. No more endless scroll
+  of fully expanded cards. On phones: list first, tap a record, "All records" button goes back.
+- Minutes and Grain recording are separate tabs (the Recording tab only shows if there is one).
+- Records are now ordered by meeting date (before: by approval time).
