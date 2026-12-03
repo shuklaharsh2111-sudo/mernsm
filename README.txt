@@ -2,20 +2,21 @@ Unzip into your project root (the folder that contains "frontend" and "backend")
 Frontend only - the backend is NOT touched. Then run: npm run build
 
 REPLACES
-frontend/src/sme/SmeRecords.jsx            now a small container: loads data, holds filters + selection
+frontend/src/sme/SmeSaved.jsx               now a small container: loads data, holds filters, builds groups
+                                            (the SMI "Saved" page uses this same component, so it gets the
+                                            new layout too - SmiSaved.jsx needs no change)
 
 NEW FILES
-frontend/src/sme/records/recordsUtils.js   filter / sort / group helpers (plain functions, no React)
-frontend/src/sme/records/RecordFilters.jsx search + company + month + sort + clear
-frontend/src/sme/records/RecordList.jsx    compact list grouped by month (or by company)
-frontend/src/sme/records/RecordDetail.jsx  header + "Minutes" and "Recording & summary" tabs
-frontend/src/styles/smerecords.css         layout and styling for the above
+frontend/src/sme/saved/savedUtils.js        filter / sort / group / stats / CSV helpers (plain functions)
+frontend/src/sme/saved/SavedFilters.jsx     type tabs + search, company, range, sort, grouping, clear, export
+frontend/src/sme/saved/SavedGroup.jsx       one heading ("Today" or a company) + its entries
+frontend/src/sme/saved/SavedItem.jsx        one saved SOP, long text collapses with "Show more"
+frontend/src/styles/smesaved.css            styling (new "sv-" prefix, won't clash with other CSS)
 
 WHAT CHANGED FOR THE USER
-- Summary strip: approved records, companies, held this month, with recording.
-- Filters: company, month, sort (newest / oldest / company A-Z). Search now also looks at attendee names
-  and points discussed, not just subject and company.
-- Two-column layout: grouped list on the left, the selected record on the right. No more endless scroll
-  of fully expanded cards. On phones: list first, tap a record, "All records" button goes back.
-- Minutes and Grain recording are separate tabs (the Recording tab only shows if there is one).
-- Records are now ordered by meeting date (before: by approval time).
+- Summary strip: total saved, last 7 days, this month, companies.
+- Entries are grouped under "Today / Yesterday / Fri, 27 Nov 2026" (or by company, switchable).
+- New filters: company and time range (all time / last 7 days / this month), sort newest or oldest.
+- Type tab counts now follow the other filters, so each count is what you get by clicking that tab.
+- Compact rows instead of big cards; long SOP text is clamped to 3 lines with "Show more".
+- Export CSV of whatever is currently shown (opens cleanly in Excel).
