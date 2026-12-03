@@ -1,14 +1,28 @@
-import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Bookmark } from 'lucide-react';
 import api from '../api';
-import { SOP_TYPES, errMsg, fmtDateTime, fmtDay, periodLabel, todayStr, typeLabel } from '../sopUtils';
+import { errMsg, fmtDateTime, fmtDay, periodLabel, todayStr, typeLabel } from '../sopUtils';
+import SavedFilters from './saved/SavedFilters';
+import SavedGroup from './saved/SavedGroup';
+import {
+  EMPTY_FILTERS,
+  buildHistory,
+  filterHistory,
+  groupHistory,
+  sortHistory,
+  summarize,
+  toCsv,
+  uniqueCompanies,
+} from './saved/savedUtils';
+import '../style.css';
+import '../styles/smesaved.css';
 
-// Every SOP the SME has ticked (saved automatically from the dashboard), newest first.
+// Every SOP the user has ticked (saved automatically from the dashboard).
+// Also used by the SMI workspace (SmiSaved passes base="/smi").
 const SmeSaved = ({ base = '/sme', workspace = 'SME WORKSPACE' }) => {
   const [assigned, setAssigned] = useState(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('all');
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
 
   useEffect(() => {
     let cancelled = false;
@@ -21,17 +35,35 @@ const SmeSaved = ({ base = '/sme', workspace = 'SME WORKSPACE' }) => {
     };
   }, [base]);
 
-  const history = (assigned || [])
-    .flatMap((a) => a.completions.map((c) => ({ ...c, sop: a })))
-    .sort((x, y) => new Date(y.at) - new Date(x.at));
+  const today = todayStr();
+  const history = useMemo(() => buildHistory(assigned || []), [assigned]);
+  const companies = useMemo(() => uniqueCompanies(history), [history]);
+  const stats = useMemo(() => summarize(history, today), [history, today]);
 
-  const q = query.trim().toLowerCase();
-  const shown = history.filter(
-    (h) =>
-      (tab === 'all' || h.sop.type === tab) &&
-      (!q || `${h.sop.company.name} ${h.sop.text}`.toLowerCase().includes(q))
-  );
-  const countOf = (type) => history.filter((h) => type === 'all' || h.sop.type === type).length;
+  // Everything except the type tab, so each tab's count shows what you would get by clicking it.
+  const scoped = useMemo(() => filterHistory(history, { ...filters, type: 'all' }, today), [history, filters, today]);
+  const typeCounts = useMemo(() => {
+    const c = { all: scoped.length, daily: 0, weekly: 0, monthly: 0 };
+    for (const h of scoped) c[h.sop.type] = (c[h.sop.type] || 0) + 1;
+    return c;
+  }, [scoped]);
+  const shown = useMemo(() => (filters.type === 'all' ? scoped : scoped.filter((h) => h.sop.type === filters.type)), [scoped, filters.type]);
+  const groups = useMemo(() => groupHistory(sortHistory(shown, filters.sort), filters.groupBy, today), [shown, filters.sort, filters.groupBy, today]);
+
+  const updateFilters = (patch) => setFilters((f) => ({ ...f, ...patch }));
+  const clearFilters = () => updateFilters({ type: 'all', query: '', company: 'all', range: 'all' });
+
+  const exportCsv = () => {
+    const csv = toCsv(sortHistory(shown, filters.sort), { periodLabel, fmtDay, fmtDateTime, typeLabel });
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `saved-sops-${today}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="dashboard-content scrollable">
@@ -45,49 +77,46 @@ const SmeSaved = ({ base = '/sme', workspace = 'SME WORKSPACE' }) => {
 
       {error && <p className="error-message" role="alert">{error}</p>}
 
-      <div className="sop-tabs">
-        {[{ value: 'all', label: 'All' }, ...SOP_TYPES].map((t) => (
-          <button key={t.value} type="button" className={tab === t.value ? 'active' : ''} onClick={() => setTab(t.value)}>
-            {t.label} ({countOf(t.value)})
-          </button>
-        ))}
-      </div>
-
-      <div className="search-row">
-        <div className="search-box">
-          <Search size={16} />
-          <input type="search" placeholder="Search company or SOP text…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-        <span className="muted">{shown.length} of {history.length} saved</span>
-      </div>
-
       {!assigned ? (
-        <p className="muted">Loading…</p>
-      ) : shown.length === 0 ? (
-        <div className="glass-panel">
-          <p className="muted">
-            {history.length ? 'Nothing matches.' : 'Nothing saved yet. Tick an SOP on your dashboard and it appears here.'}
-          </p>
+        !error && <p className="muted">Loading…</p>
+      ) : history.length === 0 ? (
+        <div className="glass-panel sv-empty">
+          <Bookmark size={28} />
+          <p className="muted">Nothing saved yet. Tick an SOP on your dashboard and it appears here.</p>
         </div>
       ) : (
-        <div className="sop-list">
-          {shown.map((h) => (
-            <div key={`${h.sop.id}-${h.period}`} className="glass-panel sme-sop done">
-              <div className="sop-item-top">
-                <span className={`sop-pill ${h.sop.type}`}>{typeLabel(h.sop.type)}</span>
-                <b>{h.sop.company.name}</b>
-                <span className="sop-done-tag">✓ Done</span>
-              </div>
-              <p className="sop-item-text">{h.sop.text}</p>
-              <dl className="saved-details">
-                <div><dt>Done for</dt><dd>{periodLabel(h.sop.type, h.period)}</dd></div>
-                <div><dt>SOP date</dt><dd>{fmtDay(h.sop.date)}</dd></div>
-                <div><dt>Saved on</dt><dd>{fmtDateTime(h.at)}</dd></div>
-                {h.sop.assignedBy && <div><dt>Assigned by</dt><dd>{h.sop.assignedBy.name}</dd></div>}
-              </dl>
+        <>
+          <div className="sv-stats">
+            <div className="sv-stat"><b>{stats.total}</b><span>Total saved</span></div>
+            <div className="sv-stat"><b>{stats.week}</b><span>Last 7 days</span></div>
+            <div className="sv-stat"><b>{stats.month}</b><span>This month</span></div>
+            <div className="sv-stat"><b>{stats.companies}</b><span>Companies</span></div>
+          </div>
+
+          <SavedFilters
+            filters={filters}
+            companies={companies}
+            typeCounts={typeCounts}
+            shown={shown.length}
+            total={history.length}
+            onChange={updateFilters}
+            onClear={clearFilters}
+            onExport={exportCsv}
+          />
+
+          {shown.length === 0 ? (
+            <div className="glass-panel sv-empty">
+              <p className="muted">Nothing matches your filters.</p>
+              <button type="button" className="btn-ghost" onClick={clearFilters}>Clear filters</button>
             </div>
-          ))}
-        </div>
+          ) : (
+            <div className="sv-groups">
+              {groups.map((g) => (
+                <SavedGroup key={g.key} group={g} byCompany={filters.groupBy === 'company'} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
