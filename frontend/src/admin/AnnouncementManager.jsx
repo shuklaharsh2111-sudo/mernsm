@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import {
   Megaphone, Plus, Search, Edit3, Trash2, X, Upload, CalendarDays, Users,
   Image as ImageIcon, FileText, Eye, AlertTriangle, CheckCircle2, Clock3, Send,
-  RefreshCw, Copy, Paperclip, Download, BellRing, Info, Inbox, FilePen
+  RefreshCw, Copy, Paperclip, Download, BellRing, Info, Inbox, FilePen,
+  Globe, UserCheck, Archive, Sparkles
 } from 'lucide-react';
 import api from '../api';
 import { useConfirm } from '../ConfirmContext';
@@ -14,6 +15,21 @@ import {
 } from '../components/announcementUtils';
 
 const PRIORITY_ICON = { urgent: AlertTriangle, important: BellRing, normal: Info };
+const PRIORITY_HINT = {
+  normal: 'General update',
+  important: 'Needs attention',
+  urgent: 'Act right away'
+};
+const STATUS_OPTIONS = [
+  ['published', 'Publish', Send],
+  ['draft', 'Draft', FilePen],
+  ['archived', 'Archive', Archive]
+];
+const AUDIENCE_OPTIONS = [
+  ['everyone', 'Everyone', 'All employees', Globe],
+  ['roles', 'By role', 'Pick job roles', UserCheck],
+  ['users', 'Specific users', 'By user ID', Users]
+];
 const MAX_FILES = 10;
 const MAX_SIZE = 10 * 1024 * 1024;
 
@@ -210,6 +226,12 @@ export default function AnnouncementManager() {
 
   const keptExisting = (editing?.attachments || []).filter((f) => !removedIds.includes(String(f._id)));
 
+  const filePreviews = useMemo(
+    () => files.map((f) => (f.type.startsWith('image/') ? URL.createObjectURL(f) : null)),
+    [files]
+  );
+  useEffect(() => () => filePreviews.forEach((u) => u && URL.revokeObjectURL(u)), [filePreviews]);
+
   const addFiles = (list) => {
     const selected = Array.from(list || []);
     if (!selected.length) return;
@@ -345,6 +367,19 @@ export default function AnnouncementManager() {
   }, [modal, detailId, saving]);
 
   const previewExcerpt = form.description.trim() || 'Your announcement text will appear here…';
+  const wordCount = form.description.trim() ? form.description.trim().split(/\s+/).length : 0;
+  const draftUserIds = form.audienceUsers.split(',').map((id) => id.trim()).filter(Boolean);
+  const audienceSummary = audienceLabel({
+    audienceType: form.audienceType,
+    audienceRoles: form.audienceRoles,
+    audienceUsers: draftUserIds
+  });
+  const scheduleSummary = form.status === 'draft'
+    ? 'Saved as draft'
+    : form.status === 'archived'
+      ? 'Archived'
+      : form.publishAt ? `Goes live ${formatDateTime(form.publishAt)}` : 'Publishes immediately';
+  const attachmentTotal = files.length + keptExisting.length;
 
   // ---------- render ----------
   return (
@@ -454,55 +489,78 @@ export default function AnnouncementManager() {
       {/* ---------- create / edit ---------- */}
       {modal && createPortal(
         <div className="ann-layer announcement-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}>
-          <form className="announcement-modal" onSubmit={saveAnnouncement}>
-            <div className="announcement-modal-header">
-              <div>
-                <span>COMMUNICATION CENTER</span>
-                <h2>{editing ? 'Edit announcement' : 'New announcement'}</h2>
+          <form className={`ann-composer ${form.priority}`} onSubmit={saveAnnouncement}>
+            <header className="cmp-head">
+              <span className="cmp-head-icon"><Megaphone size={22} /></span>
+              <div className="cmp-head-text">
+                <small>COMMUNICATION CENTER</small>
+                <h2>{editing ? 'Edit announcement' : 'Create announcement'}</h2>
+                <p>{editing ? 'Update the message, audience or schedule.' : 'Write your message, choose who sees it and when it goes live.'}</p>
               </div>
-              <button type="button" onClick={closeModal} aria-label="Close"><X /></button>
-            </div>
+              <button type="button" className="cmp-close" onClick={closeModal} aria-label="Close"><X size={18} /></button>
+            </header>
 
-            <div className="announcement-modal-body">
+            <div className="cmp-body">
               {formError && <div className="announcement-error">{formError}</div>}
 
-              <div className="ann-form-layout">
-                <div className="ann-form-main">
-                  <label className="announcement-field">
-                    <span>Title *</span>
-                    <input
-                      value={form.title}
-                      onChange={(e) => updateField('title', e.target.value)}
-                      placeholder="What is this announcement about?"
-                      maxLength={180}
-                      required
-                    />
-                    <small className="ann-count">{form.title.length}/180</small>
-                  </label>
+              <div className="cmp-grid">
+                <div className="cmp-main">
+                  <section className="cmp-card">
+                    <div className="cmp-card-head"><b>1</b><span>Message</span></div>
 
-                  <label className="announcement-field">
-                    <span>Message *</span>
-                    <textarea
-                      value={form.description}
-                      onChange={(e) => updateField('description', e.target.value)}
-                      placeholder="Write your announcement. Links are made clickable automatically."
-                      rows={8}
-                      required
-                    />
-                  </label>
+                    <label className="cmp-field">
+                      <span className="cmp-label">Title <i>*</i></span>
+                      <input
+                        className="cmp-title"
+                        value={form.title}
+                        onChange={(e) => updateField('title', e.target.value)}
+                        placeholder="Give your announcement a clear headline"
+                        maxLength={180}
+                        required
+                        autoFocus
+                      />
+                      <small className="cmp-hint right">{form.title.length}/180</small>
+                    </label>
 
-                  <div className="announcement-field">
-                    <span>Attachments <em className="ann-optional">{files.length + keptExisting.length}/{MAX_FILES}</em></span>
+                    <label className="cmp-field">
+                      <span className="cmp-label">Details <i>*</i></span>
+                      <div className="cmp-editor">
+                        <textarea
+                          value={form.description}
+                          onChange={(e) => updateField('description', e.target.value)}
+                          placeholder="Write your announcement. Links are made clickable automatically."
+                          rows={8}
+                          required
+                        />
+                        <div className="cmp-editor-foot">
+                          <span><Sparkles size={13} /> Links turn clickable automatically</span>
+                          <span>{wordCount} word{wordCount === 1 ? '' : 's'} · {form.description.length} chars</span>
+                        </div>
+                      </div>
+                    </label>
+                  </section>
+
+                  <section className="cmp-card">
+                    <div className="cmp-card-head">
+                      <b>2</b><span>Attachments</span>
+                      <em>{attachmentTotal}/{MAX_FILES}</em>
+                    </div>
+
                     <div
-                      className={`announcement-upload ${dragging ? 'drag' : ''}`}
+                      className={`cmp-drop ${dragging ? 'drag' : ''}`}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => fileRef.current?.click()}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click(); } }}
                       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                       onDragLeave={() => setDragging(false)}
                       onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}
                     >
-                      <Upload size={22} />
-                      <strong>Drop files here or click to browse</strong>
-                      <small>Images, PDF, DOC, DOCX, XLS, XLSX, TXT · up to 10 MB each</small>
+                      <span className="cmp-drop-icon"><Upload size={22} /></span>
+                      <div>
+                        <strong>Drop files here or <u>browse</u></strong>
+                        <small>Images, PDF, DOC, DOCX, XLS, XLSX, TXT · up to 10 MB each</small>
+                      </div>
                       <input
                         ref={fileRef}
                         type="file"
@@ -512,23 +570,31 @@ export default function AnnouncementManager() {
                       />
                     </div>
 
-                    {(keptExisting.length > 0 || files.length > 0) && (
-                      <div className="announcement-file-list">
+                    {attachmentTotal > 0 && (
+                      <div className="cmp-files">
                         {keptExisting.map((file) => (
-                          <div className="announcement-file" key={file._id}>
-                            {isImage(file) ? <ImageIcon size={16} /> : <FileText size={16} />}
-                            <span>{file.name}</span>
-                            <small>{formatBytes(file.size)}</small>
+                          <div className="cmp-file" key={file._id}>
+                            <span className="cmp-thumb">
+                              {isImage(file) ? <img src={file.url} alt="" /> : <FileText size={18} />}
+                            </span>
+                            <div>
+                              <strong title={file.name}>{file.name}</strong>
+                              <small>{formatBytes(file.size) || 'Attached'}</small>
+                            </div>
                             <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setRemovedIds((prev) => [...prev, String(file._id)])}>
                               <X size={14} />
                             </button>
                           </div>
                         ))}
                         {files.map((file, index) => (
-                          <div className="announcement-file new" key={`${file.name}-${index}`}>
-                            {file.type.startsWith('image/') ? <ImageIcon size={16} /> : <FileText size={16} />}
-                            <span>{file.name}</span>
-                            <small>{formatBytes(file.size)}</small>
+                          <div className="cmp-file new" key={`${file.name}-${index}`}>
+                            <span className="cmp-thumb">
+                              {filePreviews[index] ? <img src={filePreviews[index]} alt="" /> : <FileText size={18} />}
+                            </span>
+                            <div>
+                              <strong title={file.name}>{file.name}</strong>
+                              <small>{formatBytes(file.size)} · new</small>
+                            </div>
                             <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setFiles((prev) => prev.filter((_, i) => i !== index))}>
                               <X size={14} />
                             </button>
@@ -536,67 +602,46 @@ export default function AnnouncementManager() {
                         ))}
                       </div>
                     )}
-                  </div>
+                  </section>
                 </div>
 
-                <aside className="ann-form-side">
-                  <div className="ann-panel">
-                    <div className="ann-panel-title">Priority</div>
-                    <div className="ann-segment prio">
-                      {PRIORITIES.map((p) => (
-                        <button
-                          type="button"
-                          key={p.value}
-                          className={`${p.value} ${form.priority === p.value ? 'active' : ''}`}
-                          onClick={() => updateField('priority', p.value)}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
+                <aside className="cmp-side">
+                  <section className="cmp-card tight">
+                    <div className="cmp-card-head"><b>3</b><span>Priority</span></div>
+                    <div className="cmp-prio">
+                      {PRIORITIES.map((p) => {
+                        const Icon = PRIORITY_ICON[p.value] || Info;
+                        return (
+                          <button
+                            type="button"
+                            key={p.value}
+                            className={`${p.value} ${form.priority === p.value ? 'active' : ''}`}
+                            onClick={() => updateField('priority', p.value)}
+                            aria-pressed={form.priority === p.value}
+                          >
+                            <Icon size={17} />
+                            <strong>{p.label}</strong>
+                            <small>{PRIORITY_HINT[p.value]}</small>
+                          </button>
+                        );
+                      })}
                     </div>
-                  </div>
+                  </section>
 
-                  <div className="ann-panel">
-                    <div className="ann-panel-title">Status</div>
-                    <div className="ann-segment">
-                      {[['published', 'Published'], ['draft', 'Draft'], ['archived', 'Archived']].map(([value, label]) => (
-                        <button
-                          type="button"
-                          key={value}
-                          className={form.status === value ? 'active' : ''}
-                          onClick={() => updateField('status', value)}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="ann-panel">
-                    <div className="ann-panel-title">Schedule</div>
-                    <label className="announcement-field compact">
-                      <span><CalendarDays size={13} /> Publish at</span>
-                      <input type="datetime-local" value={form.publishAt} onChange={(e) => updateField('publishAt', e.target.value)} />
-                      <small>Leave empty to publish now.</small>
-                    </label>
-                    <label className="announcement-field compact">
-                      <span><Clock3 size={13} /> Expires at</span>
-                      <input type="datetime-local" value={form.expiresAt} onChange={(e) => updateField('expiresAt', e.target.value)} />
-                      <small>Leave empty for no expiry.</small>
-                    </label>
-                  </div>
-
-                  <div className="ann-panel">
-                    <div className="ann-panel-title">Audience</div>
-                    <div className="ann-segment">
-                      {[['everyone', 'Everyone'], ['roles', 'Roles'], ['users', 'Users']].map(([value, label]) => (
+                  <section className="cmp-card tight">
+                    <div className="cmp-card-head"><b>4</b><span>Audience</span></div>
+                    <div className="cmp-aud">
+                      {AUDIENCE_OPTIONS.map(([value, label, hint, Icon]) => (
                         <button
                           type="button"
                           key={value}
                           className={form.audienceType === value ? 'active' : ''}
                           onClick={() => updateField('audienceType', value)}
+                          aria-pressed={form.audienceType === value}
                         >
-                          {label}
+                          <span className="cmp-aud-icon"><Icon size={16} /></span>
+                          <div><strong>{label}</strong><small>{hint}</small></div>
+                          <i />
                         </button>
                       ))}
                     </div>
@@ -617,40 +662,80 @@ export default function AnnouncementManager() {
                     )}
 
                     {form.audienceType === 'users' && (
-                      <label className="announcement-field compact">
+                      <label className="cmp-field">
                         <textarea
+                          className="cmp-mini"
                           rows={3}
                           value={form.audienceUsers}
                           onChange={(e) => updateField('audienceUsers', e.target.value)}
                           placeholder="Paste user IDs separated by commas"
                         />
-                        <small>Valid MongoDB user IDs, comma separated.</small>
+                        <small className="cmp-hint">Valid MongoDB user IDs, comma separated.</small>
                       </label>
                     )}
-                  </div>
+                  </section>
 
-                  <div className="ann-panel ann-preview">
-                    <div className="ann-panel-title">Preview</div>
-                    <div className={`ann-card ${form.priority}`}>
-                      <div className="ann-card-top">
+                  <section className="cmp-card tight">
+                    <div className="cmp-card-head"><b>5</b><span>Delivery</span></div>
+                    <div className="cmp-status">
+                      {STATUS_OPTIONS.map(([value, label, Icon]) => (
+                        <button
+                          type="button"
+                          key={value}
+                          className={form.status === value ? 'active' : ''}
+                          onClick={() => updateField('status', value)}
+                          aria-pressed={form.status === value}
+                        >
+                          <Icon size={15} /> {label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="cmp-dates">
+                      <label className="cmp-field">
+                        <span className="cmp-label"><CalendarDays size={13} /> Publish at</span>
+                        <input className="cmp-mini" type="datetime-local" value={form.publishAt} onChange={(e) => updateField('publishAt', e.target.value)} />
+                        <small className="cmp-hint">Empty = publish now</small>
+                      </label>
+                      <label className="cmp-field">
+                        <span className="cmp-label"><Clock3 size={13} /> Expires at</span>
+                        <input className="cmp-mini" type="datetime-local" value={form.expiresAt} onChange={(e) => updateField('expiresAt', e.target.value)} />
+                        <small className="cmp-hint">Empty = no expiry</small>
+                      </label>
+                    </div>
+                  </section>
+
+                  <section className="cmp-card tight cmp-preview">
+                    <div className="cmp-card-head"><Eye size={15} /><span>Live preview</span></div>
+                    <div className={`cmp-pcard ${form.priority}`}>
+                      <div className="cmp-pcard-top">
                         <PriorityBadge priority={form.priority} />
                         <span className="ann-time">Just now</span>
                       </div>
                       <h3>{form.title.trim() || 'Announcement title'}</h3>
-                      <p className="ann-excerpt">{previewExcerpt}</p>
+                      <p>{previewExcerpt}</p>
+                      <div className="cmp-pcard-meta">
+                        <span><Users size={12} /> {audienceSummary}</span>
+                        {attachmentTotal > 0 && <span><Paperclip size={12} /> {attachmentTotal}</span>}
+                      </div>
                     </div>
-                  </div>
+                  </section>
                 </aside>
               </div>
             </div>
 
-            <div className="announcement-modal-footer">
-              <button type="button" className="announcement-secondary-btn" onClick={closeModal}>Cancel</button>
-              <button type="submit" className="announcement-primary-btn" disabled={saving}>
-                {saving ? <RefreshCw className="spin" size={17} /> : <Send size={17} />}
-                {saving ? 'Saving...' : editing ? 'Save changes' : form.status === 'draft' ? 'Save draft' : 'Publish'}
-              </button>
-            </div>
+            <footer className="cmp-foot">
+              <div className="cmp-summary">
+                <span><Users size={13} /> {audienceSummary}</span>
+                <span><CalendarDays size={13} /> {scheduleSummary}</span>
+              </div>
+              <div className="cmp-actions">
+                <button type="button" className="announcement-secondary-btn" onClick={closeModal}>Cancel</button>
+                <button type="submit" className="announcement-primary-btn" disabled={saving}>
+                  {saving ? <RefreshCw className="spin" size={17} /> : <Send size={17} />}
+                  {saving ? 'Saving...' : editing ? 'Save changes' : form.status === 'draft' ? 'Save draft' : 'Publish'}
+                </button>
+              </div>
+            </footer>
           </form>
         </div>,
         document.body
