@@ -50,11 +50,14 @@ const announcementSchema = new mongoose.Schema({
   },
   creatorName: { type: String, default: '' },
   creatorRole: { type: String, default: 'admin' },
+  // true while a scheduled announcement is waiting for its publish time to send notifications
+  notifyPending: { type: Boolean, default: false },
   readBy: [readSchema]
 }, { timestamps: true });
 
 announcementSchema.index({ status: 1, publishAt: 1, expiresAt: 1 });
 announcementSchema.index({ createdBy: 1, createdAt: -1 });
+announcementSchema.index({ notifyPending: 1, publishAt: 1 });
 
 const Announcement = mongoose.models.Announcement ||
   mongoose.model('Announcement', announcementSchema);

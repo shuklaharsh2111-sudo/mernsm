@@ -259,7 +259,7 @@ export const CLIENT_NAV = [
   },
   {
     heading: 'Account', items: [
-      { title: 'Announcements', path: '/rm/announcements', icon: Megaphone },
+      { title: 'Announcements', path: '/client/announcements', icon: Megaphone },
       { title: 'Chat', path: '/client/chat', icon: MessageCircle },
       { title: 'Settings', path: '/client/settings', icon: Settings }
     ]

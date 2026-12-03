@@ -1476,3 +1476,58 @@ textarea.cmp-mini { resize: vertical; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .announcement-page *, .ann-layer *, .ann-toast { animation: none !important; transition: none !important; }
 }
+
+/* ---------- composer: notification switch ---------- */
+.cmp-notify {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 12px;
+  color: var(--ann-ink);
+  text-align: left;
+  background: var(--ann-surface);
+  border: 1px solid var(--ann-line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.cmp-notify > div { flex: 1; min-width: 0; }
+.cmp-notify strong { display: block; font-size: 12.5px; font-weight: 600; }
+.cmp-notify small { color: var(--ann-muted); font-size: 10.5px; }
+.cmp-notify-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ann-muted);
+  background: var(--ann-surface-3);
+  border-radius: 9px;
+  transition: .2s ease;
+}
+.cmp-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  background: var(--ann-surface-3);
+  border: 1px solid var(--ann-line);
+  border-radius: 20px;
+  transition: .2s ease;
+}
+.cmp-switch b {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: var(--ann-muted);
+  border-radius: 50%;
+  transition: .2s ease;
+}
+.cmp-notify:hover { border-color: var(--ann-orange); }
+.cmp-notify.on { border-color: var(--ann-orange); background: rgba(242, 107, 15, .08); }
+.cmp-notify.on .cmp-notify-icon { color: #fff; background: linear-gradient(135deg, var(--ann-orange), #d92d0a); }
+.cmp-notify.on .cmp-switch { background: var(--ann-orange); border-color: var(--ann-orange); }
+.cmp-notify.on .cmp-switch b { left: 18px; background: #fff; }
