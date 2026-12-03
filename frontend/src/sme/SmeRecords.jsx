@@ -1,17 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, Users } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import api from '../api';
-import MomDetails from '../components/MomDetails';
-import RecordingPanel from '../components/RecordingPanel';
-import { errMsg, fmtDay, fmtDateTime, fmtClock } from '../sopUtils';
+import { errMsg, todayStr } from '../sopUtils';
+import RecordFilters from './records/RecordFilters';
+import RecordList from './records/RecordList';
+import RecordDetail from './records/RecordDetail';
+import {
+  EMPTY_FILTERS,
+  filterRecords,
+  groupRecords,
+  monthKey,
+  sortRecords,
+  summarize,
+  uniqueCompanies,
+  uniqueMonths,
+} from './records/recordsUtils';
 import '../style.css';
 import '../styles/mom.css';
+import '../styles/smerecords.css';
 
 // Approved MOMs, saved with all their details.
+// Layout: filters on top, grouped list on the left, the selected record on the right
+// (on small screens it is list first, then the record full-width with a back button).
 const SmeRecords = () => {
   const [records, setRecords] = useState(null);
   const [error, setError] = useState('');
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [selectedId, setSelectedId] = useState(null);
+  const [detailOpen, setDetailOpen] = useState(false); // small screens only
 
   useEffect(() => {
     let cancelled = false;
@@ -24,10 +40,26 @@ const SmeRecords = () => {
     };
   }, []);
 
-  const shown = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (records || []).filter((r) => !q || r.subject.toLowerCase().includes(q) || r.company.name.toLowerCase().includes(q));
-  }, [records, query]);
+  const companies = useMemo(() => uniqueCompanies(records || []), [records]);
+  const months = useMemo(() => uniqueMonths(records || []), [records]);
+  const stats = useMemo(() => summarize(records || [], monthKey(todayStr())), [records]);
+
+  const shown = useMemo(() => sortRecords(filterRecords(records || [], filters), filters.sort), [records, filters]);
+  const groups = useMemo(() => groupRecords(shown, filters.sort), [shown, filters.sort]);
+
+  // Open record: the one clicked, otherwise the first one in the list.
+  const selected = shown.find((r) => r.id === selectedId) || shown[0] || null;
+  const showDetail = detailOpen && shown.some((r) => r.id === selectedId);
+
+  const updateFilters = (patch) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setDetailOpen(false);
+  };
+  const clearFilters = () => updateFilters({ query: '', company: 'all', month: 'all' });
+  const openRecord = (id) => {
+    setSelectedId(id);
+    setDetailOpen(true);
+  };
 
   return (
     <div className="dashboard-content scrollable">
@@ -39,42 +71,50 @@ const SmeRecords = () => {
         </div>
       </div>
 
-      <label className="search-box" style={{ marginBottom: 18, maxWidth: 420 }}>
-        <Search size={16} />
-        <input value={query} placeholder="Search by subject or company" onChange={(e) => setQuery(e.target.value)} />
-      </label>
-
       {error && <p className="error-message" role="alert">{error}</p>}
 
       {!records ? (
         !error && <p className="muted">Loading…</p>
-      ) : shown.length === 0 ? (
-        <div className="glass-panel">
-          <p className="muted">{records.length === 0 ? 'No approved MOMs yet. They appear here once the admin approves them.' : 'No records match your search.'}</p>
+      ) : records.length === 0 ? (
+        <div className="glass-panel rc-empty">
+          <FolderOpen size={28} />
+          <p className="muted">No approved MOMs yet. They appear here once the admin approves them.</p>
         </div>
       ) : (
-        <div className="mom-list">
-          {shown.map((r) => (
-            <div key={r.id} className="glass-panel mom-card">
-              <div className="mom-card-head">
-                <div>
-                  <span className="mom-card-company">{r.company.name}</span>
-                  <h3 className="mom-card-title">{r.subject}</h3>
-                  <p className="mom-card-sub">
-                    <Users size={12} style={{ verticalAlign: '-2px' }} /> {r.attendees.length} attendees · Meeting held {fmtDay(r.date)}, {fmtClock(r.time)}
-                  </p>
-                </div>
-                <div className="mom-card-side">
-                  <span className="status-pill approved">approved</span>
-                  <span>Approved {fmtDateTime(r.mom.reviewedAt)}</span>
-                </div>
-              </div>
+        <>
+          <div className="rc-stats">
+            <div className="rc-stat"><b>{stats.total}</b><span>Approved records</span></div>
+            <div className="rc-stat"><b>{stats.companies}</b><span>Companies</span></div>
+            <div className="rc-stat"><b>{stats.thisMonth}</b><span>Held this month</span></div>
+            <div className="rc-stat"><b>{stats.recorded}</b><span>With recording</span></div>
+          </div>
 
-              <MomDetails mom={r.mom} />
-              <RecordingPanel meeting={r} />
+          <RecordFilters
+            filters={filters}
+            companies={companies}
+            months={months}
+            onChange={updateFilters}
+            onClear={clearFilters}
+            shown={shown.length}
+            total={records.length}
+          />
+
+          {shown.length === 0 ? (
+            <div className="glass-panel rc-empty">
+              <p className="muted">No records match your filters.</p>
+              <button type="button" className="btn-ghost" onClick={clearFilters}>Clear filters</button>
             </div>
-          ))}
-        </div>
+          ) : (
+            <div className={`rc-layout${showDetail ? ' detail-open' : ''}`}>
+              <div className="rc-list-col">
+                <RecordList groups={groups} selectedId={selected?.id} onSelect={openRecord} />
+              </div>
+              <div className="rc-detail-col">
+                {selected && <RecordDetail key={selected.id} record={selected} onBack={() => setDetailOpen(false)} />}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
