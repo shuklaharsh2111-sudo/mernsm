@@ -160,7 +160,7 @@ const SmeCalendar = () => {
                   aria-pressed={isActive}
                   title={`Show ${c.name}'s calendar`}
                 >
-                  <CompanyBadge company={c} size={32} showName />
+                  <CompanyBadge company={c} size={72} showName />
                 </button>
               </div>
             );
