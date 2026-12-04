@@ -29,6 +29,7 @@ const candidateSchema = new mongoose.Schema(
     matchedSkills: { type: [String], default: [] },
     missingSkills: { type: [String], default: [] },
     autoShortlisted: { type: Boolean, default: false },
+    shortlistLocked: { type: Boolean, default: false },   // HR ticked/unticked "CV shortlisted" by hand: stop auto-changing it
     remarkStatus: { type: String, default: '', enum: ['', ...REMARK_STATUSES] },        // "Remark" dropdown
     interviewStatus: { type: String, default: '', enum: ['', ...INTERVIEW_STATUSES] },  // "Interview Status" dropdown
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Hr' }

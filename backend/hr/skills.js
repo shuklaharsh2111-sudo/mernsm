@@ -97,7 +97,7 @@ const fromSection = (text) => {
 // Well-known tools mentioned anywhere in the resume
 const fromKnown = (text) => KNOWN_RES.filter(({ re }) => re.test(text)).map(({ name }) => name);
 
-export const findSkills = (text, { max = 20, maxLen = 500 } = {}) => {
+export const findSkills = (text, { max = 40, maxLen = 500 } = {}) => {
   const body = String(text || '');
   if (!body.trim()) return '';
   const seen = new Set();
