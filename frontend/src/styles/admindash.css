@@ -256,3 +256,12 @@ button.ad-link:disabled { opacity: .6; cursor: default; }
   .admin-dash.super-dash .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-grid.four { grid-template-columns: 1fr; }
 }
+
+/* HR dashboard: same one-screen fit as the admin dashboard (avatar rows, three lists at the bottom) */
+.admin-dash .ad-row { gap: 10px; }
+.admin-dash .ad-row-meta { min-width: 56px; }
+@media (min-width: 801px) {
+  .admin-dash .ad-bottom.three { flex: 0 0 auto; }
+  .admin-dash .ad-bottom.three .ad-row { padding: 4px 10px; }
+  .admin-dash .ad-bottom.three .ad-avatar { width: 24px; height: 24px; font-size: 9px; }
+}
