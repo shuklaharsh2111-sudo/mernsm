@@ -39,13 +39,27 @@ const bannedPayload = (user) => ({
     : 'Your account has been banned. Please contact your admin.',
   reason: user.banReason || ''
 });
-const getUserDetails = (user, role) => ({
+// The person this user reports to (shown in the sidebar). Stored as reportingManagerId on every
+// team account; the id points at a reporting manager (or, for older data, an admin).
+const resolveReportingManager = async (account) => {
+  if (!account?.reportingManagerId) return null;
+  try {
+    const found = (await roleModels.reporting_manager.findById(account.reportingManagerId).select('name fullname email').lean())
+      || (await roleModels.admin.findById(account.reportingManagerId).select('name fullname email').lean());
+    if (!found) return null;
+    return { id: String(found._id), name: found.name || found.fullname || found.email, email: found.email || '' };
+  } catch {
+    return null;
+  }
+};
+const getUserDetails = (user, role, reportingManager = null) => ({
   id: String(user._id),
   name: user.name || user.fullname || user.email,
   email: user.email,
   avatar: user.avatar || user.profileImage || '',
   role: role.toLowerCase(),
-  isSuperAdmin: role === 'admin' && !!user.isSuperAdmin
+  isSuperAdmin: role === 'admin' && !!user.isSuperAdmin,
+  reportingManager
 });
 const getAuthenticatedIdentity = async (req) => {
   const token = req.cookies?.token;
@@ -148,7 +162,7 @@ router.post('/login', async (req, res) => {
     clearImpersonationCookie(res);
     return res.status(200).json({
       message: 'Login successful',
-      user: getUserDetails(user, role)
+      user: getUserDetails(user, role, await resolveReportingManager(user))
     });
   } catch (error) {
     console.error('Login Error:', error);
@@ -162,7 +176,7 @@ router.get('/me', async (req, res) => {
     const Model = roleModels[user.role];
     const account = await Model.findById(user.id).lean();
     return res.json({
-      user: getUserDetails(account, user.role),
+      user: getUserDetails(account, user.role, await resolveReportingManager(account)),
       isImpersonating: !!impersonator,
       impersonator
     });

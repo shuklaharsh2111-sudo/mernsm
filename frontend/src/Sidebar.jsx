@@ -9,10 +9,10 @@ const initialsOf = (name = 'User') =>
 const Sidebar = ({ collapsed = false, onToggle, mobileOpen = false, onClose }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const isSME = user?.role === 'sme';
+  // every team panel shows who the user reports to; admins sit at the top, so they have no manager
+  const showManager = !!user && user.role !== 'admin';
   const groups = navFor(user?.role, !!user?.isSuperAdmin);
-  const manager =
-    user?.reportingManager || user?.reporting_manager || user?.defaultAdmin || user?.adminDetails || null;
+  const manager = user?.reportingManager || null;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   // Close the confirmation with Esc (unless the logout is already running)
@@ -85,10 +85,10 @@ const Sidebar = ({ collapsed = false, onToggle, mobileOpen = false, onClose }) =
             <em className={`side-role ${user?.isSuperAdmin ? 'super_admin' : user?.role}`}>{user?.isSuperAdmin ? 'SUPER ADMIN' : user?.role?.replace(/_/g, ' ').toUpperCase()}</em>
           </div>
         </div>
-        {isSME && (
-          <div className="side-manager">
+        {showManager && (
+          <div className="side-manager" title={manager?.email || undefined}>
             <span>Reporting manager</span>
-            <strong>{manager?.name || 'Admin'}</strong>
+            <strong>{manager?.name || 'Not assigned'}</strong>
           </div>
         )}
         <button type="button" className="side-logout" onClick={() => setConfirmOpen(true)} title={collapsed ? 'Logout' : undefined}>
