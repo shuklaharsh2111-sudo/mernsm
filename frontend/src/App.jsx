@@ -53,7 +53,7 @@ const HrEmployees = lazy(() => import('./hr/HrEmployees'));
 const HrOnline = lazy(() => import('./hr/HrOnline'));
 const HrAttendance = lazy(() => import('./hr/HrAttendance'));
 const HrRecruitment = lazy(() => import('./hr/HrRecruitment'));
-const HrDashboard = lazy(() => import('./hr/hrdashboard'));
+const HrDashboard = lazy(() => import('./hr/HrDashboard'));
 const HrBaseSkills = lazy(() => import('./hr/HrBaseSkills'));
 const InfluencerPage = lazy(() => import('./components/InfluencerPage'));
 const SuggestionsPage = lazy(() => import('./components/SuggestionsPage'));
