@@ -226,9 +226,6 @@ const SmeDashboard = () => {
     <div className="dashboard-content scrollable dash-glass sme-compact sme-roomy sme-board-layout">
       {/* TOP STRIP: companies as small chips */}
       <div className="sm-top">
-        <div className="sm-top-label">
-          My companies <span>{slots.filter(Boolean).length}/{SLOTS}</span>
-        </div>
         {error && (
           <p className="error-message sc-error" role="alert">
             {error}
@@ -237,9 +234,9 @@ const SmeDashboard = () => {
         <div className="company-row sm-company-row" aria-label="Your companies">
           {slots.map((c, i) =>
             c ? (
-              <CompanyBadge key={c.id} company={c} size={56} showName />
+              <CompanyBadge key={c.id} company={c} size={76} showName />
             ) : (
-              <EmptyBadge key={`empty-${i}`} size={56} showName />
+              <EmptyBadge key={`empty-${i}`} size={76} showName />
             )
           )}
         </div>
