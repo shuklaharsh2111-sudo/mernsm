@@ -7,6 +7,7 @@ import Meeting from '../meeting/Meeting.js';
 import Company from '../company/Company.js';
 import Attendance from '../attendance/Attendance.js';
 import { getOfficeConfig } from '../attendance/geo.js';
+import { getLateAfter } from '../attendance/settings.js';
 import { Smi, Des, Hr, ReportingManager } from '../admin/UserModels.js';
 import mongoose from 'mongoose';
 import { notifyUsers } from '../notifications/notify.js';
@@ -432,6 +433,7 @@ router.get('/attendance', async (req, res) => {
   const office = getOfficeConfig();
   res.json({
     office: { configured: office.configured, radius: office.radius },
+    lateAfter: getLateAfter(),
     records: records.map((r) => ({
       id: r._id,
       userId: r.userId,
