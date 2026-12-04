@@ -370,8 +370,7 @@ const AppRoutes = () => {
           <Route path="/client" element={<ClientDashboard />} />
           <Route path="/client/calendar" element={<ClientCalendar />} />
           <Route path="/client/forms" element={<ClientForms />} />
-          <Route path="/client/announcements" element={<AnnouncementFeed />} />
-          <Route path="/client/chat" element={<Chat />} />
+          <Route path="/client/suggestions" element={<SuggestionsPage />} />
           <Route path="/client/settings" element={<ProfileSettings workspace="CLIENT WORKSPACE" />} />
         </Route>
       </Route>
