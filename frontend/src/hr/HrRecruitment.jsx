@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { UploadCloud, FileText, Search, Trash2, X, LoaderCircle, Users, UserCheck, PhoneCall, CalendarClock, Download, ChevronDown, Mail, Phone, Pencil } from 'lucide-react';
+import { UploadCloud, FileText, Search, Trash2, X, LoaderCircle, Users, UserCheck, PhoneCall, CalendarClock, Download, ChevronDown, Check, Mail, Phone, Pencil } from 'lucide-react';
 import api from '../api';
 import { errMsg, todayStr } from '../sopUtils';
 import { buildXlsx, downloadBlob } from './xlsxExport';
@@ -34,23 +34,25 @@ const FILTERS = [
 ];
 // Dropdown choices (colours follow the recruitment sheet)
 const REMARK_OPTIONS = [
-  { value: 'Shortlisted', bg: '#cfe3f5', fg: '#1f5f99' },
-  { value: 'HOLD', bg: '#111111', fg: '#ffd84d' },
-  { value: 'Absconded', bg: '#9b1c1c', fg: '#ffe3e3' },
-  { value: 'Rejected by Candidate', bg: '#f6cfc7', fg: '#a3402c' },
-  { value: 'Unanswered', bg: '#f3dc8f', fg: '#7a5a00' },
-  { value: 'Telephonic Rejected', bg: '#2b2160', fg: '#ffffff' },
-  { value: 'Out of Mumbai', bg: '#d3e1ea', fg: '#2c6b7a' },
+  { value: 'Shortlisted', bg: '#cfe3f5', fg: '#1f5f99', tone: 'blue' },
+  { value: 'HOLD', bg: '#111111', fg: '#ffd84d', tone: 'amber' },
+  { value: 'Absconded', bg: '#9b1c1c', fg: '#ffe3e3', tone: 'rose' },
+  { value: 'Rejected by Candidate', bg: '#f6cfc7', fg: '#a3402c', tone: 'orange' },
+  { value: 'Unanswered', bg: '#f3dc8f', fg: '#7a5a00', tone: 'slate' },
+  { value: 'Telephonic Rejected', bg: '#2b2160', fg: '#ffffff', tone: 'violet' },
+  { value: 'Out of Mumbai', bg: '#d3e1ea', fg: '#2c6b7a', tone: 'teal' },
 ];
 const INTERVIEW_OPTIONS = [
-  { value: 'Selected', bg: '#cfe3f5', fg: '#1f6a8a' },
-  { value: 'HOLD', bg: '#111111', fg: '#ffd84d' },
-  { value: 'Absconded', bg: '#9b1c1c', fg: '#ffe3e3' },
-  { value: 'Rejected 1st Round', bg: '#1c1c1c', fg: '#ffffff' },
-  { value: 'Rejected 2nd Round', bg: '#1f5666', fg: '#ffffff' },
-  { value: 'Rejected', bg: '#c0392b', fg: '#ffffff' },
+  { value: 'Selected', bg: '#cfe3f5', fg: '#1f6a8a', tone: 'green' },
+  { value: 'HOLD', bg: '#111111', fg: '#ffd84d', tone: 'amber' },
+  { value: 'Absconded', bg: '#9b1c1c', fg: '#ffe3e3', tone: 'rose' },
+  { value: 'Rejected 1st Round', bg: '#1c1c1c', fg: '#ffffff', tone: 'orange' },
+  { value: 'Rejected 2nd Round', bg: '#1f5666', fg: '#ffffff', tone: 'violet' },
+  { value: 'Rejected', bg: '#c0392b', fg: '#ffffff', tone: 'red' },
 ];
-// Coloured pill dropdown (the menu opens in a portal so the scrolling table never clips it)
+// Status dropdown (Remark / Interview Status). Colours come from the theme: each option is a tinted
+// pill with a dot, so it reads well in every theme. The menu opens in a portal so the scrolling
+// table never clips it.
 const StatusSelect = ({ value, options, onChange, label, disabled = false, disabledHint = '' }) => {
   const [pos, setPos] = useState(null);
   const btnRef = useRef(null);
@@ -72,9 +74,9 @@ const StatusSelect = ({ value, options, onChange, label, disabled = false, disab
     if (disabled) return undefined;
     if (pos) return setPos(null);
     const r = btnRef.current.getBoundingClientRect();
-    const menuH = (options.length + 1) * 38 + 16;
+    const menuH = (options.length + (value ? 1 : 0)) * 40 + 20;
     const top = r.bottom + menuH > window.innerHeight ? Math.max(8, r.top - menuH - 4) : r.bottom + 4;
-    setPos({ top, left: r.left, width: Math.max(r.width, 190) });
+    setPos({ top, left: r.left, width: Math.max(r.width, 200) });
   };
   const pick = (v) => { setPos(null); if (v !== value) onChange(v); };
   return (
@@ -82,8 +84,7 @@ const StatusSelect = ({ value, options, onChange, label, disabled = false, disab
       <button
         ref={btnRef}
         type="button"
-        className={`hr-status-btn${current ? '' : ' empty'}`}
-        style={current ? { background: current.bg, color: current.fg } : undefined}
+        className={`hr-status-btn${current ? ` tone-${current.tone}` : ' empty'}${pos ? ' open' : ''}`}
         onClick={toggle}
         disabled={disabled}
         title={disabled ? disabledHint : ''}
@@ -91,19 +92,20 @@ const StatusSelect = ({ value, options, onChange, label, disabled = false, disab
         aria-haspopup="listbox"
         aria-expanded={!!pos}
       >
-        <span>{current ? current.value : 'Select'}</span>
-        <ChevronDown size={13} />
+        <span className="hr-status-label">{current ? current.value : 'Select'}</span>
+        <ChevronDown size={13} className="hr-status-chev" />
       </button>
       {pos && createPortal(
         <>
           <div className="hr-status-backdrop" onClick={() => setPos(null)} />
-          <div className="hr-status-menu" role="listbox" style={{ top: pos.top, left: pos.left, minWidth: pos.width }}>
+          <div className="hr-status-menu" role="listbox" aria-label={label} style={{ top: pos.top, left: pos.left, minWidth: pos.width }}>
             {options.map((o) => (
               <button key={o.value} type="button" role="option" aria-selected={o.value === value} className="hr-status-opt" onClick={() => pick(o.value)}>
-                <span className="hr-status-pill" style={{ background: o.bg, color: o.fg }}>{o.value}</span>
+                <span className={`hr-status-pill tone-${o.tone}`}>{o.value}</span>
+                {o.value === value && <Check size={14} className="hr-status-tick" />}
               </button>
             ))}
-            {value && <button type="button" className="hr-status-clear" onClick={() => pick('')}>Clear</button>}
+            {value && <button type="button" className="hr-status-clear" onClick={() => pick('')}><X size={12} /> Clear</button>}
           </div>
         </>,
         document.body

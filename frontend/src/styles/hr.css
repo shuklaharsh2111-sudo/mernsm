@@ -134,17 +134,54 @@ td .hr-edit + .hr-edit { font-size: 11px; color: var(--ink-3); }
 .hr-review-toggle input { accent-color: var(--orange); }
 /* resume upload: details the parser could not find */
 .hr-missing input { border-color: #e0a100; background: rgba(224, 161, 0, 0.08); }
-/* Remark / Interview Status dropdowns */
-.hr-status-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 150px; max-width: 100%; padding: 5px 10px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; }
-.hr-status-btn.empty { background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line); font-weight: 500; }
+/* Remark / Interview Status dropdowns: themed tinted pills (same look for both) */
+.tone-blue { --tone: 59, 130, 246; }
+.tone-green { --tone: 52, 211, 153; }
+.tone-amber { --tone: 251, 191, 36; }
+.tone-orange { --tone: 249, 115, 22; }
+.tone-red { --tone: 239, 68, 68; }
+.tone-rose { --tone: 244, 63, 94; }
+.tone-violet { --tone: 139, 92, 246; }
+.tone-teal { --tone: 20, 184, 166; }
+.tone-slate { --tone: 148, 163, 184; }
+.hr-status-btn, .hr-status-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+  background: rgba(var(--tone), .16);
+  color: color-mix(in srgb, rgb(var(--tone)) 70%, var(--ink));
+  box-shadow: inset 0 0 0 1px rgba(var(--tone), .38);
+}
+.hr-status-btn::before, .hr-status-pill::before { content: ''; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--tone)); box-shadow: 0 0 8px rgba(var(--tone), .6); }
+.hr-status-btn { justify-content: space-between; min-width: 156px; max-width: 100%; cursor: pointer; text-align: left; transition: box-shadow .15s, transform .15s, background .15s; }
+.hr-status-btn:hover:not(:disabled) { background: rgba(var(--tone), .24); transform: translateY(-1px); }
+.hr-status-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 1px rgba(var(--tone, var(--accent-rgb)), .6), 0 0 0 3px rgba(var(--accent-rgb), .25); }
+.hr-status-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hr-status-btn.empty { color: var(--ink-3); font-weight: 500; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.hr-status-btn.empty::before { background: var(--ink-3); box-shadow: none; opacity: .5; }
+.hr-status-btn.empty:hover:not(:disabled) { color: var(--ink); background: var(--surface-3); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .55); }
+.hr-status-btn.open { box-shadow: inset 0 0 0 1px rgba(var(--tone, var(--accent-rgb)), .7), 0 0 0 3px rgba(var(--accent-rgb), .18); }
 .hr-status-btn:disabled { opacity: .4; cursor: not-allowed; }
-.hr-status-btn svg { flex-shrink: 0; opacity: .8; }
+.hr-status-chev { flex-shrink: 0; opacity: .75; transition: transform .18s; }
+.hr-status-btn.open .hr-status-chev { transform: rotate(180deg); }
 .hr-status-backdrop { position: fixed; inset: 0; z-index: 1000; }
-.hr-status-menu { position: fixed; z-index: 1001; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .35); }
-.hr-status-opt { display: block; width: 100%; padding: 4px 6px; border: 0; border-radius: 8px; background: transparent; text-align: left; cursor: pointer; }
-.hr-status-opt:hover, .hr-status-opt[aria-selected="true"] { background: #eef1f4; }
-.hr-status-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.hr-status-clear { margin-top: 4px; padding: 6px; border: 0; border-top: 1px solid #e5e7eb; background: transparent; color: #6b7280; font: inherit; font-size: 12px; cursor: pointer; }
+.hr-status-menu {
+  position: fixed; z-index: 1001; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--line); box-shadow: var(--shadow, 0 12px 32px rgba(0, 0, 0, .35));
+  animation: hr-menu-in .14s ease-out;
+}
+@keyframes hr-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.hr-status-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 5px 8px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; transition: background .12s; }
+.hr-status-opt:hover, .hr-status-opt:focus-visible { background: var(--surface-3); outline: none; }
+.hr-status-opt[aria-selected="true"] { background: rgba(var(--accent-rgb), .12); }
+.hr-status-tick { flex-shrink: 0; color: var(--orange-light, var(--orange)); }
+.hr-status-clear { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 8px 10px 4px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink-3); font: inherit; font-size: 12px; cursor: pointer; transition: color .12s; }
+.hr-status-clear:hover { color: var(--bad, #ef4444); }
+@media (prefers-reduced-motion: reduce) { .hr-status-menu { animation: none; } .hr-status-btn, .hr-status-chev { transition: none; } }
+/* plain dropdowns in HR toolbars use the same themed look */
+.hr-toolbar select, .bs-select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f8883' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; transition: border-color .15s, box-shadow .15s; }
+.hr-toolbar select:hover, .bs-select:hover { border-color: rgba(var(--accent-rgb), .55); }
+.hr-toolbar select:focus, .hr-toolbar input[type="date"]:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .2); }
+.hr-toolbar select option, .bs-select option { background: var(--surface-2); color: var(--ink); }
 /* Skills column */
 .hr-skills { width: 100%; min-width: 220px; resize: vertical; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 12px; }
 .hr-skills::placeholder { color: var(--ink-3); }
