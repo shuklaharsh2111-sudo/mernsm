@@ -466,8 +466,6 @@ const HrAttendance = () => {
     <div className="dashboard-content scrollable dash-glass hr-page">
       <div className="page-header">
         <div>
-          <span className="page-label">HUMAN RESOURCES</span>
-          <h1>Attendance</h1>
           <p>Track daily, historical and monthly employee attendance.</p>
         </div>
       </div>

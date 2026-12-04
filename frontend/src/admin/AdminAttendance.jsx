@@ -702,8 +702,6 @@ const AdminAttendance = ({ base = '/admin', label = 'ADMINISTRATION' }) => {
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">{label}</span>
-          <h1>Attendance</h1>
           <p>
             See who is present, late or absent: one day, one person's history, or everyone together.
             {office?.configured

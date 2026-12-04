@@ -453,8 +453,6 @@ const HrRecruitment = () => {
     <div className="dashboard-content scrollable dash-glass hr-page">
       <div className="page-header">
         <div>
-          <span className="page-label">HUMAN RESOURCES</span>
-          <h1>Recruitment</h1>
           <p>Upload a resume and the candidate's details are filled in for you. Then track shortlisting, calls and interviews.</p>
         </div>
 

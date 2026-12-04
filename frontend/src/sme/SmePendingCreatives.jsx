@@ -148,8 +148,6 @@ const SmePendingCreatives = () => {
       <div className="sc-bar">
       <div className="page-header">
         <div>
-          <span className="page-label">SME WORKSPACE</span>
-          <h1>Creatives</h1>
           <p>Track every creative from the moment you send it to the final design.</p>
         </div>
         {needsAction > 0 && (

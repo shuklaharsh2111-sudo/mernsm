@@ -75,8 +75,6 @@ const CompanyOverview = () => {
     <div className="dashboard-content scrollable dash-glass">
       <div className="page-header">
         <div>
-          <span className="page-label">SUPER ADMIN</span>
-          <h1>Company Overview</h1>
           <p>Each company with its SME and SMI, approved and pending creatives, and how healthy the account is.</p>
         </div>
       </div>

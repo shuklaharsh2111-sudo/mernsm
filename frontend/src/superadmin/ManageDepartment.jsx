@@ -37,8 +37,6 @@ const ManageDepartment = () => {
     <div className="dash-glass">
       <div className="page-header">
         <div>
-          <span className="page-label">SUPER ADMIN</span>
-          <h1>Manage Department</h1>
           <p>All departments in one place. Pick a department to see its people and change who they report to.</p>
         </div>
       </div>

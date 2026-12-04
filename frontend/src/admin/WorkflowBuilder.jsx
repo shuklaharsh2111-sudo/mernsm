@@ -209,8 +209,6 @@ const WorkflowBuilder = () => {
     <div className="dashboard-content scrollable dash-glass wf-page">
       <div className="page-header">
         <div>
-          <span className="page-label">{roleName(user?.role).toUpperCase()}</span>
-          <h1><Workflow size={22} className="wf-h-icon" /> Workflow Automation Builder</h1>
           <p>Set rules that run on their own. Each rule watches for something and then notifies the right people.</p>
         </div>
         <div className="wf-head-actions">

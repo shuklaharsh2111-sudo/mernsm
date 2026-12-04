@@ -180,8 +180,6 @@ const DesMonthlyReports = () => {
             <div className="mr-noprint mrx">
                 <div className="mrx-top">
                     <div className="mrx-title">
-                        <span className="page-label">DESIGN WORKSPACE</span>
-                        <h1>Monthly Reports</h1>
                         <p>Pick a month and company to review your design activity, then preview or download the report.</p>
                     </div>
                     <div className="mrx-filters">

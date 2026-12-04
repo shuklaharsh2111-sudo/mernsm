@@ -220,8 +220,6 @@ const OnlineActivity = () => {
     <div className="dashboard-content scrollable dash-glass hr-page">
       <div className="page-header">
         <div>
-          <span className="page-label">SUPER ADMIN</span>
-          <h1>Online &amp; Login History</h1>
           <p>See who is signed in right now and look back at every login and logout.</p>
         </div>
       </div>

@@ -46,8 +46,6 @@ const HrOnline = () => {
     <div className="dashboard-content scrollable dash-glass hr-page">
       <div className="page-header">
         <div>
-          <span className="page-label">HUMAN RESOURCES</span>
-          <h1>Online / Offline</h1>
           <p>Who is signed in right now. Updates every 30 seconds.</p>
         </div>
         <button type="button" className="dash-btn" onClick={() => { setLoading(true); setReloadKey((k) => k + 1); }} disabled={loading}>

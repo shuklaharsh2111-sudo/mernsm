@@ -268,8 +268,6 @@ const HrBaseSkills = () => {
     <div className="dashboard-content scrollable dash-glass hr-page">
       <div className="page-header">
         <div>
-          <span className="page-label">HUMAN RESOURCES</span>
-          <h1>Base Skills</h1>
           <p>Pick a role, then choose the skills it needs. Every resume uploaded in Recruitment is compared with them, and the CV is shortlisted on its own when enough skills match.</p>
         </div>
       </div>

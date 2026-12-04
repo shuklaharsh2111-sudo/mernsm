@@ -390,7 +390,6 @@ if (selectedInvoice) {
     <div className="invoice-page">
       <div className="invoice-header">
         <div>
-          <h1>Invoice Management</h1>
           <p>Manage your proforma, tax and late interest invoices.</p>
         </div>
 

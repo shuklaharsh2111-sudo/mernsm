@@ -228,8 +228,6 @@ export default function AnnouncementFeed() {
     <div className="announcement-page announcement-employee-page">
       <header className="announcement-header">
         <div>
-          <div className="announcement-eyebrow"><Megaphone size={15} /> COMPANY UPDATES</div>
-          <h1>Announcements</h1>
           <p>Stay on top of the latest news and important updates from your company.</p>
         </div>
         <div className="ann-summary">
