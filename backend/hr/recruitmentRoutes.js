@@ -6,7 +6,7 @@ import Candidate, { REMARK_STATUSES, INTERVIEW_STATUSES } from './Candidate.js';
 import { extractResume, parseResumeText, RESUME_EXTS, IMAGE_EXTS, extOf } from './resumeParser.js';
 import { parseWithPython } from './pythonParser.js';
 import { findSkills, cleanSkills } from './skills.js';
-import { evaluateMatch } from './skillMatch.js';
+import { evaluateMatch, applyShortlist } from './skillMatch.js';
 const router = express.Router();
 const validId = (id) => mongoose.Types.ObjectId.isValid(id);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -67,7 +67,7 @@ const view = (c) => ({
 });
 // Compare skills with the role's base skills and store the result on the candidate (no shortlisting here)
 const applyMatch = async (c, hrId) => {
-  const m = await evaluateMatch(c.position, c.skills, hrId); i
+  const m = await evaluateMatch(c.position, c.skills);
   c.matchRole = m ? m.role : '';
   c.matchScore = m ? m.score : null;
   c.matchNeeded = m ? m.needed : null;
@@ -202,8 +202,8 @@ router.post('/', withUpload(async (req, res) => {
     }
   }
   const candidate = new Candidate({ name, email, mobile, position, skills, resume, createdBy: req.user.id });
-  const m = await applyMatch(candidate, req.user.id);;
-  if (m && m.pass && m.autoShortlist) { candidate.shortlisted = true; candidate.autoShortlisted = true; }
+  const m = await applyMatch(candidate, req.user.id);
+  applyShortlist(candidate, m);
   await candidate.save();
   res.status(201).json({ candidate: view(candidate), warning });
 }));
@@ -213,6 +213,7 @@ router.put('/:id', async (req, res) => {
   const c = await Candidate.findOne({ _id: req.params.id, createdBy: req.user.id });
   if (!c) return res.status(404).json({ message: 'Candidate not found.' });
   const b = req.body || {};
+  const wasShortlisted = !!c.shortlisted;
   if ('name' in b) {
     const name = String(b.name || '').trim();
     if (!name) return res.status(400).json({ message: 'Candidate name is required.' });
@@ -250,10 +251,13 @@ router.put('/:id', async (req, res) => {
     const remark = String(b.remark || '').trim().slice(0, 1000);
     if (remark !== c.remark) { c.remark = remark; c.remarkAt = remark ? new Date() : null; }
   }
+  // HR ticked / unticked "CV shortlisted" by hand: keep their choice from now on
+  const manual = 'shortlisted' in b && !!b.shortlisted !== wasShortlisted;
+  if (manual) { c.shortlistLocked = true; c.autoShortlisted = false; }
   if ('skills' in b || 'position' in b) {
-    await applyMatch(c, req.user.id);
+    const m = await applyMatch(c, req.user.id);
+    if (!manual) applyShortlist(c, m);
   }
-  if ('shortlisted' in b && c.autoShortlisted && !c.shortlisted) c.autoShortlisted = false; // HR overrode the automatic choice
   await c.save();
   res.json({ candidate: view(c) });
 });
