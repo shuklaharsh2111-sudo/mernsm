@@ -17,6 +17,7 @@ import Creative from '../sme/Creative.js';
 import Task from '../sme/Tasks.js';
 import Attendance from '../attendance/Attendance.js';
 import { getOfficeConfig } from '../attendance/geo.js';
+import { getLateAfter } from '../attendance/settings.js';
 import { ReportingManager, Smi, Des, Client, roleModels } from './UserModels.js';
 import { validId, userView, getRoleCollection } from './userHelpers.js';
 import { notifyUsers } from '../notifications/notify.js';
@@ -380,6 +381,7 @@ router.get('/attendance', async (req, res) => {
   const office = getOfficeConfig();
   res.json({
     office: { configured: office.configured, radius: office.radius },
+    lateAfter: getLateAfter(),
     records: records.map((r) => ({
       id: r._id,
       userId: r.userId,
