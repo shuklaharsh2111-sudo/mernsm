@@ -1,0 +1,477 @@
+/* =====================================================================
+   SME DASHBOARD · compact board layout
+   Slim company strip on top, then one 3-column board:
+     row 1: My SOPs | Meetings | Tasks
+     row 2: SMI SOPs | Company health (spans 2)
+   Small gaps, equal-height panels, long lists scroll inside their panel.
+   Imported after smecompact.css so it wins.
+===================================================================== */
+
+.app-content:has(.sme-roomy) {
+  overflow-y: auto;
+  display: block;
+  padding: 12px 16px 28px;
+}
+.app-content .dashboard-content.scrollable.sme-compact.sme-roomy {
+  height: auto;
+  overflow: visible;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- top strip: companies ---------- */
+.sme-roomy .sm-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .03);
+  min-width: 0;
+}
+.sme-roomy .sm-top-label {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--ink-3, #8f8883);
+}
+.sme-roomy .sm-top-label span { margin-left: 6px; letter-spacing: 0; color: var(--orange, #f26b0f); }
+.sme-roomy .sm-company-row {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+  overflow: visible;
+}
+.sme-roomy .sm-company-row .company-item {
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 0;
+  padding: 3px 12px 3px 4px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 999px;
+}
+.sme-roomy .sm-company-row .company-item:not(.empty):hover { border-color: var(--orange, #f26b0f); }
+.sme-roomy .sm-company-row .company-item.empty { background: transparent; border: 1px dashed rgba(255, 255, 255, .14); opacity: .7; }
+.sme-roomy .sm-company-row .company-circle { border-width: 1px; box-shadow: none; }
+.sme-roomy .sm-company-row .company-name {
+  max-width: 130px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.sme-roomy .sc-error { margin: 0; padding: 4px 10px; font-size: 12px; }
+
+/* ---------- the board ---------- */
+.sme-roomy .sm-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 400px;
+  gap: 10px;
+  align-items: stretch;
+}
+.sme-roomy .sm-board > * { min-width: 0; min-height: 0; }
+.sme-roomy .sm-board > .sc-health { grid-column: span 2; }
+
+/* every panel: same frame, fills its cell, scrolls inside */
+.sme-roomy .sm-board > .glass-panel,
+.sme-roomy .sm-board > .sc-cell {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-top: 2px solid var(--orange, #f26b0f);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #17120f, #100c0a);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* inner wrappers / cards lose their own frame; the board cell is the frame */
+.sme-roomy .sc-cell > .smi-sop-wrap,
+.sme-roomy .sc-cell > .sme-task-manager,
+.sme-roomy .sc-cell > .ch-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sme-roomy .sc-cell .smi-sop-wrap > .glass-panel,
+.sme-roomy .sc-cell .sme-task-card,
+.sme-roomy .sc-cell .ch-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sme-roomy .sme-task-grid { flex: 1 1 auto; min-height: 0; display: flex; }
+.sme-roomy .sme-task-grid > .sme-task-card { width: 100%; border-top: 0 !important; }
+
+/* lists fill the rest of the panel and scroll */
+.sme-roomy .sop-list,
+.sme-roomy .meeting-panel .meeting-list,
+.sme-roomy .smi-sop-wrap .sop-list,
+.sme-roomy .sme-task-card-list,
+.sme-roomy .ch-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* ---------- content: tight and small ---------- */
+.sme-roomy .sop-head,
+.sme-roomy .meeting-panel .meeting-header { flex: 0 0 auto; margin: 0 0 8px; }
+.sme-roomy .sop-head h2,
+.sme-roomy .meeting-panel .meeting-header h2,
+.sme-roomy .sme-task-heading h2,
+.sme-roomy .ch-header h2 { margin: 0; font-size: 14px; line-height: 1.2; }
+.sme-roomy .sop-sub { margin: 2px 0 0; font-size: 11px; }
+.sme-roomy .sop-progress strong { font-size: 13px; }
+.sme-roomy .sop-progress .kpi-bar { width: 56px; }
+.sme-roomy .add-meeting-btn { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+.sme-roomy .meeting-panel .meeting-count { padding: 1px 8px; font-size: 11px; }
+
+.sme-roomy .sop-tabs { flex: 0 0 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 5px; margin: 0 0 8px; }
+.sme-roomy .sop-tabs::-webkit-scrollbar { display: none; }
+.sme-roomy .sop-tabs button { padding: 3px 10px; font-size: 11.5px; white-space: nowrap; }
+.sme-roomy .sop-group { margin-bottom: 8px; }
+.sme-roomy .sop-group-head { margin-bottom: 4px; font-size: 11.5px; }
+.sme-roomy .sme-sop { padding: 7px 10px; margin-bottom: 5px; border-radius: 9px; }
+.sme-roomy .sop-item-top { gap: 5px; font-size: 11px; }
+.sme-roomy .sop-item-text { margin: 3px 0 0; font-size: 12.5px; line-height: 1.35; }
+.sme-roomy .sop-row-actions { margin-top: 3px; gap: 5px; }
+.sme-roomy .sop-assign-btn { padding: 2px 9px; font-size: 11px; }
+.sme-roomy .smi-sop-item { padding: 7px 10px; }
+.sme-roomy .smi-sop-item .btn-ghost { padding: 3px 10px; font-size: 11.5px; }
+
+.sme-roomy .meeting-panel .meeting-list { display: flex; flex-direction: column; gap: 6px; }
+.sme-roomy .meeting-panel .meeting-item { gap: 10px; padding: 8px 10px; border-radius: 10px; }
+.sme-roomy .meeting-panel .mt-date { width: 40px; padding: 4px 0; border-radius: 9px; }
+.sme-roomy .meeting-panel .mt-date b { font-size: 16px; }
+.sme-roomy .meeting-panel .mt-date span { font-size: 9px; }
+.sme-roomy .meeting-panel .mt-body { gap: 2px; }
+.sme-roomy .meeting-panel .meeting-title { font-size: 13px; -webkit-line-clamp: 1; }
+.sme-roomy .meeting-panel .mt-meta { gap: 4px 8px; margin-top: 0; }
+.sme-roomy .meeting-panel .mt-time { font-size: 11px; }
+.sme-roomy .meeting-panel .avatar { width: 20px; height: 20px; font-size: 8px; margin-left: -5px; }
+.sme-roomy .meeting-panel .mt-actions { flex-direction: column; gap: 4px; }
+.sme-roomy .meeting-panel .mt-actions .join-now-btn,
+.sme-roomy .meeting-panel .mt-actions .send-mom-btn { padding: 4px 10px; font-size: 11.5px; border-radius: 8px; }
+
+.sme-roomy .sme-task-header { flex: 0 0 auto; margin: 0 0 6px; }
+.sme-roomy .sme-task-heading-icon { width: 24px; height: 24px; }
+.sme-roomy .sme-task-manager .sme-task-tabs { flex: 0 0 auto; margin: 0 0 6px; gap: 4px; }
+.sme-roomy .sme-task-manager .sme-task-tab { padding: 4px 8px; font-size: 11.5px; }
+.sme-roomy .glass-panel > p.muted { margin: 0; padding: 12px 6px; font-size: 12.5px; text-align: center; }
+
+.sme-roomy .ch-section { gap: 0; }
+.sme-roomy .ch-header { flex: 0 0 auto; margin: 0 0 6px; }
+.sme-roomy .ch-summary { flex: 0 0 auto; gap: 8px; margin: 0 0 6px; }
+.sme-roomy .ch-toolbar { flex: 0 0 auto; margin: 0 0 6px; }
+
+/* ---------- undo the old compact-layout placement and tile grids ---------- */
+.sme-roomy .sm-board > .sc-tasks,
+.sme-roomy .sm-board > .sc-smi,
+.sme-roomy .sm-board > .sc-health { grid-column: auto; grid-row: auto; }
+.sme-roomy .sm-board > .sc-health { grid-column: span 2; }
+
+/* every list is one simple column of slim rows */
+.sme-roomy .sop-panel .sop-list,
+.sme-roomy .sc-smi .sop-list,
+.sme-roomy .meeting-panel .meeting-list,
+.sme-roomy .sc-tasks .sme-task-manager .sme-task-card-list,
+.sme-roomy .sme-task-card-list {
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: none;
+  gap: 6px;
+}
+.sme-roomy .sop-panel .sop-list { gap: 10px; }
+.sme-roomy .sop-panel .sme-sop,
+.sme-roomy .sc-smi .smi-sop-item { height: auto; min-height: 0; padding: 7px 10px; }
+.sme-roomy .sop-panel .sop-item-text,
+.sme-roomy .sc-smi .sop-item-text { -webkit-line-clamp: 3; font-size: 12.5px; }
+.sme-roomy .sme-sop.tick input { width: 18px; height: 18px; margin-top: 1px; }
+.sme-roomy .sme-sop.tick { gap: 10px; }
+
+/* meeting row: date | details | buttons (not stacked full-width) */
+.sme-roomy .meeting-panel .meeting-item,
+.sme-roomy .meeting-panel .meeting-item.clickable {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "date body actions";
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+}
+.sme-roomy .meeting-panel .mt-actions { flex-direction: column; flex-wrap: nowrap; align-items: stretch; min-width: 104px; }
+.sme-roomy .meeting-panel .mt-actions > * { flex: 0 0 auto; }
+
+/* ---------- laptops / tablets / phones ---------- */
+@media (max-width: 1280px) {
+  .sme-roomy .sm-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sme-roomy .sm-board > .sc-health { grid-column: span 2; }
+}
+@media (max-width: 800px) {
+  .app-content:has(.sme-roomy) { padding: 10px 10px 64px; }
+  .sme-roomy .sm-board { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 380px; }
+  .sme-roomy .sm-board > .sc-health { grid-column: auto; }
+  .sme-roomy .sm-top { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+
+/* =====================================================================
+   MEDIUM SIZE + SCROLLABLE PAGE
+   The page scrolls down normally; panels are medium height.
+===================================================================== */
+.app-content:has(.sme-roomy) {
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  display: block !important;
+  padding: 16px 20px 48px;
+}
+.app-content .dashboard-content.scrollable.sme-compact.sme-roomy {
+  height: auto !important;
+  min-height: 0;
+  overflow: visible !important;
+  gap: 14px;
+}
+
+/* company strip: medium logos */
+.sme-roomy .sm-top { padding: 12px 18px; gap: 18px; border-radius: 14px; }
+.sme-roomy .sm-top-label { font-size: 12px; }
+.sme-roomy .sm-company-row { gap: 10px 12px; }
+.sme-roomy .sm-company-row .company-item { gap: 10px; padding: 5px 16px 5px 5px; }
+.sme-roomy .sm-company-row .company-circle { border-width: 2px; }
+.sme-roomy .sm-company-row .company-name { max-width: 170px; font-size: 14px; }
+
+/* board: medium panels */
+.sme-roomy .sm-board { grid-auto-rows: 470px; gap: 14px; }
+.sme-roomy .sm-board > .glass-panel,
+.sme-roomy .sm-board > .sc-cell { padding: 16px 18px; border-radius: 14px; }
+
+.sme-roomy .sop-head h2,
+.sme-roomy .meeting-panel .meeting-header h2,
+.sme-roomy .sme-task-heading h2,
+.sme-roomy .ch-header h2 { font-size: 16px; }
+.sme-roomy .sop-sub { font-size: 12px; }
+.sme-roomy .sop-head,
+.sme-roomy .meeting-panel .meeting-header { margin-bottom: 12px; }
+.sme-roomy .add-meeting-btn { padding: 6px 13px; font-size: 12.5px; }
+.sme-roomy .sop-tabs { margin-bottom: 12px; }
+.sme-roomy .sop-tabs button { padding: 5px 12px; font-size: 12.5px; }
+.sme-roomy .sop-panel .sop-list { gap: 12px; }
+.sme-roomy .sop-panel .sme-sop,
+.sme-roomy .sc-smi .smi-sop-item { padding: 10px 12px; }
+.sme-roomy .sop-item-top { font-size: 12px; }
+.sme-roomy .sop-panel .sop-item-text,
+.sme-roomy .sc-smi .sop-item-text { font-size: 13.5px; line-height: 1.4; }
+.sme-roomy .sme-sop.tick input { width: 20px; height: 20px; }
+
+.sme-roomy .meeting-panel .meeting-list { gap: 8px; }
+.sme-roomy .meeting-panel .meeting-item,
+.sme-roomy .meeting-panel .meeting-item.clickable { padding: 10px 12px; gap: 12px; }
+.sme-roomy .meeting-panel .mt-date { width: 46px; padding: 6px 0; }
+.sme-roomy .meeting-panel .mt-date b { font-size: 18px; }
+.sme-roomy .meeting-panel .meeting-title { font-size: 14.5px; }
+.sme-roomy .meeting-panel .mt-time { font-size: 12px; }
+.sme-roomy .meeting-panel .avatar { width: 22px; height: 22px; font-size: 9px; }
+.sme-roomy .meeting-panel .mt-actions .join-now-btn,
+.sme-roomy .meeting-panel .mt-actions .send-mom-btn { padding: 6px 12px; font-size: 12.5px; }
+.sme-roomy .sme-task-manager .sme-task-tab { padding: 5px 11px; font-size: 12.5px; }
+.sme-roomy .ch-table td { padding: 8px 10px; font-size: 13px; }
+
+@media (max-width: 800px) {
+  .sme-roomy .sm-board { grid-auto-rows: 440px; }
+}
+
+/* =====================================================================
+   ONE SECTION PER BLOCK
+   Every block is its own full-width section, stacked down the page,
+   so each one has plenty of room. Lists use the width as card columns.
+===================================================================== */
+.sme-roomy .sm-board {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 540px;
+  gap: 18px;
+}
+.sme-roomy .sm-board > .sc-tasks,
+.sme-roomy .sm-board > .sc-smi,
+.sme-roomy .sm-board > .sc-health { grid-column: auto; grid-row: auto; }
+
+.sme-roomy .sm-board > .glass-panel,
+.sme-roomy .sm-board > .sc-cell { padding: 18px 22px; }
+
+/* SOPs: companies side by side */
+.sme-roomy .sop-panel .sop-list,
+.sme-roomy .sc-smi .sop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-content: start;
+  gap: 14px;
+}
+/* Meetings: two or three per row */
+.sme-roomy .meeting-panel .meeting-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  align-content: start;
+  gap: 10px;
+}
+/* Tasks */
+.sme-roomy .sc-tasks .sme-task-manager .sme-task-card-list,
+.sme-roomy .sme-task-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-content: start;
+  gap: 10px;
+}
+
+@media (max-width: 800px) {
+  .sme-roomy .sm-board { grid-auto-rows: 480px; }
+  .sme-roomy .meeting-panel .meeting-list,
+  .sme-roomy .sop-panel .sop-list,
+  .sme-roomy .sc-smi .sop-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* =====================================================================
+   BIGGER LOGOS · SLIGHTLY SMALLER SECTIONS · NO STUCK SCROLLING
+===================================================================== */
+/* company logos a little bigger */
+.sme-roomy .sm-top { padding: 12px 20px; }
+.sme-roomy .sm-company-row { gap: 10px 14px; }
+.sme-roomy .sm-company-row .company-item { gap: 12px; padding: 6px 20px 6px 6px; }
+.sme-roomy .sm-company-row .company-name { max-width: 190px; font-size: 15px; }
+.sme-roomy .sm-top-label { font-size: 13px; }
+
+/* sections a little smaller */
+.sme-roomy .sm-board { grid-auto-rows: 440px; gap: 14px; }
+.sme-roomy .sm-board > .glass-panel,
+.sme-roomy .sm-board > .sc-cell { padding: 14px 18px; }
+.sme-roomy .sop-head h2,
+.sme-roomy .meeting-panel .meeting-header h2,
+.sme-roomy .sme-task-heading h2,
+.sme-roomy .ch-header h2 { font-size: 15px; }
+.sme-roomy .sop-panel .sop-item-text,
+.sme-roomy .sc-smi .sop-item-text { font-size: 13px; }
+.sme-roomy .meeting-panel .meeting-title { font-size: 14px; }
+
+/* scrolling: when an inner list reaches its end, the wheel/touch carries on
+   to the page instead of getting trapped, so the page never feels stuck */
+.sme-roomy,
+.sme-roomy * { overscroll-behavior: auto !important; }
+.sme-roomy .sop-list,
+.sme-roomy .meeting-list,
+.sme-roomy .sme-task-card-list,
+.sme-roomy .ch-table-wrap,
+.sme-roomy .sc-tasks > .sme-task-manager { touch-action: pan-y; }
+/* only the lists scroll; the panel frames never do */
+.sme-roomy .sm-board > .glass-panel,
+.sme-roomy .sm-board > .sc-cell { overflow: hidden; }
+.sme-roomy .sc-tasks > .sme-task-manager { overflow-y: auto; overflow-x: hidden; }
+.sme-roomy .ch-table-wrap { overflow: auto; }
+
+@media (max-width: 800px) {
+  .sme-roomy .sm-board { grid-auto-rows: 420px; }
+}
+
+/* =====================================================================
+   COMPANY BADGES (not buttons) · SMALLER SOP + SMI SOP SECTIONS
+===================================================================== */
+/* badge: round logo with a ring, name underneath, no pill / box */
+.sme-roomy .sm-company-row { gap: 12px 22px; align-items: flex-start; }
+.sme-roomy .sm-company-row .company-item,
+.sme-roomy .sm-company-row .company-item:not(.empty):hover,
+.sme-roomy .sm-company-row .company-item.empty {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 84px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: default;
+}
+.sme-roomy .sm-company-row .company-circle {
+  border: 2px solid var(--orange, #f26b0f);
+  box-shadow: 0 0 0 3px rgba(242, 107, 15, .15);
+  background: #1b1512;
+}
+.sme-roomy .sm-company-row .company-item.empty .company-circle {
+  border: 2px dashed rgba(255, 255, 255, .22);
+  box-shadow: none;
+  background: transparent;
+}
+.sme-roomy .sm-company-row .company-name {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.sme-roomy .sm-company-row .company-item.empty .company-name { color: var(--ink-3, #8f8883); font-weight: 500; }
+.sme-roomy .sm-top { align-items: center; }
+
+/* each section gets its own height: SOP sections small, others medium */
+.sme-roomy .sm-board { grid-auto-rows: auto; align-items: start; }
+.sme-roomy .sm-board > .sop-panel { height: 300px; }
+.sme-roomy .sm-board > .sc-smi { height: 260px; }
+.sme-roomy .sm-board > .meeting-panel,
+.sme-roomy .sm-board > .sc-tasks,
+.sme-roomy .sm-board > .sc-health { height: 420px; }
+
+/* smaller SOP cards */
+.sme-roomy .sop-panel .sop-list,
+.sme-roomy .sc-smi .sop-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.sme-roomy .sop-panel .sme-sop,
+.sme-roomy .sc-smi .smi-sop-item { padding: 6px 9px; }
+.sme-roomy .sop-panel .sop-item-text,
+.sme-roomy .sc-smi .sop-item-text { font-size: 12.5px; -webkit-line-clamp: 2; margin-top: 2px; }
+.sme-roomy .sop-panel .sop-item-top,
+.sme-roomy .sc-smi .sop-item-top { font-size: 11px; gap: 4px; }
+.sme-roomy .sop-panel .sop-group { margin-bottom: 4px; gap: 4px; }
+.sme-roomy .sop-panel .sop-head,
+.sme-roomy .sc-smi .sop-head { margin-bottom: 6px; }
+.sme-roomy .sop-panel .sop-tabs { margin-bottom: 6px; }
+.sme-roomy .sop-panel .sop-tabs button { padding: 3px 10px; font-size: 12px; }
+.sme-roomy .sme-sop.tick input { width: 17px; height: 17px; }
+
+@media (max-width: 800px) {
+  .sme-roomy .sm-board > .sop-panel { height: 320px; }
+  .sme-roomy .sm-board > .meeting-panel,
+  .sme-roomy .sm-board > .sc-tasks,
+  .sme-roomy .sm-board > .sc-health { height: 400px; }
+}

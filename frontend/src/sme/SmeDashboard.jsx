@@ -20,6 +20,7 @@ import "../style.css";
 import "../styles/smedashboard.css";
 import "../styles/dashboard-glass.css";
 import "../styles/smecompact.css";
+import "../styles/smeroomy.css";
 import {
   Clock3,
   Video,
@@ -222,26 +223,30 @@ const SmeDashboard = () => {
     };
   };
   return (
-    <div className="dashboard-content scrollable dash-glass sme-compact">
-      {/* MY COMPANIES: one slim strip */}
-      <div className="sc-top">
-        <div className="sc-top-title">My companies</div>
-        <div className="company-row" aria-label="Your companies">
-          {slots.map((c, i) =>
-            c ? (
-              <CompanyBadge key={c.id} company={c} size={32} showName />
-            ) : (
-              <EmptyBadge key={`empty-${i}`} size={32} showName />
-            )
-          )}
+    <div className="dashboard-content scrollable dash-glass sme-compact sme-roomy sme-board-layout">
+      {/* TOP STRIP: companies as small chips */}
+      <div className="sm-top">
+        <div className="sm-top-label">
+          My companies <span>{slots.filter(Boolean).length}/{SLOTS}</span>
         </div>
         {error && (
           <p className="error-message sc-error" role="alert">
             {error}
           </p>
         )}
+        <div className="company-row sm-company-row" aria-label="Your companies">
+          {slots.map((c, i) =>
+            c ? (
+              <CompanyBadge key={c.id} company={c} size={56} showName />
+            ) : (
+              <EmptyBadge key={`empty-${i}`} size={56} showName />
+            )
+          )}
+        </div>
       </div>
-      <div className="sc-grid">
+
+      {/* ONE BOARD: 3 columns, everything visible together */}
+      <div className="sm-board">
         {/* SOP PANEL */}
         <div className="glass-panel sop-panel">
           <div className="sop-head">
@@ -453,7 +458,12 @@ const SmeDashboard = () => {
         )}
       </div>
 
-        {/* SMI SOPs */}
+        {/* TASK MANAGER */}
+        <div className="sc-cell sc-tasks">
+          <TaskManager />
+        </div>
+
+        {/* SMI SOPS */}
         <div className="sc-cell sc-smi">
           <SmiSopsPanel
             list={smiSops}
@@ -462,10 +472,7 @@ const SmeDashboard = () => {
             onDelete={onSmiSopDelete}
           />
         </div>
-        {/* TASK MANAGER */}
-        <div className="sc-cell sc-tasks">
-          <TaskManager />
-        </div>
+
         {/* COMPANY HEALTH */}
         <div className="sc-cell sc-health">
           <CompanyHealth />
