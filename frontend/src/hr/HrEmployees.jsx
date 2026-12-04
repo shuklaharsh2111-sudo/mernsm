@@ -47,8 +47,6 @@ const HrEmployees = () => {
     <div className="dashboard-content scrollable dash-glass hr-page">
       <div className="page-header">
         <div>
-          <span className="page-label">HUMAN RESOURCES</span>
-          <h1>Employees</h1>
           <p>Everyone on the team, with this month's attendance. New accounts are created by an admin.</p>
         </div>
       </div>

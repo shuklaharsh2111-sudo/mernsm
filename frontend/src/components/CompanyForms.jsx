@@ -54,8 +54,6 @@ export default function CompanyForms({ workspace }) {
     <div className="dashboard-content scrollable fm-page">
       <div className="page-header">
         <div>
-          <span className="page-label">{workspace}</span>
-          <h1>Companies</h1>
           <p>Every company assigned to you, one per row. Send the onboarding form and see what they submit.</p>
         </div>
       </div>

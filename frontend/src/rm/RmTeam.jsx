@@ -175,8 +175,6 @@ const RmTeam = ({ scope = 'rm' }) => {
     <div className="dashboard-content scrollable au-page">
       <div className="page-header">
         <div>
-          <span className="page-label">{isSuper ? 'SUPER ADMIN' : 'REPORTING MANAGER'}</span>
-          <h1>{isSuper ? 'Employee Overview' : 'My Team'}</h1>
           <p>{isSuper
             ? 'Every employee across all departments, who they report to, the companies they handle and the work they have done.'
             : 'The people who report to you, the companies they handle and what is waiting for your review.'}</p>

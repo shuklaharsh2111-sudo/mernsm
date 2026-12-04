@@ -351,8 +351,6 @@ const AdminUsers = ({ mode = 'all' }) => {
     <div className="dashboard-content scrollable au-page">
       <div className="page-header">
         <div>
-          <span className="page-label">{copy.label}</span>
-          <h1>{copy.title}</h1>
           <p>{copy.text || (me?.isSuperAdmin ? `Add Users, assign companies (max ${max} each) and manage their SOPs.` : `Assign companies (max ${max} each) and manage SOPs for your users.`)}</p>
         </div>
         {mode === 'admins' ? (

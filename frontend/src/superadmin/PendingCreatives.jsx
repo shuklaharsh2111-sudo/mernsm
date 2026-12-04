@@ -51,8 +51,6 @@ const PendingCreatives = () => {
     <div className="dash-glass">
       <div className="page-header">
         <div>
-          <span className="page-label">SUPER ADMIN</span>
-          <h1>Pending Creatives</h1>
           <p>Every creative waiting for review, across all companies. Oldest first.</p>
         </div>
         {list && <span className="so-tag">{list.length} waiting</span>}

@@ -760,8 +760,6 @@ const SmeMonthlyReports = () => {
             <div className="mr-noprint mrx">
                 <div className="mrx-top">
                     <div className="mrx-title">
-                        <span className="page-label">SME WORKSPACE</span>
-                        <h1>Monthly Reports</h1>
                         <p>Pick one platform, enter its numbers from the platform insights, and review that platform’s report as you go.</p>
                     </div>
                     <div className="mrx-filters">

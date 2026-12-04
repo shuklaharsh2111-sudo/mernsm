@@ -74,8 +74,6 @@ const AttendanceSettings = () => {
     <div className="dashboard-content scrollable dash-glass">
       <div className="page-header">
         <div>
-          <span className="page-label">SUPER ADMIN</span>
-          <h1>Office &amp; Attendance Settings</h1>
           <p>Where the office is, how close people must be to log in, and when a first login counts as late.</p>
         </div>
       </div>

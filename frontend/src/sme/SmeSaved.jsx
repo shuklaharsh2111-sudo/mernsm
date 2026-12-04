@@ -69,8 +69,6 @@ const SmeSaved = ({ base = '/sme', workspace = 'SME WORKSPACE' }) => {
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">{workspace}</span>
-          <h1>Saved</h1>
           <p>Every SOP you have ticked is saved here automatically.</p>
         </div>
       </div>

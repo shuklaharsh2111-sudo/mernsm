@@ -88,8 +88,6 @@ const AdminMeetings = ({ base = '/admin', label = 'ADMINISTRATION', scopeText = 
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">{label}</span>
-          <h1>Meetings</h1>
           <p>Review the minutes of meeting submitted by {scopeText}: approve them, or send them back for changes.</p>
         </div>
       </div>

@@ -171,8 +171,6 @@ const PlaylistPage = ({ workspace = 'WORKSPACE' }) => {
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">{workspace}</span>
-          <h1>Playlist</h1>
           <p>Search songs on YouTube and play just the audio, right here. Keep your favourites; music keeps playing while you move between pages.</p>
         </div>
       </div>

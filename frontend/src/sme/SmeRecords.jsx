@@ -65,8 +65,6 @@ const SmeRecords = () => {
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">SME WORKSPACE</span>
-          <h1>Records</h1>
           <p>Minutes of meeting approved by the admin are saved here with all their details.</p>
         </div>
       </div>

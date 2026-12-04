@@ -155,8 +155,6 @@ const ProfileSettings = ({ workspace = 'WORKSPACE', profileUrl = '/account/profi
         <div className="dashboard-content scrollable">
             <div className="page-header">
                 <div>
-                    <span className="page-label">{workspace}</span>
-                    <h1>Settings</h1>
                     <p>Manage your profile, security, notifications and look.</p>
                 </div>
             </div>

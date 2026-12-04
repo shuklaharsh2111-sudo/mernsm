@@ -46,8 +46,6 @@ const SuperOverview = () => {
     <div className="dashboard-content scrollable dash-glass">
       <div className="page-header">
         <div>
-          <span className="page-label">SUPER ADMIN</span>
-          <h1>Overall Dashboard</h1>
           <p>Everything across all admins, departments and companies in one place.</p>
         </div>
       </div>

@@ -306,8 +306,6 @@ const DesDashboard = () => {
     <div className="dashboard-content dash-glass des-fit">
       <div className="dfit-top">
         <div className="dfit-title">
-          <span className="page-label">DESIGN WORKSPACE</span>
-          <h1>My Creatives</h1>
           <p>
             {creatives.length === 0
               ? 'Everything assigned to you will show up here.'

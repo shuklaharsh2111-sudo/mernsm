@@ -46,8 +46,6 @@ const ClientForms = () => {
     <div className="dashboard-content scrollable fm-page">
       <div className="page-header">
         <div>
-          <span className="page-label">CLIENT DASHBOARD</span>
-          <h1>Forms</h1>
           <p>The onboarding form your social media team sent you. Answer the questions and submit.</p>
         </div>
       </div>

@@ -155,8 +155,6 @@ const SuggestionsPage = () => {
     <div className="dashboard-content scrollable dash-glass sg-page">
       <div className="page-header">
         <div>
-          <span className="page-label">{roleName(role).toUpperCase()}</span>
-          <h1><Lightbulb size={22} className="sg-h-icon" /> Suggestions</h1>
           <p>{isReviewer ? 'Anonymous suggestions from every panel. You see the message only, never who sent it.' : 'Got an idea? Type it below. It goes to admin and HR anonymously.'}</p>
         </div>
       </div>

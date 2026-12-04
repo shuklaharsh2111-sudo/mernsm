@@ -414,8 +414,6 @@ export default function AnnouncementManager() {
     <div className="announcement-page">
       <header className="announcement-header">
         <div>
-          <div className="announcement-eyebrow"><Megaphone size={15} /> COMMUNICATION CENTER</div>
-          <h1>Announcements</h1>
           <p>Create, schedule and track company-wide announcements.</p>
         </div>
         <button className="announcement-primary-btn" onClick={openCreate}>

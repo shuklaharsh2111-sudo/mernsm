@@ -155,8 +155,6 @@ const AdminDevices = ({ base = '/devices', canEdit = true, label = 'ADMINISTRATI
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">{label}</span>
-          <h1>Devices &amp; Locations</h1>
           <p>Register devices and places. When a device enters a place its in-time is recorded; when it leaves, the out-time. The last out-time of the day is what you see in the log.</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>

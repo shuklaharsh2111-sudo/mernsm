@@ -123,8 +123,6 @@ const AdminCompanies = () => {
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">{me?.isSuperAdmin ? 'SUPER ADMIN' : 'ADMINISTRATION'}</span>
-          <h1>{me?.isSuperAdmin ? 'Manage Company' : 'Companies'}</h1>
           <p>Add companies with their logos and assign them to SMEs from the Users page.</p>
         </div>
       </div>

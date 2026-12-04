@@ -49,8 +49,6 @@ const BannedAccounts = () => {
     <div className="dash-glass">
       <div className="page-header">
         <div>
-          <span className="page-label">SUPER ADMIN</span>
-          <h1>Banned Accounts</h1>
           <p>Everyone who is currently blocked from signing in, with the reason they were given.</p>
         </div>
         {accounts && <span className="so-tag">{accounts.length} banned</span>}

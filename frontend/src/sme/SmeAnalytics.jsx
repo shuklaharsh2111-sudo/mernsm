@@ -583,8 +583,6 @@ const SmeAnalytics = () => {
         <div className="dashboard-content scrollable">
             <div className="page-header">
                 <div>
-                    <span className="page-label">SME WORKSPACE</span>
-                    <h1>{tab === 'creative' ? 'Creative Analytics' : 'Task SOP Analytics'}</h1>
                     <p>{tab === 'creative'
                         ? 'Track approvals, revisions, rejections, delays, overdue and workload across your assigned companies.'
                         : 'Track daily, weekly and monthly SOP completion across your assigned companies.'}</p>

@@ -269,8 +269,6 @@ const AdminCreatives = ({ base = '/admin', label = 'ADMINISTRATION', scopeText =
     <div className="dashboard-content scrollable">
       <div className="page-header">
         <div>
-          <span className="page-label">{label}</span>
-          <h1>Creatives</h1>
           <p>Review the reference creatives {scopeText} submit. Approved ones are saved on the SME’s calendar.</p>
         </div>
       </div>
