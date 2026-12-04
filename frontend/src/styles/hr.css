@@ -281,3 +281,32 @@ div.x-field .hr-chipbox { min-height: 44px; }
 .hr-daypick button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink-2); cursor: pointer; }
 .hr-daypick button:hover:not(:disabled) { color: var(--ink); border-color: rgba(var(--accent-rgb), .6); }
 .hr-daypick button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Base Skills: two sections - 1) role picker (upper), 2) skills of the active role (bottom) */
+.bs-sec { display: flex; flex-direction: column; gap: 16px; }
+.bs-sec + .bs-sec { margin-top: 16px; }
+.bs-sec-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bs-step { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; color: #fff; font-size: 13px; font-weight: 700; background: var(--grad); border-radius: 50%; }
+.bs-sec-title { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 200px; }
+.bs-sec-title h3 { margin: 0; font-size: 16px; }
+.bs-sec-title small { color: var(--ink-3); font-size: 12px; }
+.bs-sec-actions { display: flex; align-items: center; gap: 8px; }
+.bs-select { min-width: 240px; padding: 10px 14px; color: var(--ink); font: inherit; font-size: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.bs-select:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .2); }
+.bs-custom { padding: 14px; background: var(--surface-2); border: 1px dashed var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+.bs-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+.bs-tab { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; color: var(--ink-2); font: inherit; text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.bs-tab:hover { border-color: var(--orange); transform: translateY(-1px); }
+.bs-tab.active { color: var(--ink); background: rgba(var(--accent-rgb), .14); border-color: var(--orange); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18); }
+.bs-tab-text { display: flex; flex-direction: column; line-height: 1.25; }
+.bs-tab-text b { font-size: 13px; }
+.bs-tab-text small { color: var(--ink-3); font-size: 11px; }
+
+.bs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bs-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; color: var(--ink-3); font: inherit; font-size: 13px; font-weight: 600; background: transparent; border: 1px dashed var(--line); border-radius: 999px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.bs-chip:hover { color: var(--ink); border-color: var(--orange); }
+.bs-chip.on { color: var(--orange-light); background: rgba(var(--accent-rgb), .16); border: 1px solid rgba(var(--accent-rgb), .5); }
+.bs-chip:disabled { cursor: not-allowed; opacity: .7; }
+.bs-extra { max-width: 520px; }
+@media (max-width: 600px) { .bs-select { width: 100%; } .bs-tab { flex: 1 1 100%; } }
