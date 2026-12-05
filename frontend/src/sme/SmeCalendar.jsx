@@ -299,7 +299,7 @@ const SmeCalendar = () => {
                           <span className="cal-creative-text">
                             <span className="cal-creative-title">{c.contentPillar.title}</span>
                             <span className="cal-creative-meta">
-                              <CreativeStatusBadge status={c.status} compact />
+                              <CreativeStatusBadge status={c.status} compact iconOnly />
                             </span>
                           </span>
                         </span>
@@ -327,6 +327,7 @@ const SmeCalendar = () => {
           onOpen={setViewing}
           onEdit={(c) => { setDayOpen(''); setEditing(c); }}
           showDue
+          renderStatus={(c) => <CreativeStatusBadge status={c.status} iconOnly />}
           addBlocked={dayOpen < todayStr() ? PAST_MSG : ''}
           onAdd={() => { openAdd(dayOpen); setDayOpen(''); }}
           onDelete={removeCreative}

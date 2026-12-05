@@ -7,13 +7,18 @@ export const STATUS_META = {
   rejected: { label: 'Redo', icon: RotateCcw },
 };
 
-export default function CreativeStatusBadge({ status, compact = false }) {
+// iconOnly: just the coloured sign (the colour and the hover title say the status), used where the colour already tells it
+export default function CreativeStatusBadge({ status, compact = false, iconOnly = false }) {
   const meta = STATUS_META[status] || STATUS_META.pending;
   const Icon = meta.icon;
   return (
-    <span className={`cstatus ${STATUS_META[status] ? status : 'pending'} ${compact ? 'compact' : ''}`} title={`Admin review: ${meta.label}`}>
+    <span
+      className={`cstatus ${STATUS_META[status] ? status : 'pending'} ${compact ? 'compact' : ''} ${iconOnly ? 'icon-only' : ''}`}
+      title={`Admin review: ${meta.label}`}
+      {...(iconOnly ? { role: 'img', 'aria-label': `Admin review: ${meta.label}` } : {})}
+    >
       <Icon size={compact ? 10 : 13} aria-hidden="true" />
-      {meta.label}
+      {!iconOnly && meta.label}
     </span>
   );
 }
