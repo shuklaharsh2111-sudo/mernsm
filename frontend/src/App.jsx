@@ -246,7 +246,7 @@ const AppRoutes = () => {
       <Route element={<ProtectedRoute role="admin" />}>
         <Route element={<DashboardLayout />}>
           <Route path="/admin" element={<AdminHome />} />
-          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/users" element={<AdminUsers mode="employees" />} />
           <Route element={<SuperRoute />}>
             <Route path="/superadmin" element={<SuperOverview />} />
             <Route path="/superadmin/create-admin" element={<CreateAdmin />} />

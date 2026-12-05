@@ -105,8 +105,11 @@ router.get('/reporting-managers', async (req, res) => {
   });
 });
 router.post('/users', imageUpload.single('image'), async (req, res) => {
-  // Creating admins / employees is a super admin job (see /superadmin).
-  if (!req.user.isSuperAdmin) return res.status(403).json({ message: 'Only a super admin can create users.' });
+  const isSuperAdmin = Boolean(req.user.isSuperAdmin);
+  const isAdmin = req.user.role === 'admin';
+  if (!isSuperAdmin && !isAdmin) {
+    return res.status(403).json({ message: 'Only admins can create users.' });
+  }
   const name = String(req.body.name || '').trim();
   const contact = String(req.body.contact || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -115,11 +118,17 @@ router.post('/users', imageUpload.single('image'), async (req, res) => {
   if (!name || !contact || !email || !password || !role) {
     return res.status(400).json({ message: 'Name, contact, email, password and role are required' });
   }
-  if (!EMAIL_RE.test(email)) return res.status(400).json({ message: 'Enter a valid email address' });
-  if (password.length < 8) return res.status(400).json({ message: 'Password must be at least 8 characters' });
+  if (!EMAIL_RE.test(email)) {
+    return res.status(400).json({ message: 'Enter a valid email address' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ message: 'Password must be at least 8 characters' });
+  }
   const UserModel = roleModels[role];
-  if (!UserModel) return res.status(400).json({ message: 'Invalid user role' });
-  if (role === 'admin' && !req.user.isSuperAdmin) {
+  if (!UserModel) {
+    return res.status(400).json({ message: 'Invalid user role' });
+  }
+  if (role === 'admin' && !isSuperAdmin) {
     return res.status(403).json({ message: 'Only a super admin can create admin accounts.' });
   }
   const duplicateChecks = await Promise.all(
@@ -155,10 +164,21 @@ router.post('/users', imageUpload.single('image'), async (req, res) => {
     avatar: imageUrl,
     reportingManagerId
   };
-  if (role === 'sme' || role === 'smi') userData.companies = [];
+  if (role === 'sme' || role === 'smi') {
+    userData.companies = [];
+  }
   const user = await UserModel.create(userData);
   if (reportingManagerId) {
-    notifyUsers([{ id: reportingManagerId, role: 'reporting_manager' }], { topic: 'team', tone: 'info', title: 'New team member', message: `${name} was added to your team.` }, req.user);
+    notifyUsers(
+      [{ id: reportingManagerId, role: 'reporting_manager' }],
+      {
+        topic: 'team',
+        tone: 'info',
+        title: 'New team member',
+        message: `${name} was added to your team.`
+      },
+      req.user
+    );
   }
   res.status(201).json({
     user: userView(user, getRoleCollection(role))
@@ -610,7 +630,6 @@ router.get('/dashboard-stats', async (req, res) => {
       return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('en-IN', { month: 'short' }) };
     });
     const monthIdx = Object.fromEntries(months.map((m, i) => [m.key, i]));
-
     const [creatives, tasks, meetings, smes, companies, counts] = await Promise.all([
       Creative.find({}).select('user company date status designOutput.status').limit(10000).lean(),
       Task.find({}).select('status priority').limit(10000).lean(),
@@ -621,7 +640,6 @@ router.get('/dashboard-stats', async (req, res) => {
     ]);
     const smeName = Object.fromEntries(smes.map((u) => [String(u._id), u.name || u.fullname || u.email || 'SME']));
     const companyName = Object.fromEntries(companies.map((c) => [String(c._id), c.name]));
-
     const byMonth = months.map((m) => ({ label: m.label, approved: 0, pending: 0, rejected: 0 }));
     const bySme = {};
     const byCompany = {};
@@ -642,14 +660,12 @@ router.get('/dashboard-stats', async (req, res) => {
     const top = (map) => Object.values(map)
       .sort((a, b) => (b.approved + b.pending + b.rejected) - (a.approved + a.pending + a.rejected))
       .slice(0, 8);
-
     const taskStatus = { new: 0, 'in-progress': 0, completed: 0 };
     const taskPriority = { Critical: 0, High: 0, Low: 0 };
     for (const t of tasks) {
       if (t.status in taskStatus) taskStatus[t.status] += 1;
       if (t.status !== 'completed' && t.priority in taskPriority) taskPriority[t.priority] += 1; // open work only
     }
-
     const meetingsByMonth = months.map((m) => ({ label: m.label, value: 0 }));
     const momStatus = { none: 0, pending: 0, approved: 0, sent_back: 0, rejected: 0 };
     for (const m of meetings) {
@@ -657,7 +673,6 @@ router.get('/dashboard-stats', async (req, res) => {
       if (mi !== undefined) meetingsByMonth[mi].value += 1;
       momStatus[m.mom?.status && m.mom.status in momStatus ? m.mom.status : 'none'] += 1;
     }
-
     const [sme, smi, des, rm, clients] = counts;
     res.json({
       creativesByMonth: byMonth,
