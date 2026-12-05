@@ -9,8 +9,7 @@ import AssignCompaniesModal from '../components/AssignCompaniesModal';
 import ManageSopsModal from '../components/ManageSopsModal';
 import "../styles/adminusers.css";
 import { roleName } from '../roleNames';
-const ROLES = ['ADMIN', 'OPERATION_MANAGER', 'REPORTING_MANAGER', 'SME', 'SMI', 'DES', 'HR',
-  'CLIENTS'];
+const ROLES = ['ADMIN', 'OPERATION_MANAGER', 'REPORTING_MANAGER', 'SME', 'SMI', 'DES', 'HR', 'FINANCE', 'CLIENTS'];
 const roleLabel = roleName; // full role name, e.g. SME -> Social Media Executive
 const emptyForm = { name: '', contact: '', email: '', password: '', reportingManagerId: '', role: 'SME', profileImage: null };
 const initialsOf = (name = '') => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'U';
@@ -121,6 +120,7 @@ const AdminUsers = ({ mode = 'all' }) => {
       smi: '/smi',
       des: '/des',
       hr: '/hr',
+      finance: '/finance',
       clients: '/client'
     };
     const targetPath = rolePaths[role];

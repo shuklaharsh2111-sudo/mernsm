@@ -249,6 +249,37 @@ export const HR_NAV = [
     ]
   }
 ];
+export const FINANCE_NAV = [
+  {
+    heading: 'Overview',
+    items: [
+      { title: 'Dashboard', path: '/finance', icon: LayoutDashboard }
+    ]
+  },
+  {
+    heading: 'Finance',
+    items: [
+      { title: 'Invoices', path: '/finance/invoices', icon: Receipt },
+      { title: 'Expenses', path: '/finance/expenses', icon: FileText },
+      { title: 'Reports', path: '/finance/reports', icon: ChartNoAxesCombined }
+    ]
+  },
+  {
+    heading: 'Account',
+    items: [
+      { title: 'Announcements', path: '/finance/announcements', icon: Megaphone },
+      { title: 'Chat', path: '/finance/chat', icon: MessageCircle },
+      { title: 'Suggestions', path: '/finance/suggestions', icon: Lightbulb },
+      { title: 'Settings', path: '/finance/settings', icon: Settings }
+    ]
+  },
+  {
+    heading: 'Music',
+    items: [
+      { title: 'Playlist', path: '/finance/playlist', icon: Music }
+    ]
+  }
+];
 export const CLIENT_NAV = [
   {
     heading: 'Overview', items: [
@@ -273,6 +304,7 @@ export const navFor = (role, isSuper = false) => {
     case 'des': return DES_NAV;
     case 'smi': return SMI_NAV;
     case 'hr': return HR_NAV;
+    case 'finance': return FINANCE_NAV;
     case 'clients': return CLIENT_NAV;
     default: return [];
   }
