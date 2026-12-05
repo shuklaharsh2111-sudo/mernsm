@@ -114,3 +114,12 @@
 .rm-dash .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 1101px) { .rm-dash .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .rm-dash .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* match the Users page search style */
+.rm-add-search input { border-radius: 999px; padding: 10px 36px 10px 40px; font-weight: 600; transition: border-color .2s, box-shadow .2s; }
+.rm-add-search input::placeholder { opacity: .6; font-weight: 500; }
+.rm-add-search input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 22%, transparent); }
+.rm-add-search > svg { left: 15px; }
+.rm-add-search:focus-within { color: var(--orange-light, var(--orange)); }
+.rm-add-search button { background: var(--surface-3, rgba(255,255,255,.12)); transition: .2s; }
+.rm-add-search button:hover { background: var(--orange); color: #fff; }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus, Building2, ClipboardList, Trash2, Mail, Phone, UserCheck, CalendarDays, ImagePlus, Eye, EyeOff, X, Users, Ban, ShieldCheck, KeyRound, Crown, LogIn } from 'lucide-react';
+import { Search, UserPlus, Building2, ClipboardList, Trash2, Mail, Phone, UserCheck, CalendarDays, ImagePlus, Eye, EyeOff, X, Users, Ban, ShieldCheck, KeyRound, Crown, LogIn } from 'lucide-react';
 import api from '../api';
 import { useConfirm } from '../ConfirmContext';
 import { useAuth } from '../AuthContext';
@@ -48,6 +48,7 @@ const AdminUsers = ({ mode = 'all' }) => {
   const [assignUser, setAssignUser] = useState(null);
   const [sopUser, setSopUser] = useState(null);
   const [roleFilter, setRoleFilter] = useState('ALL');
+  const [query, setQuery] = useState('');
   const [banTarget, setBanTarget] = useState(null); // the user being banned (opens the message box)
   const [banMsg, setBanMsg] = useState('');
   const [banBusy, setBanBusy] = useState(false);
@@ -224,14 +225,25 @@ const AdminUsers = ({ mode = 'all' }) => {
     : users;
   const showList = mode !== 'create-admin';
   const formRoles = mode === 'create-admin' ? ['ADMIN'] : ROLES.filter((r) => r !== 'ADMIN' || (me?.isSuperAdmin && mode === 'all'));
-  const counts = list.reduce((acc, u) => ({ ...acc, [u.role]: (acc[u.role] || 0) + 1 }), {});
-  const shown = roleFilter === 'ALL' ? list : list.filter((u) => u.role === roleFilter);
+  // search: name, email, contact, role, reporting manager
+  const q = query.trim().toLowerCase();
+  const qDigits = q.replace(/\D/g, '');
+  const matchesQuery = (u) => {
+    if (!q) return true;
+    const text = [u.name, u.email, u.contact, u.role, roleLabel(u.role), u.isSuperAdmin ? 'super admin' : '', managerById[u.reportingManagerId]?.name]
+      .filter(Boolean).join(' ').toLowerCase();
+    if (text.includes(q)) return true;
+    return qDigits.length >= 3 && String(u.contact || '').replace(/\D/g, '').includes(qDigits);
+  };
+  const searched = list.filter(matchesQuery);
+  const counts = searched.reduce((acc, u) => ({ ...acc, [u.role]: (acc[u.role] || 0) + 1 }), {});
+  const shown = roleFilter === 'ALL' ? searched : searched.filter((u) => u.role === roleFilter);
   // Super admin sees every department first (admins included), each as its own section.
   const grouped = !!me?.isSuperAdmin && roleFilter === 'ALL' && mode !== 'admins';
   const bySuperFirst = (a, b) => (b.isSuperAdmin ? 1 : 0) - (a.isSuperAdmin ? 1 : 0);
   const departments = [
-    ...ROLES.map((r) => ({ role: r, members: list.filter((u) => u.role === r).sort(bySuperFirst) })),
-    { role: 'OTHER', members: list.filter((u) => !ROLES.includes(u.role)) },
+    ...ROLES.map((r) => ({ role: r, members: searched.filter((u) => u.role === r).sort(bySuperFirst) })),
+    { role: 'OTHER', members: searched.filter((u) => !ROLES.includes(u.role)) },
   ].filter((d) => d.members.length);
   const renderCard = (u) => {
     const assigned = (u.companies || []).map((id) => byId[id?._id || id]).filter(Boolean);
@@ -444,11 +456,35 @@ const AdminUsers = ({ mode = 'all' }) => {
           </div>
         </form>
       )}
+      {showList && !loading && list.length > 0 && (
+        <div className="au-toolbar">
+          <div className="au-search">
+            <Search size={16} className="au-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }}
+              placeholder="Search by name, email, phone or role…"
+              aria-label="Search users"
+              autoComplete="off"
+            />
+            {query && (
+              <button type="button" className="au-search-clear" aria-label="Clear search" onClick={() => setQuery('')}>
+                <X size={14} />
+              </button>
+            )}
+          </div>
+          <span className="au-search-count" aria-live="polite">
+            {q ? `${shown.length} of ${list.length}` : `${list.length}`} {list.length === 1 ? 'user' : 'users'}
+          </span>
+        </div>
+      )}
       {showList && mode !== 'admins' && !loading && list.length > 0 && (
         <div className="au-filters">
-          {['ALL', ...ROLES.filter((r) => counts[r])].map((r) => (
+          {['ALL', ...ROLES.filter((r) => counts[r] || r === roleFilter)].map((r) => (
             <button key={r} type="button" className={roleFilter === r ? 'active' : ''} onClick={() => setRoleFilter(r)}>
-              {r === 'ALL' ? 'All' : roleLabel(r)} <em>{r === 'ALL' ? users.length : counts[r]}</em>
+              {r === 'ALL' ? 'All' : roleLabel(r)} <em>{r === 'ALL' ? searched.length : (counts[r] || 0)}</em>
             </button>
           ))}
         </div>
@@ -459,6 +495,12 @@ const AdminUsers = ({ mode = 'all' }) => {
         <div className="au-empty">
           <Users size={30} />
           <p>{mode === 'admins' ? 'No admin accounts found.' : (me?.isSuperAdmin ? 'No Users yet. Press “Add User” to create the first one.' : 'No Users yet. A super admin can add them.')}</p>
+        </div>
+      ) : shown.length === 0 ? (
+        <div className="au-empty">
+          <Search size={30} />
+          <p>{q ? `No users match “${query.trim()}”.` : 'No users in this role.'}</p>
+          {q && <button type="button" className="btn-ghost" onClick={() => { setQuery(''); setRoleFilter('ALL'); }}>Clear search</button>}
         </div>
       ) : (
         grouped ? (
