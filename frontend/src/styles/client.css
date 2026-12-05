@@ -172,3 +172,36 @@
 .cv-ver.on { color: #fff; background: var(--orange); border-color: var(--orange); }
 .cv-old-note { margin: 0; color: var(--ink-3); font-size: 12.5px; }
 .cv-old-back { padding: 0; font: inherit; font-weight: 600; color: var(--orange); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+
+/* ---------- The client's own changes (pins) on a version, details view ---------- */
+.cv-pinwrap { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.cv-pin { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; transform: translate(-50%, -50%); font-size: 12px; font-weight: 700; line-height: 1; color: #fff; background: var(--orange); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); pointer-events: auto; }
+.cv-pin.resolved { background: #3f8f5b; }
+.cv-changes { display: flex; flex-direction: column; gap: 10px; }
+.cv-changes-btn { align-self: flex-start; }
+.cv-change-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cv-change-list li { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.cv-change-list li.resolved { opacity: .75; }
+.cv-change-list p { margin: 0 0 3px; font-size: 13.5px; word-break: break-word; }
+.cv-change-list small { color: var(--ink-3); font-size: 12px; }
+.cv-change-reply { padding-left: 10px; border-left: 2px solid var(--line); color: var(--ink-3); }
+.cv-change-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; color: #fff; background: var(--orange); border-radius: 50%; }
+.cv-change-list li.resolved .cv-change-n { background: #3f8f5b; }
+
+/* ---------- Details view inside the full-screen preview: picture stays put, the right column scrolls ---------- */
+body .modal-card.cx-modal.cv-full .cv-body { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 440px); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 20px; }
+body .modal-card.cx-modal.cv-full .cv-media { min-height: 0; height: 100%; }
+body .modal-card.cx-modal.cv-full .cv-media img,
+body .modal-card.cx-modal.cv-full .cv-media video { max-height: calc(100dvh - 170px); }
+body .modal-card.cx-modal.cv-full .cv-info { min-height: 0; padding-right: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a3a42 transparent; }
+.cv-sec { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cv-sec-title { color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.cv-versions, .cv-changes { padding-bottom: 12px; }
+@media (max-width: 860px) {
+  /* phones: the whole page scrolls, picture first, then versions, changes and details */
+  body .modal-card.cx-modal.cv-full .cv-body { display: flex; flex-direction: column; gap: 16px; }
+  body .modal-card.cx-modal.cv-full .cv-media { height: auto; min-height: 200px; }
+  body .modal-card.cx-modal.cv-full .cv-media img,
+  body .modal-card.cx-modal.cv-full .cv-media video { max-height: 60dvh; }
+  body .modal-card.cx-modal.cv-full .cv-info { overflow: visible; padding-right: 0; }
+}

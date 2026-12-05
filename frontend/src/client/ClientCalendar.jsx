@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Play, X, ExternalLink, Image as ImageIcon, Check, RotateCcw, Pencil, ArrowLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X, ExternalLink, Image as ImageIcon, Check, RotateCcw, Pencil, ArrowLeft, MessageSquare } from 'lucide-react';
 import api from '../api';
 import { CompanyBadge } from '../components/CompanyBadge';
 import DayCreativesModal from '../components/DayCreativesModal';
@@ -8,7 +8,7 @@ import CreativeDetails from '../components/CreativeDetails';
 import { PLATFORMS } from '../components/creativePlatforms';
 import { LinePlatformIcon } from '../components/SocialIcons';
 import PinpointViewer from './PinpointViewer';
-import { errMsg, todayStr } from '../sopUtils';
+import { errMsg, fmtDateTime, todayStr } from '../sopUtils';
 import '../style.css';
 import '../styles/smedashboard.css';
 import '../styles/calendar.css';
@@ -55,6 +55,8 @@ const ClientCalendar = () => {
   const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'redo' ? 'redo' : 'approved')); // 'approved' = final creatives, 'redo' = revisions sent back to the team
   const [notice, setNotice] = useState('');
   const [shownVersion, setShownVersion] = useState(null); // version picked in the details view (null = the current one)
+  const [showChanges, setShowChanges] = useState(false); // details view: list this version's changes and mark them on the picture
+  const [changes, setChanges] = useState({ key: '', list: [], loading: false }); // the client's own pins on the version being shown
   const [editing, setEditing] = useState(false); // false: the preview shows the details only; true: the pinpoint (comment) tools
   const today = todayStr();
 
@@ -104,12 +106,25 @@ const ClientCalendar = () => {
   const current = viewing ? dayList[idx] : null;
   const step = (n) => dayList.length > 1 && setViewing({ date: viewing.date, id: dayList[(idx + n + dayList.length) % dayList.length].id });
 
-  useEffect(() => { setEditing(false); setShownVersion(null); }, [viewing?.id]);
+  useEffect(() => { setEditing(false); setShownVersion(null); setShowChanges(false); }, [viewing?.id]);
 
   // the current design plus its earlier versions (newest first); the details view can show any of them
   const versions = current ? [{ version: current.version || 1, file: current.file }, ...(current.history || [])] : [];
   const shown = (shownVersion != null && versions.find((v) => v.version === shownVersion)) || versions[0];
   const viewingOld = !!current && shown && shown.version !== (current.version || 1);
+  // the changes (pins) the client gave on the version being shown: read-only here, they are added in Edit
+  const shownNo = shown ? shown.version : null;
+  useEffect(() => {
+    if (!current || editing || shownNo == null) return undefined;
+    let cancelled = false;
+    const key = `${current.id}:${shownNo}`;
+    setChanges({ key, list: [], loading: true });
+    api.get(`/client/creatives/${current.id}/comments`, { params: { version: shownNo } })
+      .then((res) => !cancelled && setChanges({ key, list: res.data.comments || [], loading: false }))
+      .catch(() => !cancelled && setChanges({ key, list: [], loading: false }));
+    return () => { cancelled = true; };
+  }, [current?.id, shownNo, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const changeList = shown && changes.key === `${current?.id}:${shownNo}` ? changes.list : [];
   const versionDate = (v) => (v.uploadedAt ? new Date(v.uploadedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
   // platforms + caption / hashtags / keywords / links of the opened creative
@@ -321,7 +336,14 @@ const ClientCalendar = () => {
                   <div className="cv-media">
                     {shown.file.isVideo
                       ? <video key={shown.file.url} src={shown.file.url} controls preload="metadata" />
-                      : <img key={shown.file.url} src={shown.file.url} alt={`${current.title} version ${shown.version}`} />}
+                      : (
+                        <div className="cv-pinwrap">
+                          <img key={shown.file.url} src={shown.file.url} alt={`${current.title} version ${shown.version}`} />
+                          {showChanges && changeList.map((c) => (
+                            <span key={c.id} className={`cv-pin ${c.status}`} style={{ left: `${c.x}%`, top: `${c.y}%` }} title={c.text}>{c.n}</span>
+                          ))}
+                        </div>
+                      )}
                     {dayList.length > 1 && (
                       <>
                         <button type="button" className="cv-arrow prev" onClick={() => step(-1)} aria-label="Previous creative"><ChevronLeft size={18} /></button>
@@ -355,7 +377,33 @@ const ClientCalendar = () => {
                         )}
                       </div>
                     )}
-                    {detailsInfo}
+                    {changeList.length > 0 ? (
+                      <div className="cv-changes">
+                        <button type="button" className="btn-ghost cv-changes-btn" aria-expanded={showChanges} onClick={() => setShowChanges((v) => !v)}>
+                          <MessageSquare size={14} /> {showChanges ? 'Hide' : 'View'} my changes on v{shown.version} ({changeList.length})
+                        </button>
+                        {showChanges && (
+                          <ol className="cv-change-list">
+                            {changeList.map((c) => (
+                              <li key={c.id} className={c.status}>
+                                <span className="cv-change-n">{c.n}</span>
+                                <div>
+                                  <p>{c.text}</p>
+                                  <small>{c.status === 'resolved' ? 'Resolved' : 'Open'} · {fmtDateTime(c.createdAt)}</small>
+                                  {c.replies.map((r) => (
+                                    <p key={r.id} className="cv-change-reply"><b>{r.author?.name}{r.author?.isMe ? ' (you)' : ''}:</b> {r.text}</p>
+                                  ))}
+                                </div>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                      </div>
+                    ) : (viewingOld && !changes.loading && <p className="cv-old-note">You gave no changes on this version.</p>)}
+                    <div className="cv-sec">
+                      <small className="cv-sec-title">Details</small>
+                      {detailsInfo}
+                    </div>
                   </div>
                 </div>
               )}
