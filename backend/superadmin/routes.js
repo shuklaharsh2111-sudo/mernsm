@@ -319,6 +319,47 @@ router.put('/users/:id/super-admin', async (req, res) => {
     res.status(500).json({ message: 'Unable to update this admin' });
   }
 });
+// PUT /api/superadmin/admins/:id/ban    body: { reason }  -> a super admin bans a normal admin; they are signed out
+//                                                            at once (every request is checked) and see the message at login
+// PUT /api/superadmin/admins/:id/unban
+router.put('/admins/:id/ban', async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return res.status(404).json({ message: 'Admin not found' });
+    if (String(req.user.id) === String(req.params.id)) return res.status(403).json({ message: 'You cannot ban your own account.' });
+    const admin = await Admin.findById(req.params.id).lean();
+    if (!admin) return res.status(404).json({ message: 'Admin not found' });
+    if (admin.isSuperAdmin) return res.status(403).json({ message: 'A super admin cannot be banned. Remove their super admin rights first.' });
+    const reason = String(req.body.reason || '').trim();
+    if (!reason) return res.status(400).json({ message: 'Please write a message. The admin will see it when they try to sign in.' });
+    if (reason.length > 300) return res.status(400).json({ message: 'The message can be at most 300 characters.' });
+    const fresh = await Admin.findByIdAndUpdate(
+      admin._id,
+      { $set: { isBanned: true, banReason: reason, bannedAt: new Date(), bannedBy: String(req.user.id) } },
+      { new: true }
+    ).lean();
+    // close any session that is still open so attendance shows the right logout time
+    await Attendance.updateMany({ userId: admin._id, logoutAt: null }, { $set: { logoutAt: new Date() } });
+    res.json({ message: 'Admin banned', user: userView(fresh, 'admins') });
+  } catch (error) {
+    console.error('Admin ban error:', error);
+    res.status(500).json({ message: 'Unable to ban this admin' });
+  }
+});
+router.put('/admins/:id/unban', async (req, res) => {
+  try {
+    if (!validId(req.params.id)) return res.status(404).json({ message: 'Admin not found' });
+    const fresh = await Admin.findByIdAndUpdate(
+      req.params.id,
+      { $set: { isBanned: false, banReason: '', bannedAt: null, bannedBy: '' } },
+      { new: true }
+    ).lean();
+    if (!fresh) return res.status(404).json({ message: 'Admin not found' });
+    res.json({ message: 'Admin unbanned', user: userView(fresh, 'admins') });
+  } catch (error) {
+    console.error('Admin unban error:', error);
+    res.status(500).json({ message: 'Unable to unban this admin' });
+  }
+});
 // GET /api/superadmin/pending-creatives  -> every creative (all companies, all SMEs) still waiting for review, oldest first
 router.get('/pending-creatives', async (req, res) => {
   try {

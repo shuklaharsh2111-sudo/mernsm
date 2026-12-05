@@ -288,7 +288,7 @@ router.put('/users/:id/ban', async (req, res) => {
     return res.status(403).json({ message: 'You cannot ban your own account.' });
   }
   if (target.collection === 'admins') {
-    return res.status(403).json({ message: 'Admin accounts cannot be banned.' });
+    return res.status(403).json({ message: 'Admin accounts can only be banned by a super admin.' });
   }
   const reason = String(req.body.reason || '').trim();
   if (!reason) return res.status(400).json({ message: 'Please write a message. The user will see it when they try to sign in.' });
@@ -307,6 +307,9 @@ router.put('/users/:id/unban', async (req, res) => {
   if (!validId(req.params.id)) return res.status(404).json({ message: 'User not found' });
   const target = findByCollection(req.body.collection);
   if (!target) return res.status(400).json({ message: 'Valid user collection is required' });
+  if (target.collection === 'admins' && !req.user.isSuperAdmin) {
+    return res.status(403).json({ message: 'Only a super admin can unban an admin.' });
+  }
   const user = await target.Model.findByIdAndUpdate(
     req.params.id,
     { $set: { isBanned: false, banReason: '', bannedAt: null, bannedBy: '' } },

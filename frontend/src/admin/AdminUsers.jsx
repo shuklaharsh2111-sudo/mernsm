@@ -177,7 +177,8 @@ const AdminUsers = ({ mode = 'all' }) => {
     setBanBusy(true);
     setError('');
     try {
-      await api.put(`/admin/users/${banTarget.id}/ban`, { collection: banTarget.collection, reason: banMsg.trim() });
+      if (banTarget.collection === 'admins') await api.put(`/superadmin/admins/${banTarget.id}/ban`, { reason: banMsg.trim() });
+      else await api.put(`/admin/users/${banTarget.id}/ban`, { collection: banTarget.collection, reason: banMsg.trim() });
       setCreated(`${banTarget.name} was banned. They will see your message.`);
       closeBan();
       reload();
@@ -192,7 +193,8 @@ const AdminUsers = ({ mode = 'all' }) => {
     setError('');
     setCreated('');
     try {
-      await api.put(`/admin/users/${u.id}/unban`, { collection: u.collection });
+      if (u.collection === 'admins') await api.put(`/superadmin/admins/${u.id}/unban`);
+      else await api.put(`/admin/users/${u.id}/unban`, { collection: u.collection });
       setCreated(`${u.name} was unbanned.`);
       reload();
     } catch (err) {
@@ -277,13 +279,13 @@ const AdminUsers = ({ mode = 'all' }) => {
               <KeyRound size={15} />
             </button>
           )}
-          {!isMe && u.collection !== 'admins' && (
+          {!isMe && (u.collection !== 'admins' || (me?.isSuperAdmin && !u.isSuperAdmin)) && (
             u.isBanned ? (
-              <button type="button" className="btn-ghost au-ban-btn" aria-label={`Unban ${u.name}`} title="Unban user" onClick={() => unbanUser(u)}>
+              <button type="button" className="btn-ghost au-ban-btn" aria-label={`Unban ${u.name}`} title={u.collection === 'admins' ? 'Unban admin' : 'Unban user'} onClick={() => unbanUser(u)}>
                 <ShieldCheck size={15} />
               </button>
             ) : (
-              <button type="button" className="btn-ghost danger au-ban-btn" aria-label={`Ban ${u.name}`} title="Ban user" onClick={() => openBan(u)}>
+              <button type="button" className="btn-ghost danger au-ban-btn" aria-label={`Ban ${u.name}`} title={u.collection === 'admins' ? 'Ban admin' : 'Ban user'} onClick={() => openBan(u)}>
                 <Ban size={15} />
               </button>
             )
