@@ -7,6 +7,7 @@ export const ROLE_NAMES = {
   smi: 'Social Media Intern',
   des: 'Design Executive',
   hr: 'Human Resources',
+  finance: 'Finance',
   clients: 'Clients',
 };
 

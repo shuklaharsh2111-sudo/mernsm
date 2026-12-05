@@ -7,6 +7,7 @@ export const ROLE_LABELS = {
   smi: 'SMI',
   des: 'Designer',
   hr: 'HR',
+  finance: 'Finance',
   clients: 'Clients',
   admin: 'Admin'
 };

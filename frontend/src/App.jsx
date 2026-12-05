@@ -55,6 +55,8 @@ const HrAttendance = lazy(() => import('./hr/HrAttendance'));
 const HrRecruitment = lazy(() => import('./hr/HrRecruitment'));
 const HrDashboard = lazy(() => import('./hr/HrDashboard'));
 const FinanceDashboard = lazy(() => import('./finance/FinanceDashboard'));
+const FinanceExpenses = lazy(() => import('./finance/FinanceExpenses'));
+const FinanceReports = lazy(() => import('./finance/FinanceReports'));
 const HrBaseSkills = lazy(() => import('./hr/HrBaseSkills'));
 const InfluencerPage = lazy(() => import('./components/InfluencerPage'));
 const SuggestionsPage = lazy(() => import('./components/SuggestionsPage'));
@@ -370,6 +372,14 @@ const AppRoutes = () => {
       <Route element={<ProtectedRoute role="finance" />}>
         <Route element={<DashboardLayout />}>
           <Route path="/finance" element={<FinanceDashboard />} />
+          <Route path="/finance/invoices" element={<Invoices />} />
+          <Route path="/finance/expenses" element={<FinanceExpenses />} />
+          <Route path="/finance/reports" element={<FinanceReports />} />
+          <Route path="/finance/chat" element={<Chat />} />
+          <Route path="/finance/playlist" element={<PlaylistPage workspace="FINANCE WORKSPACE" />} />
+          <Route path="/finance/suggestions" element={<SuggestionsPage />} />
+          <Route path="/finance/settings" element={<ProfileSettings workspace="FINANCE WORKSPACE" />} />
+          <Route path="/finance/announcements" element={<AnnouncementFeed />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="clients" />}>

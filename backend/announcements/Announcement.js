@@ -31,7 +31,7 @@ const announcementSchema = new mongoose.Schema({
   },
   audienceRoles: [{
     type: String,
-    enum: ['admin', 'operation_manager', 'reporting_manager', 'sme', 'smi', 'des', 'hr', 'clients']
+    enum: ['admin', 'operation_manager', 'reporting_manager', 'sme', 'smi', 'des', 'hr', 'finance', 'clients']
   }],
   audienceUsers: [{
     type: mongoose.Schema.Types.ObjectId
