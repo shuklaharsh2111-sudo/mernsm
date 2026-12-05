@@ -54,6 +54,7 @@ const ClientCalendar = () => {
   const [viewing, setViewing] = useState(null); // { id } creative open in the full preview
   const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'redo' ? 'redo' : 'approved')); // 'approved' = final creatives, 'redo' = revisions sent back to the team
   const [notice, setNotice] = useState('');
+  const [shownVersion, setShownVersion] = useState(null); // version picked in the details view (null = the current one)
   const [editing, setEditing] = useState(false); // false: the preview shows the details only; true: the pinpoint (comment) tools
   const today = todayStr();
 
@@ -103,7 +104,13 @@ const ClientCalendar = () => {
   const current = viewing ? dayList[idx] : null;
   const step = (n) => dayList.length > 1 && setViewing({ date: viewing.date, id: dayList[(idx + n + dayList.length) % dayList.length].id });
 
-  useEffect(() => { setEditing(false); }, [viewing?.id]);
+  useEffect(() => { setEditing(false); setShownVersion(null); }, [viewing?.id]);
+
+  // the current design plus its earlier versions (newest first); the details view can show any of them
+  const versions = current ? [{ version: current.version || 1, file: current.file }, ...(current.history || [])] : [];
+  const shown = (shownVersion != null && versions.find((v) => v.version === shownVersion)) || versions[0];
+  const viewingOld = !!current && shown && shown.version !== (current.version || 1);
+  const versionDate = (v) => (v.uploadedAt ? new Date(v.uploadedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
   // platforms + caption / hashtags / keywords / links of the opened creative
   const detailsInfo = current && (
@@ -312,9 +319,9 @@ const ClientCalendar = () => {
                 /* Normal view: the creative and its details only */
                 <div className="cv-body">
                   <div className="cv-media">
-                    {current.file.isVideo
-                      ? <video src={current.file.url} controls preload="metadata" />
-                      : <img src={current.file.url} alt={current.title} />}
+                    {shown.file.isVideo
+                      ? <video key={shown.file.url} src={shown.file.url} controls preload="metadata" />
+                      : <img key={shown.file.url} src={shown.file.url} alt={`${current.title} version ${shown.version}`} />}
                     {dayList.length > 1 && (
                       <>
                         <button type="button" className="cv-arrow prev" onClick={() => step(-1)} aria-label="Previous creative"><ChevronLeft size={18} /></button>
@@ -322,13 +329,40 @@ const ClientCalendar = () => {
                       </>
                     )}
                   </div>
-                  <div className="cv-info">{detailsInfo}</div>
+                  <div className="cv-info">
+                    {versions.length > 1 && (
+                      <div className="cv-versions" role="group" aria-label="Versions of this creative">
+                        <small>Versions</small>
+                        <div className="cv-ver-row">
+                          {versions.map((v, i) => (
+                            <button
+                              key={v.version}
+                              type="button"
+                              className={`cv-ver ${shown.version === v.version ? 'on' : ''}`}
+                              aria-pressed={shown.version === v.version}
+                              title={versionDate(v) ? `Uploaded ${versionDate(v)}` : undefined}
+                              onClick={() => setShownVersion(i === 0 ? null : v.version)}
+                            >
+                              v{v.version}{i === 0 ? ' · current' : ''}
+                            </button>
+                          ))}
+                        </div>
+                        {viewingOld && (
+                          <p className="cv-old-note" role="status">
+                            This is an earlier version{versionDate(shown) ? ` (uploaded ${versionDate(shown)})` : ''}.
+                            {' '}<button type="button" className="cv-old-back" onClick={() => setShownVersion(null)}>Back to current</button>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {detailsInfo}
+                  </div>
                 </div>
               )}
             </div>
 
             <div className="modal-foot">
-              <a className="btn-ghost" href={current.file.url} target="_blank" rel="noreferrer noopener">
+              <a className="btn-ghost" href={(editing ? current : shown).file.url} target="_blank" rel="noreferrer noopener">
                 <ExternalLink size={14} /> Open full size
               </a>
               {editing
