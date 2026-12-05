@@ -130,7 +130,7 @@ router.get('/creatives', async (req, res) => {
     const company = await Company.findById(companyId).select('name logo').lean();
     // final designs, plus the ones this client sent back with a pinpoint revision (waiting for the new version)
     const list = await Creative.find(await clientVisible(companyId))
-      .select('date contentPillar designOutput.url designOutput.resourceType designOutput.mimeType designOutput.originalName designOutput.version designOutput.status')
+      .select('date referenceLinks contentPillar designOutput.url designOutput.resourceType designOutput.mimeType designOutput.originalName designOutput.version designOutput.status')
       .sort({ date: 1, createdAt: 1 })
       .limit(1000)
       .lean();
@@ -154,6 +154,8 @@ router.get('/creatives', async (req, res) => {
         title: c.contentPillar?.title || 'Untitled',
         caption: c.contentPillar?.caption || '',
         hashtags: c.contentPillar?.hashtags || [],
+        keywords: c.contentPillar?.keywords || [],
+        referenceLinks: c.referenceLinks || [],
         platforms: c.contentPillar?.platforms || [],
         version: c.designOutput.version || 1,
         file: {
