@@ -130,7 +130,7 @@ router.get('/creatives', async (req, res) => {
     const company = await Company.findById(companyId).select('name logo').lean();
     // final designs, plus the ones this client sent back with a pinpoint revision (waiting for the new version)
     const list = await Creative.find(await clientVisible(companyId))
-      .select('date referenceLinks contentPillar designOutput.url designOutput.resourceType designOutput.mimeType designOutput.originalName designOutput.version designOutput.status')
+      .select('date referenceLinks contentPillar designOutput.url designOutput.resourceType designOutput.mimeType designOutput.originalName designOutput.version designOutput.status designOutput.history')
       .sort({ date: 1, createdAt: 1 })
       .limit(1000)
       .lean();
@@ -158,6 +158,18 @@ router.get('/creatives', async (req, res) => {
         referenceLinks: c.referenceLinks || [],
         platforms: c.contentPillar?.platforms || [],
         version: c.designOutput.version || 1,
+        // earlier versions of the design, newest first (file only: internal review notes are not sent)
+        history: (c.designOutput.history || [])
+          .map((h) => ({
+            version: h.version || 1,
+            uploadedAt: h.uploadedAt || null,
+            file: {
+              url: h.url,
+              isVideo: h.resourceType === 'video' || /^video\//.test(h.mimeType || ''),
+              name: h.originalName || ''
+            }
+          }))
+          .sort((a, b) => b.version - a.version),
         file: {
           url: c.designOutput.url,
           isVideo: c.designOutput.resourceType === 'video' || /^video\//.test(c.designOutput.mimeType || ''),

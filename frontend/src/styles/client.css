@@ -162,3 +162,13 @@
 .pv-send .btn-primary { display: inline-flex; align-items: center; gap: 6px; width: auto; }
 
 .cx-views { margin: 4px 0 12px; }
+
+/* ---------- Version switcher in the client's details view ---------- */
+.cv-versions { display: flex; flex-direction: column; gap: 6px; }
+.cv-versions > small { color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.cv-ver-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-ver { padding: 5px 11px; font: inherit; font-size: 12.5px; color: var(--ink-2, inherit); background: transparent; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.cv-ver:hover { border-color: var(--orange); }
+.cv-ver.on { color: #fff; background: var(--orange); border-color: var(--orange); }
+.cv-old-note { margin: 0; color: var(--ink-3); font-size: 12.5px; }
+.cv-old-back { padding: 0; font: inherit; font-weight: 600; color: var(--orange); background: none; border: 0; cursor: pointer; text-decoration: underline; }
