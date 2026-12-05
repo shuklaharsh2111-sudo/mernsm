@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Play, X, ExternalLink, Image as ImageIcon, Check, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X, ExternalLink, Image as ImageIcon, Check, RotateCcw, Pencil, ArrowLeft } from 'lucide-react';
 import api from '../api';
 import { CompanyBadge } from '../components/CompanyBadge';
 import DayCreativesModal from '../components/DayCreativesModal';
@@ -54,6 +54,7 @@ const ClientCalendar = () => {
   const [viewing, setViewing] = useState(null); // { id } creative open in the full preview
   const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'redo' ? 'redo' : 'approved')); // 'approved' = final creatives, 'redo' = revisions sent back to the team
   const [notice, setNotice] = useState('');
+  const [editing, setEditing] = useState(false); // false: the preview shows the details only; true: the pinpoint (comment) tools
   const today = todayStr();
 
   useEffect(() => {
@@ -66,8 +67,8 @@ const ClientCalendar = () => {
           ...c,
           // the shared day list shows images only; videos fall back to the placeholder icon
           uploads: c.file?.isVideo ? [] : [{ url: c.file?.url, name: c.file?.name || '' }],
-          referenceLinks: [],
-          contentPillar: { title: c.title, caption: c.caption || '', hashtags: c.hashtags || [], keywords: [], platforms: c.platforms || [] },
+          referenceLinks: c.referenceLinks || [],
+          contentPillar: { title: c.title, caption: c.caption || '', hashtags: c.hashtags || [], keywords: c.keywords || [], platforms: c.platforms || [] },
         })));
       })
       .catch((e) => !cancelled && setError(errMsg(e)))
@@ -101,6 +102,24 @@ const ClientCalendar = () => {
   const idx = viewing ? Math.max(dayList.findIndex((c) => c.id === viewing.id), 0) : 0;
   const current = viewing ? dayList[idx] : null;
   const step = (n) => dayList.length > 1 && setViewing({ date: viewing.date, id: dayList[(idx + n + dayList.length) % dayList.length].id });
+
+  useEffect(() => { setEditing(false); }, [viewing?.id]);
+
+  // platforms + caption / hashtags / keywords / links of the opened creative
+  const detailsInfo = current && (
+    <>
+      {dayList.length > 1 && <span className="cv-pos">{idx + 1} of {dayList.length} on this day</span>}
+      {current.platforms.length > 0 && (
+        <div className="creative-tags">
+          {current.platforms.map((pk) => {
+            const P = PLATFORMS.find((x) => x.key === pk);
+            return <span key={pk} className="tag-chip static">{P ? P.label : pk}</span>;
+          })}
+        </div>
+      )}
+      <CreativeDetails creative={current} />
+    </>
+  );
 
   useEffect(() => {
     if (!viewing) return undefined;
@@ -270,43 +289,51 @@ const ClientCalendar = () => {
             </div>
 
             <div className="modal-body">
-              {/* key = creative id so every creative starts with its own pins and an empty text box */}
-              <PinpointViewer
-                key={current.id}
-                creative={current}
-                onRevisionSent={(cid) => {
-                  setCreatives((list) => list.map((x) => (x.id === cid ? { ...x, revisionSent: true } : x)));
-                  setViewing(null);
-                  setNotice('Revision sent to your team. You can follow it under Redo until the new version is approved.');
-                }}
-                onOpenCount={(cid, n) => setCreatives((list) => list.map((x) => (x.id === cid && x.openFeedback !== n ? { ...x, openFeedback: n } : x)))}
-                arrows={dayList.length > 1 && (
-                  <>
-                    <button type="button" className="cv-arrow prev" onClick={() => step(-1)} aria-label="Previous creative"><ChevronLeft size={18} /></button>
-                    <button type="button" className="cv-arrow next" onClick={() => step(1)} aria-label="Next creative"><ChevronRight size={18} /></button>
-                  </>
-                )}
-                info={(
-                  <>
-                    {dayList.length > 1 && <span className="cv-pos">{idx + 1} of {dayList.length} on this day</span>}
-                    {current.platforms.length > 0 && (
-                      <div className="creative-tags">
-                        {current.platforms.map((pk) => {
-                          const P = PLATFORMS.find((x) => x.key === pk);
-                          return <span key={pk} className="tag-chip static">{P ? P.label : pk}</span>;
-                        })}
-                      </div>
+              {editing ? (
+                /* Edit: the pinpoint section. key = creative id so every creative starts with its own pins and an empty text box */
+                <PinpointViewer
+                  key={current.id}
+                  creative={current}
+                  onRevisionSent={(cid) => {
+                    setCreatives((list) => list.map((x) => (x.id === cid ? { ...x, revisionSent: true } : x)));
+                    setViewing(null);
+                    setNotice('Revision sent to your team. You can follow it under Redo until the new version is approved.');
+                  }}
+                  onOpenCount={(cid, n) => setCreatives((list) => list.map((x) => (x.id === cid && x.openFeedback !== n ? { ...x, openFeedback: n } : x)))}
+                  arrows={dayList.length > 1 && (
+                    <>
+                      <button type="button" className="cv-arrow prev" onClick={() => step(-1)} aria-label="Previous creative"><ChevronLeft size={18} /></button>
+                      <button type="button" className="cv-arrow next" onClick={() => step(1)} aria-label="Next creative"><ChevronRight size={18} /></button>
+                    </>
+                  )}
+                  info={detailsInfo}
+                />
+              ) : (
+                /* Normal view: the creative and its details only */
+                <div className="cv-body">
+                  <div className="cv-media">
+                    {current.file.isVideo
+                      ? <video src={current.file.url} controls preload="metadata" />
+                      : <img src={current.file.url} alt={current.title} />}
+                    {dayList.length > 1 && (
+                      <>
+                        <button type="button" className="cv-arrow prev" onClick={() => step(-1)} aria-label="Previous creative"><ChevronLeft size={18} /></button>
+                        <button type="button" className="cv-arrow next" onClick={() => step(1)} aria-label="Next creative"><ChevronRight size={18} /></button>
+                      </>
                     )}
-                    <CreativeDetails creative={current} />
-                  </>
-                )}
-              />
+                  </div>
+                  <div className="cv-info">{detailsInfo}</div>
+                </div>
+              )}
             </div>
 
             <div className="modal-foot">
               <a className="btn-ghost" href={current.file.url} target="_blank" rel="noreferrer noopener">
                 <ExternalLink size={14} /> Open full size
               </a>
+              {editing
+                ? <button type="button" className="btn-ghost" onClick={() => setEditing(false)}><ArrowLeft size={14} /> Back to details</button>
+                : <button type="button" className="btn-ghost" onClick={() => setEditing(true)}><Pencil size={14} /> Edit</button>}
               <button type="button" className="btn-ghost" onClick={() => setViewing(null)}>Close</button>
             </div>
           </div>
