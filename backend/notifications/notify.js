@@ -1,5 +1,6 @@
 import Notification from './Notification.js';
 import Sme from '../sme/Sme.js';
+import Company from '../company/Company.js';
 import { roleModels, Client } from '../admin/UserModels.js';
 
 let notificationIO = null;
@@ -235,15 +236,22 @@ export const notifyReviewers = async (smeId, payload, actor) => {
 
 export const notifyCompanyClients = async (companyId, payload, actor) => {
   try {
-    if (!companyId) return;
+    const id = companyId?._id || companyId;
+    if (!id) return [];
 
-    const clients = await Client.find({
-      companies: companyId
-    }).select('_id').lean();
+    // A company's login can be linked either way: Client.companies has the company,
+    // or Company.clientUser points at the client. Notify both so no client is missed.
+    const [linked, company] = await Promise.all([
+      Client.find({ companies: id }).select('_id').lean(),
+      Company.findById(id).select('clientUser').lean()
+    ]);
+
+    const ids = new Set(linked.map(client => String(client._id)));
+    if (company?.clientUser) ids.add(String(company.clientUser));
 
     return await notifyUsers(
-      clients.map(client => ({
-        id: client._id,
+      [...ids].map(clientId => ({
+        id: clientId,
         role: 'clients'
       })),
       payload,
