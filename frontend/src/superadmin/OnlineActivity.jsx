@@ -18,7 +18,7 @@ const Avatar = ({ name, src }) => (
 );
 
 /* ONLINE NOW */
-const OnlineNow = () => {
+export const OnlineNow = ({ endpoint = '/superadmin/presence', roles = ROLES, subtitle = 'Everyone across all departments. Updates every 30 seconds.' }) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -28,14 +28,14 @@ const OnlineNow = () => {
 
   useEffect(() => {
     let cancelled = false;
-    const load = () => api.get('/superadmin/presence')
+    const load = () => api.get(endpoint)
       .then((res) => { if (!cancelled) { setData(res.data); setError(''); } })
       .catch((err) => { if (!cancelled) setError(errMsg(err)); })
       .finally(() => { if (!cancelled) setLoading(false); });
     load();
     const timer = setInterval(load, REFRESH_MS);
     return () => { cancelled = true; clearInterval(timer); };
-  }, [reloadKey]);
+  }, [reloadKey, endpoint]);
 
   const { online, offline } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,7 +48,7 @@ const OnlineNow = () => {
     <>
       <div className="hr-subhead">
         <strong>Who is signed in right now</strong>
-        <span>Everyone across all departments. Updates every 30 seconds.</span>
+        <span>{subtitle}</span>
         <button type="button" className="btn-primary" onClick={() => { setLoading(true); setReloadKey((k) => k + 1); }} disabled={loading}>
           <RefreshCw size={15} /> Refresh
         </button>
@@ -73,7 +73,7 @@ const OnlineNow = () => {
         </div>
         <select value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="">Everyone</option>
-          {ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+          {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
         </select>
       </div>
       <div className="hr-grid even">
@@ -84,7 +84,7 @@ const OnlineNow = () => {
             {online.map((p) => (
               <div className="hr-person" key={`${p.role}-${p.id}`}>
                 <Avatar name={p.name} src={p.profileImage} />
-                <div className="hr-person-main"><strong>{p.name}</strong><span>{roleName(p.role)}</span></div>
+                <div className="hr-person-main"><strong>{p.name}</strong><span>{p.isSuperAdmin ? 'Super Admin' : roleName(p.role)}</span></div>
                 <span className="hr-pill online">Online</span>
                 <span className="hr-person-time">since {fmtTime(p.firstLogin)}</span>
               </div>
@@ -98,7 +98,7 @@ const OnlineNow = () => {
             {offline.map((p) => (
               <div className="hr-person" key={`${p.role}-${p.id}`}>
                 <Avatar name={p.name} src={p.profileImage} />
-                <div className="hr-person-main"><strong>{p.name}</strong><span>{roleName(p.role)}</span></div>
+                <div className="hr-person-main"><strong>{p.name}</strong><span>{p.isSuperAdmin ? 'Super Admin' : roleName(p.role)}</span></div>
                 <span className={`hr-pill ${p.lastLogout ? 'left' : 'absent'}`}>{p.lastLogout ? 'Left' : 'Not in yet'}</span>
                 {p.lastLogout && <span className="hr-person-time">{fmtTime(p.lastLogout)}</span>}
               </div>
