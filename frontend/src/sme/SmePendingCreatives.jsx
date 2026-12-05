@@ -17,9 +17,25 @@ const TABS = [
   { value: 'pending', label: 'Pending' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Redo' },
+  { value: 'clientRedo', label: 'Client Redos' },
   { value: 'designer', label: 'Designer Output' },
   { value: 'all', label: 'All' },
 ];
+
+// A creative the client wants changed: the client sent a revision (design is on redo, asked by the client)
+// or left comments on the approved design that the SME has not sent back yet. It gets its own tab and
+// is not counted again under Approved or Designer Output.
+const isClientRedo = (c) => c.status === 'approved' && (
+  (c.designOutput?.status === 'redo' && c.designOutput.redoBy === 'client') ||
+  (c.designOutput?.status === 'approved' && c.clientFeedback?.open > 0)
+);
+const inTab = (c, tab) => {
+  if (tab === 'all') return true;
+  if (tab === 'clientRedo') return isClientRedo(c);
+  if (isClientRedo(c)) return false;
+  if (tab === 'designer') return Boolean(c.designOutput);
+  return c.status === tab;
+};
 
 const STEPS = ['Sent', 'Approved', 'Designing', 'Delivered'];
 
@@ -50,6 +66,7 @@ const EMPTY_TEXT = {
   pending: 'Nothing is waiting for admin right now.',
   approved: 'No approved creatives yet.',
   rejected: 'No redo requests. Nice work!',
+  clientRedo: 'No client redos right now.',
   designer: 'No designer output yet.',
   all: 'You have not sent any creatives yet.',
 };
@@ -84,8 +101,9 @@ const SmePendingCreatives = () => {
     return () => document.removeEventListener('keydown', onKey);
   }, [assigning, savingAssignment]);
   const counts = useMemo(() => {
-    const c = { all: items.length, pending: 0, approved: 0, rejected: 0, designer: 0 };
+    const c = { all: items.length, pending: 0, approved: 0, rejected: 0, clientRedo: 0, designer: 0 };
     items.forEach((i) => {
+      if (isClientRedo(i)) { c.clientRedo += 1; return; }
       if (c[i.status] !== undefined) c[i.status] += 1;
       if (i.designOutput) c.designer += 1;
     });
@@ -93,7 +111,7 @@ const SmePendingCreatives = () => {
   }, [items]);
   const q = query.trim().toLowerCase();
   const shown = items.filter((i) => (
-    (tab === 'all' || (tab === 'designer' ? Boolean(i.designOutput) : i.status === tab)) &&
+    inTab(i, tab) &&
     (!q || `${i.companyName || ''} ${i.contentPillar.title}`.toLowerCase().includes(q))
   ));
   // things waiting on the SME, so they know what to do first
@@ -151,7 +169,7 @@ const SmePendingCreatives = () => {
           <p>Track every creative from the moment you send it to the final design.</p>
         </div>
         {needsAction > 0 && (
-          <button type="button" className="sc-attention" onClick={() => { setTab('all'); setQuery(''); }}>
+          <button type="button" className="sc-attention" onClick={() => { setTab(counts.clientRedo > 0 ? 'clientRedo' : 'all'); setQuery(''); }}>
             <span className="sc-attention-dot" />
             {needsAction} need{needsAction === 1 ? 's' : ''} your action
           </button>
@@ -207,12 +225,16 @@ const SmePendingCreatives = () => {
                 <div className="sc-main">
                   <div className="sc-top">
                     <span className="sc-brand">{c.companyName || 'Brand'}</span>
-                    <span className={`sc-status ${c.status}`}>
-                      {c.status === 'pending' && <Clock size={12} />}
-                      {c.status === 'approved' && <Check size={12} />}
-                      {c.status === 'rejected' && <RotateCcw size={12} />}
-                      {STATUS_LABEL[c.status] || c.status}
-                    </span>
+                    {isClientRedo(c) ? (
+                      <span className="sc-status clientRedo"><MessageSquare size={12} /> Client redo</span>
+                    ) : (
+                      <span className={`sc-status ${c.status}`}>
+                        {c.status === 'pending' && <Clock size={12} />}
+                        {c.status === 'approved' && <Check size={12} />}
+                        {c.status === 'rejected' && <RotateCcw size={12} />}
+                        {STATUS_LABEL[c.status] || c.status}
+                      </span>
+                    )}
                   </div>
                   <h3 className="sc-title">{c.contentPillar.title}</h3>
                   <p className="sc-meta">
