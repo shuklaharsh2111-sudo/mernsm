@@ -11,7 +11,8 @@ router.post(
     'sme',
     'des',
     'smi',
-    'hr'
+    'hr',
+    'finance'
   ]),
   async (req, res) => {
     try {

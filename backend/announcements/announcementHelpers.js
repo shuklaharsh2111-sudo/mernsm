@@ -7,6 +7,7 @@ export const ANNOUNCEMENT_ROLES = [
   'smi',
   'des',
   'hr',
+  'finance',
   'clients'
 ];
 

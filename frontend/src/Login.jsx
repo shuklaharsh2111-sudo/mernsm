@@ -35,7 +35,8 @@ const Login = () => {
         sme: '/sme',
         des: '/des',
         smi: '/smi',
-        hr: '/hr'
+        hr: '/hr',
+        finance: '/finance'
       }[user.role] || '/login';
       navigate(dashboardPath, { replace: true });
     } catch (err) {
