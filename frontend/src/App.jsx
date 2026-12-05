@@ -54,6 +54,7 @@ const HrOnline = lazy(() => import('./hr/HrOnline'));
 const HrAttendance = lazy(() => import('./hr/HrAttendance'));
 const HrRecruitment = lazy(() => import('./hr/HrRecruitment'));
 const HrDashboard = lazy(() => import('./hr/HrDashboard'));
+const AdminOnline = lazy(() => import('./admin/AdminOnline'));
 const FinanceDashboard = lazy(() => import('./finance/FinanceDashboard'));
 const FinanceExpenses = lazy(() => import('./finance/FinanceExpenses'));
 const FinanceReports = lazy(() => import('./finance/FinanceReports'));
@@ -269,6 +270,7 @@ const AppRoutes = () => {
           <Route path="/admin/invoices" element={<Invoices />} />
           <Route path="/admin/creatives" element={<AdminCreatives />} />
           <Route path="/admin/attendance" element={<AdminAttendance />} />
+          <Route path="/admin/online" element={<AdminOnline />} />
           {/* ON HOLD: <Route path="/admin/devices" element={<AdminDevices />} /> */}
           <Route path="/admin/calendar" element={<AdminCalendar />} />
           <Route path="/admin/workflows" element={<WorkflowBuilder />} />

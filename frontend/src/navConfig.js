@@ -57,6 +57,7 @@ export const ADMIN_NAV = [
       { title: 'Meetings', path: '/admin/meetings', icon: CalendarCheck },
       { title: 'Creatives', path: '/admin/creatives', icon: Palette },
       { title: 'Attendance', path: '/admin/attendance', icon: UserCheck },
+      { title: 'Online / Offline', path: '/admin/online', icon: Wifi },
       // ON HOLD: { title: 'Devices & Locations', path: '/admin/devices', icon: MapPin },
       { title: 'Calendar', path: '/admin/calendar', icon: CalendarDays },
       { title: 'Automations', path: '/admin/workflows', icon: Workflow }
@@ -85,7 +86,7 @@ export const SUPER_NAV = [
       { title: 'Manage Department', path: '/superadmin/departments', icon: Layers },
       { title: 'Company Overview', path: '/superadmin/companies', icon: Building2 },
       { title: 'Employee Overview', path: '/superadmin/employees', icon: Users },
-      { title: 'Online & Login History', path: '/superadmin/activity', icon: Wifi },
+      { title: 'Online / Offline & History', path: '/superadmin/activity', icon: Wifi },
       { title: 'Attendance Settings', path: '/superadmin/attendance-settings', icon: MapPin },
       { title: 'Pending Creatives', path: '/superadmin/pending-creatives', icon: Clock },
       { title: 'Banned Accounts', path: '/superadmin/banned', icon: Ban }
@@ -95,7 +96,7 @@ export const SUPER_NAV = [
   // (the admin Dashboard entry is left out: the super admin has just the one dashboard above)
   ...ADMIN_NAV.map((g) => ({
     ...g,
-    items: g.items.filter((i) => i.path !== '/admin').map((i) => (
+    items: g.items.filter((i) => i.path !== '/admin' && i.path !== '/admin/online').map((i) => (
       i.path === '/admin/users' ? { ...i, title: 'Manage Employee' }
         : i.path === '/admin/companies' ? { ...i, title: 'Manage Company' } : i
     ))
@@ -107,7 +108,7 @@ const withBase = (groups, from, to) => groups.map((g) => ({
   items: g.items.map((i) => ({ ...i, path: i.path.replace(from, to) }))
 }));
 // Manage-only: no Users or Companies pages (adding people/companies stays with the admin).
-const OM_HIDDEN = ['/om/users', '/om/companies'];
+const OM_HIDDEN = ['/om/users', '/om/companies', '/om/online'];
 export const OM_NAV = withBase(ADMIN_NAV, '/admin', '/om')
   .map((g) => ({ ...g, items: g.items.filter((i) => !OM_HIDDEN.includes(i.path)) }))
   .filter((g) => g.items.length);

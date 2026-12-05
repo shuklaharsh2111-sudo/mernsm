@@ -635,6 +635,8 @@ router.post('/creatives', (req, res) => {
       }
       const { error, fields } = readCreativeFields(req.body);
       if (error) return res.status(400).json({ message: error });
+      // a reference creative needs at least one reference image
+      if (!(req.files || []).length) return res.status(400).json({ message: 'Please upload at least one reference image.' });
       // the brand must be one assigned to this SME
       const me = await Sme.findById(req.user.id);
       if (!me) return res.status(401).json({ message: 'User not found' });
@@ -682,6 +684,7 @@ router.put('/creatives/:id', (req, res) => {
       const keepUrls = parseList(req.body.keepUploads);
       const kept = creative.uploads.filter((u) => keepUrls.includes(u.url));
       const removed = creative.uploads.filter((u) => !keepUrls.includes(u.url));
+      if (kept.length + (req.files || []).length === 0) return res.status(400).json({ message: 'Please keep or upload at least one reference image.' });
       if (kept.length + (req.files || []).length > 5) return res.status(400).json({ message: 'You can have up to 5 images' });
       for (const file of req.files || []) {
         const result = await uploadToCloudinary(file.buffer, 'creative-manager/creatives');

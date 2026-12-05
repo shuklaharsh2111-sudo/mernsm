@@ -54,6 +54,43 @@ router.use((req, res, next) => {
   next();
 });
 mountIntegrationRoutes(router);
+// GET /api/admin/presence -> who is online / offline right now. Users only: admin accounts (and so the
+// super admin) are never listed. Online = today's latest session has no sign-out yet.
+router.get('/presence', async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only an admin can see who is online.' });
+    const roles = Object.keys(roleModels).filter((r) => r !== 'admin');
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const [lists, records] = await Promise.all([
+      Promise.all(roles.map(async (role) => (await roleModels[role].find().lean()).map((u) => ({
+        id: String(u._id),
+        name: u.name || u.fullname || u.email,
+        role,
+        profileImage: u.profileImage || u.avatar || ''
+      })))),
+      Attendance.find({ role: { $in: roles }, loginAt: { $gte: startOfToday } }).sort({ loginAt: 1 }).lean()
+    ]);
+    const byUser = new Map();
+    records.forEach((r) => {
+      const k = String(r.userId);
+      if (!byUser.has(k)) byUser.set(k, []);
+      byUser.get(k).push(r);
+    });
+    const people = lists.flat().map((p) => {
+      const sessions = byUser.get(p.id) || [];
+      const first = sessions[0];
+      const last = sessions[sessions.length - 1];
+      const online = !!last && !last.logoutAt;
+      return { ...p, online, firstLogin: first?.loginAt || null, lastLogout: online ? null : last?.logoutAt || null };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    const online = people.filter((p) => p.online).length;
+    res.json({ summary: { total: people.length, online, offline: people.length - online }, people });
+  } catch (error) {
+    console.error('Admin presence error:', error);
+    res.status(500).json({ message: 'Unable to load who is online' });
+  }
+});
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const companyView = (c) => ({
   id: String(c._id),

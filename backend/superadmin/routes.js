@@ -185,6 +185,7 @@ router.get('/presence', async (req, res) => {
         name: u.name || u.fullname || u.email,
         role,
         profileImage: u.profileImage || u.avatar || '',
+        isSuperAdmin: role === 'admin' && !!u.isSuperAdmin,
       })))),
       Attendance.find({ loginAt: { $gte: startOfToday } }).sort({ loginAt: 1 }).lean(),
     ]);
