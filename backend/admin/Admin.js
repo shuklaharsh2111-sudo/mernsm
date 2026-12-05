@@ -10,7 +10,11 @@ const adminSchema = new mongoose.Schema({
   avatarPublicId: { type: String, default: '' },
   role: { type: String, default: 'admin' },
   isDefault: { type: Boolean, default: false },
-  isSuperAdmin: { type: Boolean, default: false }
+  isSuperAdmin: { type: Boolean, default: false },
+  isBanned: { type: Boolean, default: false },
+  banReason: { type: String, default: '' },
+  bannedAt: { type: Date, default: null },
+  bannedBy: { type: String, default: '' }
 }, {
   timestamps: true,
   strict: false,
