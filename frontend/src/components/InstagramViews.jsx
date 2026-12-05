@@ -27,7 +27,7 @@ export function InstagramGrid({ creatives, company, onOpen }) {
               {c.uploads[0] ? <img src={c.uploads[0].url} alt="" /> : (
                 <span className="ig-tile-empty"><ImageIcon size={20} /><small>{c.contentPillar.title}</small></span>
               )}
-              <span className="ig-tile-status"><CreativeStatusBadge status={c.status} compact /></span>
+              <span className="ig-tile-status"><CreativeStatusBadge status={c.status} compact iconOnly /></span>
               {c.uploads.length > 1 && <Layers size={15} className="ig-tile-multi" aria-label="Multiple images" />}
               <span className="ig-tile-over"><b>{c.contentPillar.title}</b><small>{fmtDay(c.date)}</small></span>
             </button>
@@ -86,7 +86,7 @@ export function InstagramStories({ creatives, company, onOpen }) {
           <div className="ig-story-head">
             <span className="ig-avatar sm">{initials(company?.name)}</span>
             <b>{company?.name}</b>
-            <CreativeStatusBadge status={cur.status} compact />
+            <CreativeStatusBadge status={cur.status} compact iconOnly />
             <small>{fmtDay(cur.date)}</small>
           </div>
           <button type="button" className="ig-tap left" aria-label="Previous story" onClick={() => go(-1)} />

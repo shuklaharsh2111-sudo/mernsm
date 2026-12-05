@@ -1549,6 +1549,12 @@
   border-color: rgba(244, 63, 94, 0.6);
 }
 
+.cstatus.icon-only {
+  gap: 0;
+  padding: 3px;
+  border-radius: 50%;
+}
+
 .creative-sub .cstatus {
   margin-left: 6px;
   vertical-align: middle;
