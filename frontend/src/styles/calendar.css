@@ -1760,3 +1760,4 @@
   color: #fff;
   background: rgba(210, 190, 175, 0.25);
 }
+.x-field.invalid .creative-drop { border-color: rgba(255, 143, 171, 0.7); color: #ff9db5; }

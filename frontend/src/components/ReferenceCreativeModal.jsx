@@ -61,15 +61,16 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
   }, [onClose]);
 
   const errors = useMemo(() => {
-    const e = { title: '', platforms: '', links: links.map(() => '') };
+    const e = { title: '', platforms: '', images: '', links: links.map(() => '') };
     if (!title.trim()) e.title = 'Title is required';
+    if (kept.length + files.length === 0) e.images = 'Upload at least one reference image';
     if (!picked.length) e.platforms = 'Select at least one platform';
     links.forEach((l, i) => {
       if (l.trim() && !LINK_RE.test(l.trim())) e.links[i] = 'Enter a valid link starting with http:// or https://';
     });
     return e;
-  }, [title, picked, links]);
-  const valid = !errors.title && !errors.platforms && !errors.links.some(Boolean);
+  }, [title, picked, links, kept, files]);
+  const valid = !errors.title && !errors.platforms && !errors.images && !errors.links.some(Boolean);
   const show = (k) => (submitted || touched[k]) && errors[k];
   const showLink = (i) => (submitted || touched[`link-${i}`]) && errors.links[i];
   const touch = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
@@ -100,6 +101,7 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
       next.push(f);
     }
     setFiles(next);
+    setTouched((t) => ({ ...t, images: true }));
     setCover((c) => Math.min(c, Math.max(next.length - 1, 0)));
     setError(msg);
   };
@@ -115,7 +117,10 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
       setError('You cannot add a creative for a past date. Choose today or a future date.');
       return;
     }
-    if (!valid) return;
+    if (!valid) {
+      if (errors.images) setError(errors.images);
+      return;
+    }
     if (!(await confirm({ title: editing ? 'Resubmit creative?' : 'Send for approval?', message: editing ? 'Are you sure you want to save and resubmit this creative?' : 'Are you sure you want to send this creative for approval?', confirmText: editing ? 'Yes, resubmit' : 'Yes, send' }))) return;
     setBusy(true);
     setError('');
@@ -170,12 +175,13 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
         <div className={`modal-body creative-layout ${showPreview ? '' : 'no-preview'}`}>
           <div className="creative-col">
             {/* Upload */}
-            <div className="x-field">
-              <span>Upload reference <small className="creative-opt">(optional · up to {MAX_FILES} images, 5 MB each)</small></span>
+            <div className={`x-field ${show('images') ? 'invalid' : ''}`}>
+              <span>Upload reference <em className="req">*</em> <small className="creative-opt">(required · up to {MAX_FILES} images, 5 MB each)</small></span>
               <input ref={fileRef} type="file" accept={TYPES.join(',')} multiple hidden onChange={addFiles} />
               <button type="button" className="creative-drop" onClick={() => fileRef.current?.click()} disabled={images.length >= MAX_FILES}>
                 <Upload size={18} /> Choose images
               </button>
+              {show('images') && <small className="field-error">{errors.images}</small>}
               {images.length > 0 && (
                 <div className="creative-thumbs">
                   {images.map((im, i) => (
@@ -187,6 +193,7 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
                         onClick={() => {
                           if (im.saved) setKept((l) => l.filter((u) => u.url !== im.src));
                           else setFiles((l) => l.filter((_, j) => j !== i - kept.length));
+                          setTouched((t) => ({ ...t, images: true }));
                           setCover(0);
                         }}
                       ><X size={12} /></button>
@@ -286,7 +293,7 @@ export default function ReferenceCreativeModal({ company, date, platforms, defau
         <div className="modal-foot">
           <span className="creative-foot-note">{editing ? 'Saving sends this same creative back to the admin for approval.' : 'Goes to the admin for approval. It shows on the calendar as Pending.'}</span>
           <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn-primary" disabled={busy || !valid} title={valid ? '' : 'Fill in the title and pick a platform'}>
+          <button type="submit" className="btn-primary" disabled={busy || !valid} title={valid ? '' : 'Add a title, at least one image and a platform'}>
             {busy ? 'Sending…' : editing ? 'Save & Resubmit' : 'Save & Send for Approval'}
           </button>
         </div>
