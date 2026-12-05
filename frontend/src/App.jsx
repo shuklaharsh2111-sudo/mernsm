@@ -54,6 +54,7 @@ const HrOnline = lazy(() => import('./hr/HrOnline'));
 const HrAttendance = lazy(() => import('./hr/HrAttendance'));
 const HrRecruitment = lazy(() => import('./hr/HrRecruitment'));
 const HrDashboard = lazy(() => import('./hr/HrDashboard'));
+const FinanceDashboard = lazy(() => import('./finance/FinanceDashboard'));
 const HrBaseSkills = lazy(() => import('./hr/HrBaseSkills'));
 const InfluencerPage = lazy(() => import('./components/InfluencerPage'));
 const SuggestionsPage = lazy(() => import('./components/SuggestionsPage'));
@@ -117,6 +118,7 @@ const getDashboardPath = (role) => {
   if (role === 'des') return '/des';
   if (role === 'smi') return '/smi';
   if (role === 'hr') return '/hr';
+  if (role === 'finance') return '/finance';
   if (role === 'clients') return '/client';
   return '/login';
 };
@@ -363,6 +365,11 @@ const AppRoutes = () => {
           <Route path="/hr/suggestions" element={<SuggestionsPage />} />
           <Route path="/hr/settings" element={<ProfileSettings workspace="HR WORKSPACE" />} />
           <Route path="/hr/announcements" element={<AnnouncementFeed />} />
+        </Route>
+      </Route>
+      <Route element={<ProtectedRoute role="finance" />}>
+        <Route element={<DashboardLayout />}>
+          <Route path="/finance" element={<FinanceDashboard />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute role="clients" />}>

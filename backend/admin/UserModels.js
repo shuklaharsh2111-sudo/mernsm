@@ -25,6 +25,7 @@ export const Des = createModel('Des', 'des');
 export const Hr = createModel('Hr', 'hrs');
 export const Client = createModel('Client', 'clients');
 export const OperationManager = createModel('OperationManager', 'operation_managers');
+export const Finance = createModel('Finance', 'finances');
 export const roleModels = {
   admin: Admin,
   operation_manager: OperationManager,
@@ -33,6 +34,7 @@ export const roleModels = {
   smi: Smi,
   des: Des,
   hr: Hr,
+  finance: Finance,
   clients: Client
 };
 export const roleCollections = {
@@ -43,6 +45,7 @@ export const roleCollections = {
   smi: 'smis',
   des: 'des',
   hr: 'hrs',
+  finance: 'finances',
   clients: 'clients'
 };
 export default userSchema;
