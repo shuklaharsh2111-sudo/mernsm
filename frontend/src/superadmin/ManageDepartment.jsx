@@ -3,6 +3,7 @@ import { Layers, Users, Ban } from 'lucide-react';
 import api from '../api';
 import { errMsg } from '../sopUtils';
 import { roleName } from '../roleNames';
+import SearchBox from './SearchBox';
 import '../style.css';
 import '../styles/dashboard-glass.css';
 import './superadmin.css';
@@ -23,7 +24,7 @@ const ManageDepartment = () => {
   const dept = data?.departments.find((d) => d.role === role);
   const managerName = useMemo(() => Object.fromEntries((data?.reportingManagers || []).map((m) => [m.id, m.name])), [data]);
   const members = useMemo(() => (dept?.members || []).filter((m) => (
-    !q.trim() || `${m.name} ${m.email}`.toLowerCase().includes(q.trim().toLowerCase())
+    !q.trim() || `${m.name} ${m.email} ${m.contact || ''} ${managerName[m.reportingManagerId] || ''}`.toLowerCase().includes(q.trim().toLowerCase())
   )), [dept, q]);
 
   const setManager = async (m, managerId) => {
@@ -60,9 +61,9 @@ const ManageDepartment = () => {
             <div className="glass-panel md-panel">
               <div className="md-head">
                 <h2><Users size={16} /> {roleName(dept.role)} · {dept.total}</h2>
-                <input className="md-search" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
+                <SearchBox value={q} onChange={setQ} placeholder="Search name, email or manager…" label="Search people in this department" />
               </div>
-              {members.length === 0 ? <p className="muted">No people found in this department.</p> : members.map((m) => (
+              {members.length === 0 ? <p className="muted">{q.trim() ? `No one matches “${q.trim()}”.` : 'No people found in this department.'}</p> : members.map((m) => (
                 <div className="so-person md-row" key={m.id}>
                   <span className="so-avatar">{m.profileImage ? <img src={m.profileImage} alt="" /> : (m.name || 'U').slice(0, 2).toUpperCase()}</span>
                   <span className="so-person-text"><strong>{m.name}</strong><small>{m.email}{m.contact ? ` · ${m.contact}` : ''}</small></span>

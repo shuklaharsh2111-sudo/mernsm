@@ -192,6 +192,26 @@ const RmTeam = ({ scope = 'rm' }) => {
 
       {!loading && members.length > 0 && (
         <>
+          <div className="au-toolbar">
+            <div className="au-search">
+              <Search size={16} className="au-search-icon" aria-hidden="true" />
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Escape') setQ(''); }}
+                placeholder="Search by name, email, phone or company…"
+                aria-label="Search team"
+                autoComplete="off"
+              />
+              {q && (
+                <button type="button" className="au-search-clear" onClick={() => setQ('')} aria-label="Clear search"><X size={14} /></button>
+              )}
+            </div>
+            <span className="au-search-count" aria-live="polite">
+              {q.trim() ? `${shown.length} of ${members.length}` : members.length} {members.length === 1 ? 'person' : 'people'}
+            </span>
+          </div>
           <div className="au-filters">
             <button type="button" className={filter === 'ALL' ? 'active' : ''} onClick={() => setFilter('ALL')}>
               All <em>{members.length}</em>
@@ -201,11 +221,6 @@ const RmTeam = ({ scope = 'rm' }) => {
                 {roleName(r)} <em>{counts[r]}</em>
               </button>
             ))}
-          </div>
-          <div className="acq-search" style={{ maxWidth: 420 }}>
-            <Search size={15} />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or company…" aria-label="Search team" />
-            {q && <button type="button" onClick={() => setQ('')} aria-label="Clear search"><X size={14} /></button>}
           </div>
         </>
       )}
@@ -218,7 +233,11 @@ const RmTeam = ({ scope = 'rm' }) => {
           <p>{isSuper ? 'There are no employees yet.' : 'Nobody reports to you yet. Use “Add team” to bring people from any department into your team.'}</p>
         </div>
       ) : shown.length === 0 ? (
-        <div className="au-empty"><Search size={26} /><p>No team member matches this search.</p></div>
+        <div className="au-empty">
+          <Search size={26} />
+          <p>{q.trim() ? `No one matches “${q.trim()}”.` : 'No team member matches this filter.'}</p>
+          <button type="button" className="btn-ghost" onClick={() => { setQ(''); setFilter('ALL'); }}>Clear search</button>
+        </div>
       ) : (
         <div className="au-list">
           {shown.map((m) => (

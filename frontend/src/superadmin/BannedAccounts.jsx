@@ -4,6 +4,7 @@ import api from '../api';
 import { useConfirm } from '../ConfirmContext';
 import { errMsg } from '../sopUtils';
 import { roleName } from '../roleNames';
+import SearchBox from './SearchBox';
 import '../style.css';
 import '../styles/dashboard-glass.css';
 import './superadmin.css';
@@ -33,7 +34,7 @@ const BannedAccounts = () => {
   const roles = useMemo(() => [...new Set((accounts || []).map((a) => a.role))].sort(), [accounts]);
   const shown = useMemo(() => (accounts || []).filter((a) => (
     (!role || a.role === role)
-    && (!q.trim() || `${a.name} ${a.email}`.toLowerCase().includes(q.trim().toLowerCase()))
+    && (!q.trim() || `${a.name} ${a.email} ${a.contact || ''} ${roleName(a.role)} ${a.banReason || ''}`.toLowerCase().includes(q.trim().toLowerCase()))
   )), [accounts, q, role]);
 
   const unban = async (a) => {
@@ -66,7 +67,7 @@ const BannedAccounts = () => {
                 <option value="">All departments</option>
                 {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
               </select>
-              <input className="md-search" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
+              <SearchBox value={q} onChange={setQ} placeholder="Search name, email or role…" label="Search banned accounts" />
             </div>
           </div>
           {shown.length === 0 ? <p className="muted">{accounts.length ? 'No accounts match your search.' : 'No one is banned right now.'}</p> : shown.map((a) => (
